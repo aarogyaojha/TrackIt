@@ -56,6 +56,9 @@ npm run test:e2e
 # Seed the initial platform Superadmin account
 npm run seed:superadmin
 
+# Seed sample users for all roles (SUPERADMIN, ORG_ADMIN, ORG_STAFF) and a demo org
+npm run seed:users
+
 # Idempotently provision default workflows and migrate legacy tickets
 npm run backfill:workflows
 ```

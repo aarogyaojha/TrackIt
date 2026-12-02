@@ -21,6 +21,7 @@
     "test:debug": "NODE_OPTIONS=\"--experimental-vm-modules\" node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "test:e2e": "NODE_OPTIONS=\"--experimental-vm-modules\" jest --config ./test/jest-e2e.json",
     "seed:superadmin": "ts-node src/scripts/seed-superadmin.ts",
+    "seed:users": "ts-node src/scripts/seed-users.ts",
     "backfill:workflows": "ts-node src/scripts/backfill-workflows.ts"
   },
   "dependencies": {

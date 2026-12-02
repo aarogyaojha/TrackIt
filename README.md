@@ -141,6 +141,7 @@ Follow these steps to get a local instance of TrackIt up and running:
 | `npm run test --workspace=api` | Run backend Jest unit tests |
 | `npm run test:e2e --workspace=api` | Run backend end-to-end test suite |
 | `npm run seed:superadmin --workspace=api` | Seed initial superadmin user in the database |
+| `npm run seed:users --workspace=api` | Seed users for all roles (`SUPERADMIN`, `ORG_ADMIN`, `ORG_STAFF`) and an active demo organization |
 | `npm run backfill:workflows --workspace=api` | Idempotently provision default workflows and migrate legacy ticket shapes |
 
 ### Frontend (`apps/web`)
