@@ -299,7 +299,7 @@ export function OrgDetailView({ org }: OrgDetailViewProps) {
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                   <div className="w-full sm:w-60">
                     <Select
-                      value={selectedTier || undefined}
+                      value={selectedTier || null}
                       onValueChange={(val) =>
                         setUserSelectedTier((val as PlanTier) || null)
                       }

@@ -11,6 +11,7 @@ import { TICKETS_LIST_COPY } from '@/features/tickets/tickets.constants';
 import { UsageSummary } from '@/features/subscription/components/UsageSummary';
 import { CounterQrCard } from '@/features/dashboard/components/CounterQrCard';
 import { TicketMetricsCards } from '@/features/dashboard/components/TicketMetricsCards';
+import { RevenueSummaryCard } from '@/features/dashboard/components/RevenueSummaryCard';
 import { WorkflowStagesCard } from '@/features/dashboard/components/WorkflowStagesCard';
 import { TeamPerformanceCard } from '@/features/dashboard/components/TeamPerformanceCard';
 import { RecentActivityCard } from '@/features/dashboard/components/RecentActivityCard';
@@ -62,6 +63,15 @@ export default function DashboardPage() {
         />
       )}
 
+      {/* Revenue & Collections Overview (Org Admin sees all; Org Staff sees only own collected) */}
+      {permissions.canViewTickets &&
+        (permissions.canViewAllRevenue || permissions.canViewOwnRevenue) && (
+          <RevenueSummaryCard
+            revenue={stats?.revenue}
+            isLoading={isLoading}
+          />
+        )}
+
       {/* Workflow Stage Pipeline & Recent Activity (Gated by canViewTickets) */}
       {permissions.canViewTickets && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
@@ -84,6 +94,7 @@ export default function DashboardPage() {
       {permissions.canViewUsers && (
         <TeamPerformanceCard
           staffPerformance={stats?.staffPerformance}
+          showRevenue={permissions.canViewAllRevenue}
           isLoading={isLoading}
         />
       )}

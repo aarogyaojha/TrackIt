@@ -4,7 +4,12 @@ export enum Permission {
   TICKETS_READ = 'tickets:read',
   TICKETS_UPDATE = 'tickets:update',
   TICKETS_UPDATE_STATUS = 'tickets:update_status',
+  TICKETS_MANAGE_PAYMENT = 'tickets:manage_payment',
   TICKETS_DELETE = 'tickets:delete',
+
+  // Revenue & Payments Dashboard
+  REVENUE_READ_ALL = 'revenue:read_all',
+  REVENUE_READ_OWN = 'revenue:read_own',
 
   // Workflows
   WORKFLOWS_CREATE = 'workflows:create',

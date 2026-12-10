@@ -31,7 +31,10 @@ export function usePermissions() {
         Permission.TICKETS_CREATE,
         Permission.TICKETS_READ,
         Permission.TICKETS_UPDATE_STATUS,
+        Permission.TICKETS_MANAGE_PAYMENT,
         Permission.WORKFLOWS_READ,
+        Permission.ORG_QR_VIEW,
+        Permission.REVENUE_READ_OWN,
       ].includes(permission);
     }
     return false;
@@ -45,7 +48,12 @@ export function usePermissions() {
     canViewTickets: hasPermission(Permission.TICKETS_READ),
     canCreateTickets: hasPermission(Permission.TICKETS_CREATE),
     canUpdateTicketStatus: hasPermission(Permission.TICKETS_UPDATE_STATUS),
+    canManageTicketPayment: hasPermission(Permission.TICKETS_MANAGE_PAYMENT),
     canDeleteTickets: hasPermission(Permission.TICKETS_DELETE),
+    canViewAllRevenue: hasPermission(Permission.REVENUE_READ_ALL),
+    canViewOwnRevenue:
+      hasPermission(Permission.REVENUE_READ_ALL) ||
+      hasPermission(Permission.REVENUE_READ_OWN),
     canViewWorkflows: hasPermission(Permission.WORKFLOWS_READ),
     canManageWorkflows:
       hasPermission(Permission.WORKFLOWS_CREATE) ||

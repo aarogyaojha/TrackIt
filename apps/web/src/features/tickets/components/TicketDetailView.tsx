@@ -25,6 +25,7 @@ import {
 } from '../tickets.constants';
 import { StatusBadge } from './StatusBadge';
 import { StatusUpdateControl } from './StatusUpdateControl';
+import { TicketPaymentControl } from './TicketPaymentControl';
 
 export interface TicketDetailViewProps {
   ticket: Ticket;
@@ -111,6 +112,10 @@ export function TicketDetailView({ ticket }: TicketDetailViewProps) {
 
               <Separator />
 
+              <TicketPaymentControl ticket={ticket} />
+
+              <Separator />
+
               <div>
                 <h4 className="text-sm font-semibold text-foreground mb-3">
                   {TICKET_DETAIL_COPY.UPDATE_STATUS_TITLE}
@@ -119,6 +124,7 @@ export function TicketDetailView({ ticket }: TicketDetailViewProps) {
                   ticketId={ticket.id}
                   currentStatus={ticket.status}
                   workflowId={ticket.workflowId}
+                  price={ticket.price}
                 />
               </div>
             </CardContent>

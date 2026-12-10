@@ -1,3 +1,4 @@
+import { PaymentStatus } from '@trackit/types';
 import { z } from 'zod';
 
 export const createTicketSchema = z.object({
@@ -30,6 +31,21 @@ export const createTicketSchema = z.object({
     .min(1, 'Item description is required')
     .max(500, 'Item description must be at most 500 characters'),
   workflowId: z.string().optional(),
+  price: z
+    .string()
+    .optional()
+    .refine(
+      (val) => !val || (!Number.isNaN(Number(val)) && Number(val) >= 0),
+      'Price must be a valid non-negative number',
+    ),
+  paymentStatus: z.nativeEnum(PaymentStatus).optional(),
+  paidAmount: z
+    .string()
+    .optional()
+    .refine(
+      (val) => !val || (!Number.isNaN(Number(val)) && Number(val) >= 0),
+      'Paid amount must be a valid non-negative number',
+    ),
 });
 
 export type CreateTicketFormData = z.infer<typeof createTicketSchema>;

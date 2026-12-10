@@ -9,8 +9,10 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
+import { formatCurrency } from '@/lib/utils';
 import { Ticket } from '../api/types';
-import { TICKETS_LIST_COPY } from '../tickets.constants';
+import { TICKET_PAYMENT_COPY, TICKETS_LIST_COPY } from '../tickets.constants';
+import { PaymentStatusBadge } from './PaymentStatusBadge';
 import { StatusBadge } from './StatusBadge';
 
 export interface TicketTableProps {
@@ -48,6 +50,9 @@ export function TicketTable({ tickets }: TicketTableProps) {
             <TableHead className="w-[130px] font-semibold text-sm">
               {TICKETS_LIST_COPY.TABLE_HEADER_STATUS}
             </TableHead>
+            <TableHead className="w-[170px] font-semibold text-sm">
+              {TICKETS_LIST_COPY.TABLE_HEADER_PRICE}
+            </TableHead>
             <TableHead className="w-[130px] font-semibold text-sm">
               {TICKETS_LIST_COPY.TABLE_HEADER_CREATED}
             </TableHead>
@@ -84,6 +89,19 @@ export function TicketTable({ tickets }: TicketTableProps) {
                 </TableCell>
                 <TableCell className="py-4">
                   <StatusBadge status={ticket.status} />
+                </TableCell>
+                <TableCell className="py-4">
+                  <div className="flex flex-col gap-1">
+                    <span className="text-sm font-semibold tabular-nums text-foreground">
+                      {ticket.price !== null && ticket.price !== undefined
+                        ? formatCurrency(ticket.price)
+                        : TICKET_PAYMENT_COPY.UNPRICED_LABEL}
+                    </span>
+                    <PaymentStatusBadge
+                      status={ticket.paymentStatus}
+                      className="w-fit text-[11px]"
+                    />
+                  </div>
                 </TableCell>
                 <TableCell className="text-xs text-muted-foreground whitespace-nowrap py-4">
                   {formattedDate}

@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
-import { StatusCategory } from '@trackit/types';
+import { PaymentStatus, StatusCategory } from '@trackit/types';
 import { BaseRepository } from '../../common/database/base.repository';
 import { ACTIVE_TICKET_STATUSES } from './ticket.constants';
 import { Ticket, TicketDocument } from './ticket.schema';
@@ -174,11 +174,22 @@ export class TicketsRepository extends BaseRepository<TicketDocument> {
     return count > 0;
   }
 
-  async getDashboardStatsRaw(organizationId: string | Types.ObjectId) {
+  async getDashboardStatsRaw(
+    organizationId: string | Types.ObjectId,
+    options?: {
+      currentUserId?: string;
+      includeRevenueAll?: boolean;
+      includeRevenueOwn?: boolean;
+    },
+  ) {
     const orgObjectId =
       typeof organizationId === 'string'
         ? new Types.ObjectId(organizationId)
         : organizationId;
+    const currentUserObjectId =
+      options?.currentUserId && Types.ObjectId.isValid(options.currentUserId)
+        ? new Types.ObjectId(options.currentUserId)
+        : null;
 
     const [
       categoryCounts,
@@ -187,6 +198,9 @@ export class TicketsRepository extends BaseRepository<TicketDocument> {
       updateCounts,
       completedCounts,
       recentTickets,
+      revenueAllStats,
+      collectedByStaff,
+      revenueOwnStats,
     ] = await Promise.all([
       this.model.aggregate<{ _id: string | null; count: number }>([
         { $match: { organizationId: orgObjectId } },
@@ -254,6 +268,130 @@ export class TicketsRepository extends BaseRepository<TicketDocument> {
         undefined,
         { sort: { updatedAt: -1 }, limit: 5 },
       ),
+      options?.includeRevenueAll
+        ? this.model.aggregate<{
+            _id: null;
+            totalBilled: number;
+            totalCollected: number;
+            totalPending: number;
+            paidTicketsCount: number;
+            partialTicketsCount: number;
+            unpaidTicketsCount: number;
+          }>([
+            { $match: { organizationId: orgObjectId } },
+            {
+              $group: {
+                _id: null,
+                totalBilled: {
+                  $sum: {
+                    $cond: [
+                      { $ne: ['$price', null] },
+                      { $ifNull: ['$price', 0] },
+                      0,
+                    ],
+                  },
+                },
+                totalCollected: {
+                  $sum: { $ifNull: ['$paidAmount', 0] },
+                },
+                totalPending: {
+                  $sum: {
+                    $cond: [
+                      { $ne: ['$price', null] },
+                      {
+                        $max: [
+                          0,
+                          {
+                            $subtract: [
+                              { $ifNull: ['$price', 0] },
+                              { $ifNull: ['$paidAmount', 0] },
+                            ],
+                          },
+                        ],
+                      },
+                      0,
+                    ],
+                  },
+                },
+                paidTicketsCount: {
+                  $sum: {
+                    $cond: [
+                      { $eq: ['$paymentStatus', PaymentStatus.PAID] },
+                      1,
+                      0,
+                    ],
+                  },
+                },
+                partialTicketsCount: {
+                  $sum: {
+                    $cond: [
+                      { $eq: ['$paymentStatus', PaymentStatus.PARTIAL] },
+                      1,
+                      0,
+                    ],
+                  },
+                },
+                unpaidTicketsCount: {
+                  $sum: {
+                    $cond: [
+                      {
+                        $or: [
+                          { $eq: ['$paymentStatus', PaymentStatus.UNPAID] },
+                          { $eq: ['$paymentStatus', null] },
+                        ],
+                      },
+                      1,
+                      0,
+                    ],
+                  },
+                },
+              },
+            },
+          ])
+        : Promise.resolve([]),
+      options?.includeRevenueAll
+        ? this.model.aggregate<{ _id: Types.ObjectId; amount: number }>([
+            { $match: { organizationId: orgObjectId } },
+            { $unwind: '$paymentHistory' },
+            {
+              $match: {
+                'paymentHistory.recordedBy': { $exists: true, $ne: null },
+              },
+            },
+            {
+              $group: {
+                _id: '$paymentHistory.recordedBy',
+                amount: { $sum: '$paymentHistory.amountDelta' },
+              },
+            },
+          ])
+        : Promise.resolve([]),
+      options?.includeRevenueOwn && currentUserObjectId
+        ? this.model.aggregate<{
+            _id: null;
+            myCollectedAmount: number;
+            myPaymentsCount: number;
+          }>([
+            { $match: { organizationId: orgObjectId } },
+            { $unwind: '$paymentHistory' },
+            {
+              $match: {
+                'paymentHistory.recordedBy': currentUserObjectId,
+              },
+            },
+            {
+              $group: {
+                _id: null,
+                myCollectedAmount: { $sum: '$paymentHistory.amountDelta' },
+                myPaymentsCount: {
+                  $sum: {
+                    $cond: [{ $gt: ['$paymentHistory.amountDelta', 0] }, 1, 0],
+                  },
+                },
+              },
+            },
+          ])
+        : Promise.resolve([]),
     ]);
 
     return {
@@ -263,6 +401,9 @@ export class TicketsRepository extends BaseRepository<TicketDocument> {
       updateCounts,
       completedCounts,
       recentTickets,
+      revenueAll: revenueAllStats[0] ?? null,
+      collectedByStaff,
+      revenueOwn: revenueOwnStats[0] ?? null,
     };
   }
 }

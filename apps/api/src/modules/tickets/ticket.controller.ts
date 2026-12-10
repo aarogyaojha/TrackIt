@@ -34,6 +34,7 @@ import { OrganizationsService } from '../organizations/organization.service';
 import { RolesService } from '../roles/role.service';
 import { CreateTicketDto } from './dto/create-ticket.dto';
 import { ListTicketsQueryDto } from './dto/list-tickets-query.dto';
+import { UpdateTicketPaymentDto } from './dto/update-ticket-payment.dto';
 import { UpdateTicketStatusDto } from './dto/update-ticket-status.dto';
 import { TICKETS_SWAGGER } from './ticket.constants';
 import { toTicketResponse } from './ticket.response';
@@ -163,7 +164,19 @@ export class TicketsController {
       userPermissions.includes(Permission.PLATFORM_ALL) ||
       userPermissions.includes(Permission.USERS_READ);
 
-    return this.ticketsService.getDashboardStats(orgId, userId, hasUsersRead);
+    const hasRevenueAll =
+      isSuperAdmin ||
+      isOrgAdmin ||
+      userPermissions.includes(Permission.PLATFORM_ALL) ||
+      userPermissions.includes(Permission.REVENUE_READ_ALL);
+
+    const hasRevenueOwn =
+      hasRevenueAll || userPermissions.includes(Permission.REVENUE_READ_OWN);
+
+    return this.ticketsService.getDashboardStats(orgId, userId, hasUsersRead, {
+      hasRevenueAll,
+      hasRevenueOwn,
+    });
   }
 
   @Get(':id')
@@ -234,6 +247,45 @@ export class TicketsController {
       id,
       userId,
       dto.status,
+    );
+    return toTicketResponse(ticket, org.slug, this.appConfigService.corsOrigin);
+  }
+
+  @Patch(':id/payment')
+  @RequirePermissions(Permission.TICKETS_MANAGE_PAYMENT)
+  @ApiOperation({
+    summary: TICKETS_SWAGGER.UPDATE_PAYMENT_SUMMARY,
+    description: TICKETS_SWAGGER.UPDATE_PAYMENT_DESCRIPTION,
+  })
+  @ApiOkResponse({
+    description: TICKETS_SWAGGER.UPDATE_PAYMENT_OK_DESCRIPTION,
+  })
+  @ApiStandardErrors(
+    ErrorCode.VALIDATION_ERROR,
+    ErrorCode.UNAUTHORIZED,
+    ErrorCode.FORBIDDEN,
+    ErrorCode.NOT_FOUND,
+  )
+  async updatePayment(
+    @CurrentOrg() orgId: string,
+    @CurrentUser('userId') userId: string,
+    @Param('id', ParseObjectIdPipe) id: string,
+    @Body() dto: UpdateTicketPaymentDto,
+  ) {
+    const org = await this.organizationsService.getById(orgId);
+    if (!org) {
+      throw new AppException(
+        HttpStatus.NOT_FOUND,
+        ErrorCode.NOT_FOUND,
+        ErrorMessages[ErrorCode.NOT_FOUND],
+      );
+    }
+
+    const ticket = await this.ticketsService.updatePayment(
+      orgId,
+      id,
+      userId,
+      dto,
     );
     return toTicketResponse(ticket, org.slug, this.appConfigService.corsOrigin);
   }

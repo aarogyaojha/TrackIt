@@ -1,5 +1,5 @@
 import QRCode from 'qrcode';
-import { StatusCategory, TicketStatus } from '@trackit/types';
+import { PaymentStatus, StatusCategory, TicketStatus } from '@trackit/types';
 import { TicketDocument } from './ticket.schema';
 
 export interface TicketStatusHistoryResponse {
@@ -18,6 +18,10 @@ export interface TicketResponse {
   status: TicketStatus | string;
   statusCategory?: StatusCategory;
   statusHistory: TicketStatusHistoryResponse[];
+  price: number | null;
+  paidAmount: number;
+  paymentStatus: PaymentStatus;
+  paymentUpdatedAt?: Date;
   createdAt?: Date;
   updatedAt?: Date;
   publicUrl: string;
@@ -45,6 +49,9 @@ export interface PublicTicketResponse {
   category: StatusCategory;
   stages: PublicTicketStageResponse[];
   statusHistory: PublicTicketStatusHistoryResponse[];
+  price: number | null;
+  paidAmount: number;
+  paymentStatus: PaymentStatus;
   createdAt?: Date;
 }
 
@@ -83,6 +90,10 @@ export async function toTicketResponse(
       changedAt: history.changedAt,
       changedBy: history.changedBy ? history.changedBy.toString() : '',
     })),
+    price: ticket.price ?? null,
+    paidAmount: ticket.paidAmount ?? 0,
+    paymentStatus: ticket.paymentStatus ?? PaymentStatus.UNPAID,
+    paymentUpdatedAt: ticket.paymentUpdatedAt,
     createdAt: ticket.createdAt,
     updatedAt: ticket.updatedAt,
     publicUrl,
@@ -147,6 +158,9 @@ export function toPublicTicketResponse(
     category,
     stages,
     statusHistory,
+    price: ticket.price ?? null,
+    paidAmount: ticket.paidAmount ?? 0,
+    paymentStatus: ticket.paymentStatus ?? PaymentStatus.UNPAID,
     createdAt: ticket.createdAt,
   };
 }

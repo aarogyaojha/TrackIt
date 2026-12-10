@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { StatusCategory, TicketStatus } from '@trackit/types';
+import { PaymentStatus, StatusCategory, TicketStatus } from '@trackit/types';
 import { publicApi } from '@/lib/api/public-client';
 import { WorkflowDetail } from '@/features/workflows/api/types';
 
@@ -27,6 +27,9 @@ export interface PublicTicketData {
   statusCategory?: StatusCategory;
   stages?: PublicTicketStage[];
   statusHistory: PublicTicketStatusHistory[];
+  price?: number | null;
+  paidAmount?: number;
+  paymentStatus?: PaymentStatus;
   workflow?: WorkflowDetail;
   createdAt?: string;
 }

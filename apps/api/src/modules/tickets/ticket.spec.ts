@@ -1,7 +1,7 @@
 import { HttpStatus } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Types } from 'mongoose';
-import { OrgStatus, StatusCategory, TicketStatus } from '@trackit/types';
+import { OrgStatus, PaymentStatus, StatusCategory, TicketStatus } from '@trackit/types';
 import { AppException } from '../../common/exceptions/app.exception';
 import { ErrorCode, ErrorMessages } from '../../constants';
 import { OrganizationDocument } from '../organizations/organization.schema';
@@ -416,7 +416,10 @@ describe('TicketsService', () => {
     test.each(validTransitions)(
       'allows valid transition from %s to %s',
       async (fromStatus, toStatus) => {
-        const ticket = mockTicketDoc({ status: fromStatus });
+        const ticket = mockTicketDoc({
+          status: fromStatus,
+          ...(toStatus === TicketStatus.DELIVERED ? { price: 100 } : {}),
+        });
         const updatedTicket = mockTicketDoc({ status: toStatus });
 
         ticketsRepository.findById.mockResolvedValue(ticket);
@@ -445,6 +448,51 @@ describe('TicketsService', () => {
         );
       },
     );
+
+    it('throws PRICE_REQUIRED_FOR_DELIVERY (409) when moving to DELIVERED/COMPLETED without price set', async () => {
+      const ticket = mockTicketDoc({ status: TicketStatus.READY, price: null });
+      ticketsRepository.findById.mockResolvedValue(ticket);
+
+      await expect(
+        service.updateStatus(
+          mockOrgId,
+          mockTicketId.toString(),
+          mockUserId,
+          TicketStatus.DELIVERED,
+        ),
+      ).rejects.toThrow(
+        expect.objectContaining({
+          status: HttpStatus.CONFLICT,
+          response: expect.objectContaining({
+            code: ErrorCode.PRICE_REQUIRED_FOR_DELIVERY,
+          }),
+        }),
+      );
+      expect(ticketsRepository.updateById).not.toHaveBeenCalled();
+    });
+
+    it('allows moving to DELIVERED when price is set even if paymentStatus is UNPAID or PARTIAL', async () => {
+      const ticket = mockTicketDoc({
+        status: TicketStatus.READY,
+        price: 150,
+        paidAmount: 0,
+        paymentStatus: PaymentStatus.UNPAID,
+      });
+      const updatedTicket = mockTicketDoc({ status: TicketStatus.DELIVERED });
+
+      ticketsRepository.findById.mockResolvedValue(ticket);
+      ticketsRepository.updateById.mockResolvedValue(updatedTicket);
+
+      const res = await service.updateStatus(
+        mockOrgId,
+        mockTicketId.toString(),
+        mockUserId,
+        TicketStatus.DELIVERED,
+      );
+
+      expect(res).toBe(updatedTicket);
+      expect(ticketsRepository.updateById).toHaveBeenCalled();
+    });
 
     // Test at least one invalid transition per state
     const invalidTransitions: Array<[TicketStatus, TicketStatus]> = [
@@ -779,6 +827,9 @@ describe('TicketsService', () => {
         updateCounts: [{ _id: mockUserId, count: 30 }],
         completedCounts: [{ _id: mockUserId, count: 20 }],
         recentTickets: [mockTicketDoc({ code: 'TK-RECENT1' })],
+        revenueAll: null,
+        collectedByStaff: [],
+        revenueOwn: null,
       });
 
       usersService.listStaffByOrganization.mockResolvedValue([
@@ -823,6 +874,9 @@ describe('TicketsService', () => {
         updateCounts: [{ _id: mockUserId, count: 5 }],
         completedCounts: [{ _id: mockUserId, count: 5 }],
         recentTickets: [],
+        revenueAll: null,
+        collectedByStaff: [],
+        revenueOwn: null,
       });
 
       const result = await service.getDashboardStats(
@@ -833,7 +887,217 @@ describe('TicketsService', () => {
 
       expect(result.overview.totalTickets).toBe(5);
       expect(result.staffPerformance).toEqual([]);
+      expect(result.revenue).toBeNull();
       expect(usersService.listStaffByOrganization).not.toHaveBeenCalled();
+    });
+
+    it('returns full organization revenue and staff collected amounts when hasRevenueAll is true', async () => {
+      ticketsRepository.getDashboardStatsRaw.mockResolvedValue({
+        categoryCounts: [{ _id: StatusCategory.COMPLETED, count: 3 }],
+        workflowStageCounts: [],
+        createdCounts: [{ _id: mockUserId, count: 3 }],
+        updateCounts: [{ _id: mockUserId, count: 3 }],
+        completedCounts: [{ _id: mockUserId, count: 3 }],
+        recentTickets: [],
+        revenueAll: {
+          _id: null,
+          totalBilled: 300,
+          totalCollected: 225,
+          totalPending: 75,
+          paidTicketsCount: 1,
+          partialTicketsCount: 1,
+          unpaidTicketsCount: 1,
+        },
+        collectedByStaff: [{ _id: mockUserId, amount: 225 }],
+        revenueOwn: null,
+      });
+
+      usersService.listStaffByOrganization.mockResolvedValue([
+        {
+          _id: mockUserId,
+          name: 'Admin Alice',
+          email: 'alice@example.com',
+          role: 'ORG_ADMIN',
+        } as unknown as UserDocument,
+      ]);
+
+      const result = await service.getDashboardStats(
+        mockOrgId.toString(),
+        mockUserId.toString(),
+        true,
+        { hasRevenueAll: true, hasRevenueOwn: true },
+      );
+
+      expect(result.revenue).toEqual({
+        scope: 'all',
+        totalBilled: 300,
+        totalCollected: 225,
+        totalPending: 75,
+        paidTicketsCount: 1,
+        partialTicketsCount: 1,
+        unpaidTicketsCount: 1,
+      });
+      expect(result.staffPerformance[0].amountCollected).toBe(225);
+    });
+
+    it('returns only personal collected revenue when only hasRevenueOwn is true', async () => {
+      ticketsRepository.getDashboardStatsRaw.mockResolvedValue({
+        categoryCounts: [{ _id: StatusCategory.COMPLETED, count: 3 }],
+        workflowStageCounts: [],
+        createdCounts: [],
+        updateCounts: [],
+        completedCounts: [],
+        recentTickets: [],
+        revenueAll: null,
+        collectedByStaff: [],
+        revenueOwn: {
+          _id: null,
+          myCollectedAmount: 120,
+          myPaymentsCount: 2,
+        },
+      });
+
+      const result = await service.getDashboardStats(
+        mockOrgId.toString(),
+        mockUserId.toString(),
+        false,
+        { hasRevenueAll: false, hasRevenueOwn: true },
+      );
+
+      expect(result.revenue).toEqual({
+        scope: 'own',
+        myCollectedAmount: 120,
+        myPaymentsCount: 2,
+      });
+      expect(result.staffPerformance).toEqual([]);
+    });
+  });
+
+  describe('updatePayment', () => {
+    it('sets price and automatically computes 50% paidAmount for PARTIAL payment', async () => {
+      const ticket = mockTicketDoc({
+        price: null,
+        paidAmount: 0,
+        paymentStatus: PaymentStatus.UNPAID,
+      });
+      const updated = mockTicketDoc({
+        price: 150,
+        paidAmount: 75,
+        paymentStatus: PaymentStatus.PARTIAL,
+      });
+
+      ticketsRepository.findById.mockResolvedValue(ticket);
+      ticketsRepository.updateById.mockResolvedValue(updated);
+
+      const res = await service.updatePayment(
+        mockOrgId,
+        mockTicketId.toString(),
+        mockUserId,
+        { price: 150, paymentStatus: PaymentStatus.PARTIAL },
+      );
+
+      expect(res).toBe(updated);
+      expect(ticketsRepository.updateById).toHaveBeenCalledWith(
+        ticket._id.toString(),
+        {
+          $set: {
+            price: 150,
+            paidAmount: 75,
+            paymentStatus: PaymentStatus.PARTIAL,
+            paymentUpdatedAt: expect.any(Date),
+            paymentUpdatedBy: mockUserId,
+          },
+          $push: {
+            paymentHistory: {
+              amountDelta: 75,
+              paidAmountAfter: 75,
+              priceAtTime: 150,
+              paymentStatus: PaymentStatus.PARTIAL,
+              recordedAt: expect.any(Date),
+              recordedBy: mockUserId,
+            },
+          },
+        },
+      );
+    });
+
+    it('records remaining delta when upgrading from PARTIAL to PAID in full', async () => {
+      const ticket = mockTicketDoc({
+        price: 150,
+        paidAmount: 75,
+        paymentStatus: PaymentStatus.PARTIAL,
+      });
+      const updated = mockTicketDoc({
+        price: 150,
+        paidAmount: 150,
+        paymentStatus: PaymentStatus.PAID,
+      });
+
+      ticketsRepository.findById.mockResolvedValue(ticket);
+      ticketsRepository.updateById.mockResolvedValue(updated);
+
+      const res = await service.updatePayment(
+        mockOrgId,
+        mockTicketId.toString(),
+        mockUserId,
+        { paymentStatus: PaymentStatus.PAID },
+      );
+
+      expect(res).toBe(updated);
+      expect(ticketsRepository.updateById).toHaveBeenCalledWith(
+        ticket._id.toString(),
+        expect.objectContaining({
+          $set: expect.objectContaining({
+            price: 150,
+            paidAmount: 150,
+            paymentStatus: PaymentStatus.PAID,
+          }),
+          $push: {
+            paymentHistory: expect.objectContaining({
+              amountDelta: 75,
+              paidAmountAfter: 150,
+              paymentStatus: PaymentStatus.PAID,
+            }),
+          },
+        }),
+      );
+    });
+
+    it('throws VALIDATION_ERROR (400) if paidAmount exceeds price', async () => {
+      const ticket = mockTicketDoc({ price: 100, paidAmount: 0 });
+      ticketsRepository.findById.mockResolvedValue(ticket);
+
+      await expect(
+        service.updatePayment(mockOrgId, mockTicketId.toString(), mockUserId, {
+          paidAmount: 120,
+        }),
+      ).rejects.toThrow(
+        expect.objectContaining({
+          status: HttpStatus.BAD_REQUEST,
+          response: expect.objectContaining({
+            code: ErrorCode.VALIDATION_ERROR,
+          }),
+        }),
+      );
+      expect(ticketsRepository.updateById).not.toHaveBeenCalled();
+    });
+
+    it('throws VALIDATION_ERROR (400) when marking PAID without price set', async () => {
+      const ticket = mockTicketDoc({ price: null, paidAmount: 0 });
+      ticketsRepository.findById.mockResolvedValue(ticket);
+
+      await expect(
+        service.updatePayment(mockOrgId, mockTicketId.toString(), mockUserId, {
+          paymentStatus: PaymentStatus.PAID,
+        }),
+      ).rejects.toThrow(
+        expect.objectContaining({
+          status: HttpStatus.BAD_REQUEST,
+          response: expect.objectContaining({
+            code: ErrorCode.VALIDATION_ERROR,
+          }),
+        }),
+      );
     });
   });
 });

@@ -14,6 +14,8 @@ export const ErrorMessages: Record<ErrorCode, string> = {
   [ErrorCode.ORG_NOT_APPROVED]: 'Organization is pending approval or inactive',
   [ErrorCode.INVALID_REFRESH_TOKEN]: 'Invalid or expired refresh token',
   [ErrorCode.INVALID_STATUS_TRANSITION]: 'Invalid status transition for the resource',
+  [ErrorCode.PRICE_REQUIRED_FOR_DELIVERY]:
+    'Ticket price must be set before marking the ticket as delivered',
   [ErrorCode.PLAN_LIMIT_EXCEEDED]: 'Plan limit exceeded for this operation',
   [ErrorCode.RATE_LIMITED]: 'Too many requests. Please try again later.',
   [ErrorCode.EMAIL_SEND_FAILED]: 'Failed to send email notification',

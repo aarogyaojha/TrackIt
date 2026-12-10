@@ -1,8 +1,11 @@
 import * as React from 'react';
 import Link from 'next/link';
+import { PaymentStatus } from '@trackit/types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ROUTES } from '@/constants/app.constants';
+import { PaymentStatusBadge } from '@/features/tickets/components/PaymentStatusBadge';
 import { StatusBadge } from '@/features/tickets/components/StatusBadge';
+import { formatCurrency } from '@/lib/utils';
 import { PublicTicketData } from '../api/usePublicTicket';
 import { PUBLIC_TRACKING_COPY } from '../public-tracking.constants';
 import { TicketStatusStepper } from './TicketStatusStepper';
@@ -98,6 +101,45 @@ export function PublicTicketView({ ticket }: PublicTicketViewProps) {
               <p className="text-sm text-foreground leading-relaxed whitespace-pre-wrap">
                 {ticket.itemDescription}
               </p>
+            </div>
+
+            <div className="sm:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-border">
+              <div className="space-y-1">
+                <p className="text-xs font-medium text-muted-foreground">
+                  {PUBLIC_TRACKING_COPY.PRICE_LABEL}
+                </p>
+                <p className="text-sm font-semibold tabular-nums text-foreground">
+                  {ticket.price !== null && ticket.price !== undefined
+                    ? formatCurrency(ticket.price)
+                    : PUBLIC_TRACKING_COPY.PRICE_PENDING_LABEL}
+                </p>
+              </div>
+
+              <div className="space-y-1">
+                <p className="text-xs font-medium text-muted-foreground">
+                  {PUBLIC_TRACKING_COPY.PAYMENT_STATUS_LABEL}
+                </p>
+                <div>
+                  <PaymentStatusBadge status={ticket.paymentStatus} />
+                </div>
+              </div>
+
+              {ticket.price !== null &&
+                ticket.price !== undefined &&
+                ticket.paymentStatus === PaymentStatus.PARTIAL && (
+                  <div className="space-y-1">
+                    <p className="text-xs font-medium text-muted-foreground">
+                      {PUBLIC_TRACKING_COPY.PAID_AMOUNT_LABEL} /{' '}
+                      {PUBLIC_TRACKING_COPY.BALANCE_DUE_LABEL}
+                    </p>
+                    <p className="text-sm font-semibold tabular-nums text-foreground">
+                      {formatCurrency(ticket.paidAmount ?? 0)} /{' '}
+                      {formatCurrency(
+                        Math.max(0, ticket.price - (ticket.paidAmount ?? 0)),
+                      )}
+                    </p>
+                  </div>
+                )}
             </div>
           </div>
         </CardContent>

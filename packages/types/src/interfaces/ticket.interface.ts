@@ -24,7 +24,26 @@ export interface StaffPerformanceStat {
   ticketsCreated: number;
   ticketsCompleted: number;
   totalStatusUpdates: number;
+  amountCollected?: number;
 }
+
+export interface RevenueSummaryAll {
+  scope: 'all';
+  totalBilled: number;
+  totalCollected: number;
+  totalPending: number;
+  paidTicketsCount: number;
+  partialTicketsCount: number;
+  unpaidTicketsCount: number;
+}
+
+export interface RevenueSummaryOwn {
+  scope: 'own';
+  myCollectedAmount: number;
+  myPaymentsCount: number;
+}
+
+export type RevenueDashboardSummary = RevenueSummaryAll | RevenueSummaryOwn;
 
 export interface RecentTicketActivity {
   id: string;
@@ -47,5 +66,6 @@ export interface TicketDashboardStatsResponse {
   workflows: WorkflowStatsSummary[];
   staffPerformance: StaffPerformanceStat[];
   recentActivity: RecentTicketActivity[];
+  revenue?: RevenueDashboardSummary | null;
 }
 

@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -29,15 +29,17 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { PaymentStatus } from '@trackit/types';
 import { ErrorCode } from '@/constants/error-codes';
 import { ErrorMessages } from '@/constants/error-messages';
+import { usePermissions } from '@/features/auth/hooks/usePermissions';
 import { useWorkflows } from '@/features/workflows/api/useWorkflows';
 import { useCreateTicket } from '../api/useCreateTicket';
 import {
   CreateTicketFormData,
   createTicketSchema,
 } from '../schemas/create-ticket.schema';
-import { CREATE_TICKET_COPY } from '../tickets.constants';
+import { CREATE_TICKET_COPY, PAYMENT_STATUS_LABELS } from '../tickets.constants';
 
 export interface CreateTicketDialogProps {
   open: boolean;
@@ -50,6 +52,7 @@ export function CreateTicketDialog({
 }: CreateTicketDialogProps) {
   const { mutate: createTicket, isPending } = useCreateTicket();
   const { data: workflows } = useWorkflows(true);
+  const { canManageTicketPayment } = usePermissions();
 
   const form = useForm<CreateTicketFormData>({
     resolver: zodResolver(createTicketSchema),
@@ -61,8 +64,21 @@ export function CreateTicketDialog({
       customerPhone: '',
       itemDescription: '',
       workflowId: undefined,
+      price: '',
+      paymentStatus: PaymentStatus.UNPAID,
+      paidAmount: '',
     },
   });
+
+  const [watchedPrice, watchedPaymentStatus] = useWatch({
+    control: form.control,
+    name: ['price', 'paymentStatus'],
+  });
+  const hasPrice =
+    watchedPrice !== undefined &&
+    watchedPrice.trim() !== '' &&
+    !Number.isNaN(Number(watchedPrice)) &&
+    Number(watchedPrice) >= 0;
 
   // Reset form when dialog closes or opens
   React.useEffect(() => {
@@ -72,7 +88,31 @@ export function CreateTicketDialog({
   }, [open, form]);
 
   const onSubmit = (data: CreateTicketFormData) => {
-    createTicket(data, {
+    const parsedPrice =
+      data.price && data.price.trim() !== '' ? Number(data.price) : undefined;
+    const parsedPaidAmount =
+      data.paidAmount && data.paidAmount.trim() !== ''
+        ? Number(data.paidAmount)
+        : undefined;
+
+    createTicket(
+      {
+        code: data.code,
+        customerName: data.customerName,
+        customerPhone: data.customerPhone,
+        itemDescription: data.itemDescription,
+        workflowId: data.workflowId,
+        ...(parsedPrice !== undefined ? { price: parsedPrice } : {}),
+        ...(parsedPrice !== undefined && data.paymentStatus
+          ? { paymentStatus: data.paymentStatus }
+          : {}),
+        ...(parsedPrice !== undefined &&
+        data.paymentStatus === PaymentStatus.PARTIAL &&
+        parsedPaidAmount !== undefined
+          ? { paidAmount: parsedPaidAmount }
+          : {}),
+      },
+      {
       onSuccess: (newTicket) => {
         toast.success(CREATE_TICKET_COPY.SUCCESS_TITLE, {
           description: `Ticket ${newTicket.code} created successfully.`,
@@ -233,6 +273,120 @@ export function CreateTicketDialog({
                   </FormItem>
                 )}
               />
+            )}
+
+            {canManageTicketPayment && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <FormField
+                  control={form.control}
+                  name="price"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{CREATE_TICKET_COPY.PRICE_LABEL}</FormLabel>
+                      <FormControl>
+                        <Input
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          placeholder={CREATE_TICKET_COPY.PRICE_PLACEHOLDER}
+                          disabled={isPending}
+                          {...field}
+                          onChange={(e) => {
+                            field.onChange(e);
+                            const num = Number(e.target.value);
+                            if (
+                              !Number.isNaN(num) &&
+                              num > 0 &&
+                              form.getValues('paymentStatus') === PaymentStatus.PARTIAL
+                            ) {
+                              form.setValue(
+                                'paidAmount',
+                                String(Math.round((num / 2) * 100) / 100),
+                              );
+                            }
+                          }}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                {hasPrice && (
+                  <FormField
+                    control={form.control}
+                    name="paymentStatus"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>
+                          {CREATE_TICKET_COPY.PAYMENT_STATUS_LABEL}
+                        </FormLabel>
+                        <Select
+                          value={field.value || PaymentStatus.UNPAID}
+                          onValueChange={(val) => {
+                            const status = val as PaymentStatus;
+                            field.onChange(status);
+                            const p = Number(form.getValues('price'));
+                            if (status === PaymentStatus.PARTIAL && !Number.isNaN(p) && p > 0) {
+                              form.setValue(
+                                'paidAmount',
+                                String(Math.round((p / 2) * 100) / 100),
+                              );
+                            } else {
+                              form.setValue('paidAmount', '');
+                            }
+                          }}
+                        >
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue>
+                                {(val: string | null) =>
+                                  val
+                                    ? PAYMENT_STATUS_LABELS[val as PaymentStatus] || val
+                                    : ''
+                                }
+                              </SelectValue>
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {Object.values(PaymentStatus).map((st) => (
+                              <SelectItem key={st} value={st}>
+                                {PAYMENT_STATUS_LABELS[st]}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                )}
+
+                {hasPrice && watchedPaymentStatus === PaymentStatus.PARTIAL && (
+                  <FormField
+                    control={form.control}
+                    name="paidAmount"
+                    render={({ field }) => (
+                      <FormItem className="sm:col-span-2">
+                        <FormLabel>
+                          {CREATE_TICKET_COPY.PAID_AMOUNT_LABEL}
+                        </FormLabel>
+                        <FormControl>
+                          <Input
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            placeholder={CREATE_TICKET_COPY.PRICE_PLACEHOLDER}
+                            disabled={isPending}
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                )}
+              </div>
             )}
 
             <DialogFooter className="pt-2">

@@ -1,6 +1,6 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument, Schema as MongooseSchema, Types } from 'mongoose';
-import { StatusCategory } from '@trackit/types';
+import { PaymentStatus, StatusCategory } from '@trackit/types';
 import { toJsonTransform } from '../../common/database/schema-options';
 
 export type TicketDocument = HydratedDocument<Ticket>;
@@ -31,6 +31,53 @@ export class TicketStatusHistoryItem {
 
 export const TicketStatusHistoryItemSchema =
   SchemaFactory.createForClass(TicketStatusHistoryItem);
+
+@Schema({ _id: false })
+export class TicketPaymentHistoryItem {
+  @Prop({
+    type: Number,
+    required: true,
+  })
+  amountDelta: number;
+
+  @Prop({
+    type: Number,
+    required: true,
+    min: 0,
+  })
+  paidAmountAfter: number;
+
+  @Prop({
+    type: Number,
+    required: false,
+    min: 0,
+  })
+  priceAtTime?: number;
+
+  @Prop({
+    type: String,
+    enum: PaymentStatus,
+    required: true,
+  })
+  paymentStatus: PaymentStatus;
+
+  @Prop({
+    type: Date,
+    required: true,
+    default: () => new Date(),
+  })
+  recordedAt: Date;
+
+  @Prop({
+    type: MongooseSchema.Types.ObjectId,
+    ref: 'User',
+    required: false,
+  })
+  recordedBy?: Types.ObjectId;
+}
+
+export const TicketPaymentHistoryItemSchema =
+  SchemaFactory.createForClass(TicketPaymentHistoryItem);
 
 @Schema({
   timestamps: true,
@@ -112,6 +159,49 @@ export class Ticket {
     required: false,
   })
   createdBy?: Types.ObjectId;
+
+  @Prop({
+    type: Number,
+    required: false,
+    default: null,
+    min: 0,
+  })
+  price?: number | null;
+
+  @Prop({
+    type: Number,
+    required: true,
+    default: 0,
+    min: 0,
+  })
+  paidAmount: number;
+
+  @Prop({
+    type: String,
+    enum: PaymentStatus,
+    required: true,
+    default: PaymentStatus.UNPAID,
+  })
+  paymentStatus: PaymentStatus;
+
+  @Prop({
+    type: Date,
+    required: false,
+  })
+  paymentUpdatedAt?: Date;
+
+  @Prop({
+    type: MongooseSchema.Types.ObjectId,
+    ref: 'User',
+    required: false,
+  })
+  paymentUpdatedBy?: Types.ObjectId;
+
+  @Prop({
+    type: [TicketPaymentHistoryItemSchema],
+    default: [],
+  })
+  paymentHistory: TicketPaymentHistoryItem[];
 
   createdAt?: Date;
   updatedAt?: Date;

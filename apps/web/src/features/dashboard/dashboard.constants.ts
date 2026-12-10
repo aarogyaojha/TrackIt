@@ -42,6 +42,7 @@ export const DASHBOARD_TEAM_COPY = {
   CREATED_HEADER: 'Created',
   COMPLETED_HEADER: 'Completed',
   UPDATES_HEADER: 'Status Actions',
+  COLLECTED_HEADER: 'Collected',
   EMPTY: 'No staff members found.',
   SUMMARY_LABEL: 'Staff Contributors',
 } as const;
@@ -78,4 +79,24 @@ export const COUNTER_QR_COPY = {
   INSTRUCTIONS: 'Scan to Track Your Item',
   SUB_INSTRUCTIONS: 'Enter your ticket code or phone number to view live status and service progress.',
   FOOTER_BRAND: 'Powered by TrackIt',
+} as const;
+
+export const DASHBOARD_REVENUE_COPY = {
+  ALL_TITLE: 'Revenue & Payment Overview',
+  ALL_DESCRIPTION:
+    'Organization-wide billed value, collected payments, and outstanding balances.',
+  TOTAL_BILLED_TITLE: 'Total Billed',
+  TOTAL_BILLED_DESC: 'Combined price across priced tickets',
+  TOTAL_COLLECTED_TITLE: 'Total Collected',
+  TOTAL_COLLECTED_DESC: 'Payments received across all tickets',
+  TOTAL_PENDING_TITLE: 'Pending Balance',
+  TOTAL_PENDING_DESC: 'Remaining unpaid or partial balance',
+  PAID_TICKETS_LABEL: 'Paid in Full',
+  PARTIAL_TICKETS_LABEL: 'Half / Partial',
+  UNPAID_TICKETS_LABEL: 'Not Paid',
+  OWN_TITLE: 'My Collected Payments',
+  OWN_DESCRIPTION:
+    'Total payments you have personally collected and recorded.',
+  OWN_COLLECTED_LABEL: 'Amount Collected by You',
+  OWN_PAYMENTS_COUNT_LABEL: 'Recorded Payment Updates',
 } as const;

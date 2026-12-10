@@ -14,6 +14,8 @@ export const ErrorMessages: Record<ErrorCodeType, string> = {
     'A ticket with this code already exists for your organization.',
   [ErrorCode.INVALID_STATUS_TRANSITION]:
     'This status transition is not allowed.',
+  [ErrorCode.PRICE_REQUIRED_FOR_DELIVERY]:
+    'Please set the ticket price before marking it as delivered.',
   [ErrorCode.PLAN_LIMIT_EXCEEDED]:
     'Plan limit reached. Please contact support or ask an administrator to upgrade your plan tier.',
   [ErrorCode.NOT_FOUND]: 'The requested resource was not found.',

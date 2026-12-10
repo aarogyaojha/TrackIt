@@ -1,4 +1,4 @@
-import { TicketStatus } from '@trackit/types';
+import { PaymentStatus, TicketStatus } from '@trackit/types';
 
 export const TICKET_STATUS_TRANSITIONS: Record<TicketStatus, TicketStatus[]> = {
   [TicketStatus.RECEIVED]: [
@@ -42,6 +42,11 @@ export const TICKETS_SWAGGER = {
   UPDATE_STATUS_DESCRIPTION:
     'Transitions a ticket to a new status following strict lifecycle rules.',
   UPDATE_STATUS_OK_DESCRIPTION: 'Ticket status updated successfully.',
+  UPDATE_PAYMENT_SUMMARY: 'Update ticket price and payment status',
+  UPDATE_PAYMENT_DESCRIPTION:
+    'Sets or updates the ticket price, payment status (UNPAID, PARTIAL, PAID), and amount paid at any stage of the ticket lifecycle.',
+  UPDATE_PAYMENT_OK_DESCRIPTION:
+    'Ticket price and payment details updated successfully.',
   GET_PUBLIC_SUMMARY: 'Get public ticket status by org slug and code',
   GET_PUBLIC_DESCRIPTION:
     'Fetches customer-facing status and progress history for a ticket without requiring authentication.',
@@ -76,6 +81,25 @@ export const TICKETS_SWAGGER = {
 export const MIN_CUSTOMER_NAME_LENGTH = 2;
 export const MAX_CUSTOMER_NAME_LENGTH = 100;
 export const MAX_ITEM_DESCRIPTION_LENGTH = 500;
+export const MAX_TICKET_PRICE = 10_000_000;
+
+export const PAYMENT_VALIDATION_MESSAGES = {
+  AT_LEAST_ONE_FIELD:
+    'Provide at least one of price, paymentStatus, or paidAmount.',
+  PRICE_REQUIRED_FOR_PAYMENT:
+    'Please set a ticket price before recording a payment.',
+  PRICE_REQUIRED_POSITIVE_FOR_PARTIAL:
+    'Please set a ticket price greater than 0 before recording a half/partial payment.',
+  PAID_EXCEEDS_PRICE: 'Paid amount cannot exceed the ticket price.',
+  PAID_MUST_BE_ZERO_UNPAID:
+    'Paid amount must be 0 when payment status is Unpaid.',
+  PAID_MUST_EQUAL_PRICE_PAID:
+    'Paid amount must equal the ticket price when marked as Paid in Full.',
+  PARTIAL_AMOUNT_RANGE:
+    'Partial payment amount must be greater than 0 and less than the ticket price.',
+  PRICE_BELOW_PAID:
+    'Ticket price cannot be lower than the amount already paid. Please adjust the paid amount.',
+} as const;
 
 /**
  * Permissive phone-shaped regex allowing digits, spaces, dashes, parentheses, and optional leading +.
@@ -102,4 +126,10 @@ export const TICKETS_DTO_SWAGGER = {
   WORKFLOW_ID_DESCRIPTION:
     'Optional ID of the workflow defining the status lifecycle for this ticket',
   WORKFLOW_ID_EXAMPLE: '60c72b2f9b1d8b2bad8e8910',
+  PRICE_DESCRIPTION: 'Service price in NPR for this ticket',
+  PRICE_EXAMPLE: 1200,
+  PAYMENT_STATUS_DESCRIPTION: 'Payment status of the ticket (UNPAID, PARTIAL, PAID)',
+  PAYMENT_STATUS_EXAMPLE: PaymentStatus.PARTIAL,
+  PAID_AMOUNT_DESCRIPTION: 'Total amount paid in NPR by the customer so far',
+  PAID_AMOUNT_EXAMPLE: 600,
 } as const;

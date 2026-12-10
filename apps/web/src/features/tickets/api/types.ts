@@ -1,4 +1,4 @@
-import { StatusCategory, TicketStatus } from '@trackit/types';
+import { PaymentStatus, StatusCategory, TicketStatus } from '@trackit/types';
 import { WorkflowDetail } from '@/features/workflows/api/types';
 
 export interface TicketStatusHistoryItem {
@@ -17,6 +17,10 @@ export interface Ticket {
   status: TicketStatus | string;
   statusCategory?: StatusCategory;
   statusHistory: TicketStatusHistoryItem[];
+  price: number | null;
+  paidAmount: number;
+  paymentStatus: PaymentStatus;
+  paymentUpdatedAt?: string | Date;
   workflow?: WorkflowDetail;
   createdAt?: string | Date;
   updatedAt?: string | Date;
@@ -48,9 +52,19 @@ export interface CreateTicketPayload {
   customerPhone: string;
   itemDescription: string;
   workflowId?: string;
+  price?: number;
+  paymentStatus?: PaymentStatus;
+  paidAmount?: number;
 }
 
 export interface UpdateTicketStatusPayload {
   id: string;
   status: string;
+}
+
+export interface UpdateTicketPaymentPayload {
+  id: string;
+  price?: number;
+  paymentStatus?: PaymentStatus;
+  paidAmount?: number;
 }

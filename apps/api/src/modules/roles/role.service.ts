@@ -24,6 +24,12 @@ export class RolesService implements OnModuleInit {
   }
 
   async seedDefaultRoles(): Promise<void> {
+    const paymentMoneyPermissions: Permission[] = [
+      Permission.TICKETS_MANAGE_PAYMENT,
+      Permission.REVENUE_READ_ALL,
+      Permission.REVENUE_READ_OWN,
+    ];
+
     for (const def of SYSTEM_DEFAULT_ROLES) {
       try {
         const existing = await this.rolesRepository.findByKey(def.key);
@@ -36,6 +42,28 @@ export class RolesService implements OnModuleInit {
             isSystem: true,
           });
           this.logger.log(`Seeded default system role: ${def.key}`);
+        } else if (def.key === Role.ORG_ADMIN || def.key === Role.ORG_STAFF) {
+          // Backfill newly added pricing/revenue permissions on existing DBs once
+          const hasAnyPaymentMoneyPerm = paymentMoneyPermissions.some((p) =>
+            existing.permissions.includes(p),
+          );
+          if (!hasAnyPaymentMoneyPerm) {
+            const toAdd = def.permissions.filter(
+              (p) =>
+                paymentMoneyPermissions.includes(p) &&
+                !existing.permissions.includes(p),
+            );
+            if (toAdd.length > 0) {
+              await this.rolesRepository.updateById(existing._id.toString(), {
+                $set: {
+                  permissions: [...existing.permissions, ...toAdd],
+                },
+              });
+              this.logger.log(
+                `Synced pricing/revenue permissions to system role: ${def.key}`,
+              );
+            }
+          }
         }
       } catch (err) {
         this.logger.warn(`Failed seeding role ${def.key}: ${(err as Error).message}`);

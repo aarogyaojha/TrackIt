@@ -3,6 +3,8 @@ import { forwardRef, HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { QueryFilter, Types } from 'mongoose';
 import {
   OrgStatus,
+  PaymentStatus,
+  RevenueDashboardSummary,
   StaffPerformanceStat,
   StatusCategory,
   TicketDashboardStatsResponse,
@@ -20,7 +22,11 @@ import { UsersService } from '../users/user.service';
 import { CreateTicketDto } from './dto/create-ticket.dto';
 import { ListTicketsQueryDto } from './dto/list-tickets-query.dto';
 import { PublicCreateTicketDto } from './dto/public-create-ticket.dto';
-import { TICKET_STATUS_TRANSITIONS } from './ticket.constants';
+import { UpdateTicketPaymentDto } from './dto/update-ticket-payment.dto';
+import {
+  PAYMENT_VALIDATION_MESSAGES,
+  TICKET_STATUS_TRANSITIONS,
+} from './ticket.constants';
 import { TicketsRepository } from './ticket.repository';
 import { TicketDocument } from './ticket.schema';
 import { PublicIntakeInfoResponse } from './ticket.response';
@@ -33,9 +39,160 @@ export class TicketsService {
     private readonly subscriptionsService: SubscriptionsService,
     @Inject(forwardRef(() => WorkflowsService))
     private readonly workflowsService: WorkflowsService,
-    @Inject(forwardRef(() => UsersService))
-    private readonly usersService: UsersService,
+  @Inject(forwardRef(() => UsersService))
+  private readonly usersService: UsersService,
   ) { }
+
+  private roundCurrency(value: number): number {
+    return Math.round(value * 100) / 100;
+  }
+
+  private resolvePaymentState(params: {
+    currentPrice?: number | null;
+    currentPaidAmount: number;
+    nextPrice?: number;
+    nextPaymentStatus?: PaymentStatus;
+    nextPaidAmount?: number;
+  }): {
+    price: number | null;
+    paidAmount: number;
+    paymentStatus: PaymentStatus;
+  } {
+    const effectivePrice =
+      params.nextPrice !== undefined
+        ? this.roundCurrency(params.nextPrice)
+        : (params.currentPrice ?? null);
+
+    if (params.nextPaidAmount !== undefined) {
+      if (effectivePrice === null) {
+        throw new AppException(
+          HttpStatus.BAD_REQUEST,
+          ErrorCode.VALIDATION_ERROR,
+          PAYMENT_VALIDATION_MESSAGES.PRICE_REQUIRED_FOR_PAYMENT,
+        );
+      }
+
+      const resolvedPaid = this.roundCurrency(params.nextPaidAmount);
+      if (resolvedPaid > effectivePrice) {
+        throw new AppException(
+          HttpStatus.BAD_REQUEST,
+          ErrorCode.VALIDATION_ERROR,
+          PAYMENT_VALIDATION_MESSAGES.PAID_EXCEEDS_PRICE,
+        );
+      }
+
+      if (params.nextPaymentStatus === PaymentStatus.UNPAID && resolvedPaid > 0) {
+        throw new AppException(
+          HttpStatus.BAD_REQUEST,
+          ErrorCode.VALIDATION_ERROR,
+          PAYMENT_VALIDATION_MESSAGES.PAID_MUST_BE_ZERO_UNPAID,
+        );
+      }
+
+      if (
+        params.nextPaymentStatus === PaymentStatus.PAID &&
+        resolvedPaid !== effectivePrice
+      ) {
+        throw new AppException(
+          HttpStatus.BAD_REQUEST,
+          ErrorCode.VALIDATION_ERROR,
+          PAYMENT_VALIDATION_MESSAGES.PAID_MUST_EQUAL_PRICE_PAID,
+        );
+      }
+
+      if (
+        params.nextPaymentStatus === PaymentStatus.PARTIAL &&
+        (resolvedPaid <= 0 || resolvedPaid >= effectivePrice)
+      ) {
+        throw new AppException(
+          HttpStatus.BAD_REQUEST,
+          ErrorCode.VALIDATION_ERROR,
+          PAYMENT_VALIDATION_MESSAGES.PARTIAL_AMOUNT_RANGE,
+        );
+      }
+
+      let resolvedStatus: PaymentStatus;
+      if (resolvedPaid === 0) {
+        resolvedStatus =
+          params.nextPaymentStatus === PaymentStatus.PAID && effectivePrice === 0
+            ? PaymentStatus.PAID
+            : PaymentStatus.UNPAID;
+      } else if (resolvedPaid < effectivePrice) {
+        resolvedStatus = PaymentStatus.PARTIAL;
+      } else {
+        resolvedStatus = PaymentStatus.PAID;
+      }
+
+      return {
+        price: effectivePrice,
+        paidAmount: resolvedPaid,
+        paymentStatus: resolvedStatus,
+      };
+    }
+
+    if (params.nextPaymentStatus !== undefined) {
+      if (params.nextPaymentStatus === PaymentStatus.UNPAID) {
+        return {
+          price: effectivePrice,
+          paidAmount: 0,
+          paymentStatus: PaymentStatus.UNPAID,
+        };
+      }
+
+      if (params.nextPaymentStatus === PaymentStatus.PARTIAL) {
+        if (effectivePrice === null || effectivePrice <= 0) {
+          throw new AppException(
+            HttpStatus.BAD_REQUEST,
+            ErrorCode.VALIDATION_ERROR,
+            PAYMENT_VALIDATION_MESSAGES.PRICE_REQUIRED_POSITIVE_FOR_PARTIAL,
+          );
+        }
+        return {
+          price: effectivePrice,
+          paidAmount: this.roundCurrency(effectivePrice / 2),
+          paymentStatus: PaymentStatus.PARTIAL,
+        };
+      }
+
+      if (effectivePrice === null) {
+        throw new AppException(
+          HttpStatus.BAD_REQUEST,
+          ErrorCode.VALIDATION_ERROR,
+          PAYMENT_VALIDATION_MESSAGES.PRICE_REQUIRED_FOR_PAYMENT,
+        );
+      }
+
+      return {
+        price: effectivePrice,
+        paidAmount: effectivePrice,
+        paymentStatus: PaymentStatus.PAID,
+      };
+    }
+
+    // Only price was updated without changing paidAmount or paymentStatus
+    const existingPaid = this.roundCurrency(params.currentPaidAmount);
+    if (effectivePrice !== null && existingPaid > effectivePrice) {
+      throw new AppException(
+        HttpStatus.BAD_REQUEST,
+        ErrorCode.VALIDATION_ERROR,
+        PAYMENT_VALIDATION_MESSAGES.PRICE_BELOW_PAID,
+      );
+    }
+
+    let derivedStatus: PaymentStatus = PaymentStatus.UNPAID;
+    if (existingPaid > 0) {
+      derivedStatus =
+        effectivePrice !== null && existingPaid >= effectivePrice
+          ? PaymentStatus.PAID
+          : PaymentStatus.PARTIAL;
+    }
+
+    return {
+      price: effectivePrice,
+      paidAmount: existingPaid,
+      paymentStatus: derivedStatus,
+    };
+  }
 
   async create(
     organizationId: string | Types.ObjectId,
@@ -86,6 +243,40 @@ export class TicketsService {
     const statusCode = initialStatus ? initialStatus.key : TicketStatus.RECEIVED;
     const statusCat = initialStatus?.category || StatusCategory.INITIAL;
 
+    const hasInitialPaymentInput =
+      dto.price !== undefined ||
+      dto.paymentStatus !== undefined ||
+      dto.paidAmount !== undefined;
+
+    const initialPayment = hasInitialPaymentInput
+      ? this.resolvePaymentState({
+          currentPrice: null,
+          currentPaidAmount: 0,
+          nextPrice: dto.price,
+          nextPaymentStatus: dto.paymentStatus,
+          nextPaidAmount: dto.paidAmount,
+        })
+      : {
+          price: null,
+          paidAmount: 0,
+          paymentStatus: PaymentStatus.UNPAID,
+        };
+
+    const now = new Date();
+    const initialPaymentHistory =
+      initialPayment.paidAmount > 0
+        ? [
+            {
+              amountDelta: initialPayment.paidAmount,
+              paidAmountAfter: initialPayment.paidAmount,
+              priceAtTime: initialPayment.price ?? undefined,
+              paymentStatus: initialPayment.paymentStatus,
+              recordedAt: now,
+              recordedBy: userObjectId,
+            },
+          ]
+        : [];
+
     let ticket: TicketDocument;
     try {
       ticket = await this.ticketsRepository.create({
@@ -100,11 +291,21 @@ export class TicketsService {
         statusHistory: [
           {
             status: statusCode,
-            changedAt: new Date(),
+            changedAt: now,
             changedBy: userObjectId,
           },
         ],
         createdBy: userObjectId,
+        price: initialPayment.price,
+        paidAmount: initialPayment.paidAmount,
+        paymentStatus: initialPayment.paymentStatus,
+        ...(hasInitialPaymentInput
+          ? {
+              paymentUpdatedAt: now,
+              paymentUpdatedBy: userObjectId,
+            }
+          : {}),
+        paymentHistory: initialPaymentHistory,
       });
     } catch (err: unknown) {
       const mongoError = err as {
@@ -287,6 +488,22 @@ export class TicketsService {
         : targetStatus?.key || newStatus;
     const finalCategory = targetStatus?.category;
 
+    const isMovingToCompleted =
+      finalCategory === StatusCategory.COMPLETED ||
+      (!finalCategory &&
+        finalStatusCode.toUpperCase() === TicketStatus.DELIVERED);
+
+    if (
+      isMovingToCompleted &&
+      (ticket.price === undefined || ticket.price === null)
+    ) {
+      throw new AppException(
+        HttpStatus.CONFLICT,
+        ErrorCode.PRICE_REQUIRED_FOR_DELIVERY,
+        ErrorMessages[ErrorCode.PRICE_REQUIRED_FOR_DELIVERY],
+      );
+    }
+
     const updateFields: Record<string, unknown> = {
       status: finalStatusCode,
     };
@@ -306,6 +523,71 @@ export class TicketsService {
           },
         },
       },
+    );
+
+    return updated!;
+  }
+
+  async updatePayment(
+    organizationId: string | Types.ObjectId,
+    ticketId: string,
+    userId: string | Types.ObjectId,
+    dto: UpdateTicketPaymentDto,
+  ): Promise<TicketDocument> {
+    if (
+      dto.price === undefined &&
+      dto.paymentStatus === undefined &&
+      dto.paidAmount === undefined
+    ) {
+      throw new AppException(
+        HttpStatus.BAD_REQUEST,
+        ErrorCode.VALIDATION_ERROR,
+        PAYMENT_VALIDATION_MESSAGES.AT_LEAST_ONE_FIELD,
+      );
+    }
+
+    const ticket = await this.getByIdScoped(organizationId, ticketId);
+    const userObjectId =
+      typeof userId === 'string' ? new Types.ObjectId(userId) : userId;
+
+    const previousPaid = this.roundCurrency(ticket.paidAmount ?? 0);
+    const resolved = this.resolvePaymentState({
+      currentPrice: ticket.price ?? null,
+      currentPaidAmount: previousPaid,
+      nextPrice: dto.price,
+      nextPaymentStatus: dto.paymentStatus,
+      nextPaidAmount: dto.paidAmount,
+    });
+
+    const now = new Date();
+    const amountDelta = this.roundCurrency(resolved.paidAmount - previousPaid);
+
+    const updateQuery: Record<string, unknown> = {
+      $set: {
+        price: resolved.price,
+        paidAmount: resolved.paidAmount,
+        paymentStatus: resolved.paymentStatus,
+        paymentUpdatedAt: now,
+        paymentUpdatedBy: userObjectId,
+      },
+    };
+
+    if (amountDelta !== 0) {
+      updateQuery.$push = {
+        paymentHistory: {
+          amountDelta,
+          paidAmountAfter: resolved.paidAmount,
+          priceAtTime: resolved.price ?? undefined,
+          paymentStatus: resolved.paymentStatus,
+          recordedAt: now,
+          recordedBy: userObjectId,
+        },
+      };
+    }
+
+    const updated = await this.ticketsRepository.updateById(
+      ticket._id.toString(),
+      updateQuery,
     );
 
     return updated!;
@@ -632,8 +914,19 @@ export class TicketsService {
     orgId: string,
     currentUserId: string,
     hasUsersReadPermission: boolean,
+    revenueAccess?: {
+      hasRevenueAll?: boolean;
+      hasRevenueOwn?: boolean;
+    },
   ): Promise<TicketDashboardStatsResponse> {
-    const raw = await this.ticketsRepository.getDashboardStatsRaw(orgId);
+    const hasRevenueAll = revenueAccess?.hasRevenueAll ?? false;
+    const hasRevenueOwn = revenueAccess?.hasRevenueOwn ?? false;
+
+    const raw = await this.ticketsRepository.getDashboardStatsRaw(orgId, {
+      currentUserId,
+      includeRevenueAll: hasRevenueAll,
+      includeRevenueOwn: hasRevenueOwn && !hasRevenueAll,
+    });
 
     // 1. Overview KPI counts
     let totalTickets = 0;
@@ -729,6 +1022,18 @@ export class TicketsService {
         if (item._id) completedMap.set(item._id.toString(), item.count);
       }
 
+      const collectedMap = new Map<string, number>();
+      if (hasRevenueAll && raw.collectedByStaff) {
+        for (const item of raw.collectedByStaff) {
+          if (item._id) {
+            collectedMap.set(
+              item._id.toString(),
+              this.roundCurrency(item.amount),
+            );
+          }
+        }
+      }
+
       staffPerformance = staffMembers.map((member) => {
         const memberIdStr = member._id.toString();
         return {
@@ -739,6 +1044,9 @@ export class TicketsService {
           ticketsCreated: createdMap.get(memberIdStr) || 0,
           ticketsCompleted: completedMap.get(memberIdStr) || 0,
           totalStatusUpdates: updateMap.get(memberIdStr) || 0,
+          ...(hasRevenueAll
+            ? { amountCollected: collectedMap.get(memberIdStr) || 0 }
+            : {}),
         };
       });
 
@@ -761,6 +1069,27 @@ export class TicketsService {
       updatedAt: (t.updatedAt || t.createdAt || new Date()).toISOString(),
     }));
 
+    let revenue: RevenueDashboardSummary | null = null;
+    if (hasRevenueAll) {
+      revenue = {
+        scope: 'all',
+        totalBilled: this.roundCurrency(raw.revenueAll?.totalBilled ?? 0),
+        totalCollected: this.roundCurrency(raw.revenueAll?.totalCollected ?? 0),
+        totalPending: this.roundCurrency(raw.revenueAll?.totalPending ?? 0),
+        paidTicketsCount: raw.revenueAll?.paidTicketsCount ?? 0,
+        partialTicketsCount: raw.revenueAll?.partialTicketsCount ?? 0,
+        unpaidTicketsCount: raw.revenueAll?.unpaidTicketsCount ?? 0,
+      };
+    } else if (hasRevenueOwn) {
+      revenue = {
+        scope: 'own',
+        myCollectedAmount: this.roundCurrency(
+          raw.revenueOwn?.myCollectedAmount ?? 0,
+        ),
+        myPaymentsCount: raw.revenueOwn?.myPaymentsCount ?? 0,
+      };
+    }
+
     return {
       overview: {
         totalTickets,
@@ -772,6 +1101,7 @@ export class TicketsService {
       workflows: workflowStats,
       staffPerformance,
       recentActivity,
+      revenue,
     };
   }
 }

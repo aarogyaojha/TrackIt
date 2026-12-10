@@ -36,6 +36,11 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
         description: 'Advance tickets through workflow progress stages',
       },
       {
+        key: Permission.TICKETS_MANAGE_PAYMENT,
+        label: 'Manage Ticket Pricing & Payments',
+        description: 'Set ticket prices and record unpaid, partial, or full payments',
+      },
+      {
         key: Permission.TICKETS_DELETE,
         label: 'Delete/Cancel Tickets',
         description: 'Cancel or remove service tickets',
@@ -139,6 +144,23 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
         key: Permission.ROLES_MANAGE,
         label: 'Manage Roles',
         description: 'Create, edit, and configure custom permissions for roles',
+      },
+    ],
+  },
+  {
+    category: 'Revenue & Money',
+    permissions: [
+      {
+        key: Permission.REVENUE_READ_ALL,
+        label: 'View All Organization Revenue',
+        description:
+          'View organization-wide billed totals, collected revenue, pending balances, and staff collections',
+      },
+      {
+        key: Permission.REVENUE_READ_OWN,
+        label: 'View Own Collected Payments',
+        description:
+          'View only payment amounts collected and recorded by your own account',
       },
     ],
   },

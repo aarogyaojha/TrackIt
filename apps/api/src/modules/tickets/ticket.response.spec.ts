@@ -1,5 +1,5 @@
 import { Types } from 'mongoose';
-import { StatusCategory, TicketStatus } from '@trackit/types';
+import { PaymentStatus, StatusCategory, TicketStatus } from '@trackit/types';
 import {
   toPublicTicketResponse,
   toTicketResponse,
@@ -29,6 +29,11 @@ describe('Ticket Response Mappers', () => {
         changedBy: userId,
       },
     ],
+    price: 100,
+    paidAmount: 50,
+    paymentStatus: PaymentStatus.PARTIAL,
+    paymentUpdatedAt: date,
+    paymentUpdatedBy: userId,
     createdBy: userId,
     createdAt: date,
     updatedAt: date,
@@ -57,6 +62,10 @@ describe('Ticket Response Mappers', () => {
             changedBy: userId.toString(),
           },
         ],
+        price: 100,
+        paidAmount: 50,
+        paymentStatus: PaymentStatus.PARTIAL,
+        paymentUpdatedAt: date,
         createdAt: date,
         updatedAt: date,
         publicUrl: 'http://localhost:3000/apex-repairs/t/BIKE-001',
@@ -117,6 +126,9 @@ describe('Ticket Response Mappers', () => {
             changedAt: date,
           },
         ],
+        price: 100,
+        paidAmount: 50,
+        paymentStatus: PaymentStatus.PARTIAL,
         createdAt: date,
       });
 
@@ -131,6 +143,8 @@ describe('Ticket Response Mappers', () => {
       expect('customerPhone' in res).toBe(false);
       expect('createdBy' in res).toBe(false);
       expect('changedBy' in res).toBe(false);
+      expect('paymentUpdatedBy' in res).toBe(false);
+      expect('paymentHistory' in res).toBe(false);
       expect('qrCodeDataUrl' in res).toBe(false);
       expect('changedBy' in res.statusHistory[0]).toBe(false);
     });
@@ -155,6 +169,9 @@ describe('Ticket Response Mappers', () => {
             changedAt: date,
           },
         ],
+        price: 100,
+        paidAmount: 50,
+        paymentStatus: PaymentStatus.PARTIAL,
         createdAt: date,
       });
 

@@ -20,15 +20,17 @@ import {
 } from '@/components/ui/table';
 import { UsersIcon } from 'lucide-react';
 import { DASHBOARD_TEAM_COPY } from '../dashboard.constants';
-import { formatRoleName } from '@/lib/utils';
+import { formatCurrency, formatRoleName } from '@/lib/utils';
 
 interface TeamPerformanceCardProps {
   staffPerformance?: StaffPerformanceStat[];
+  showRevenue?: boolean;
   isLoading?: boolean;
 }
 
 export function TeamPerformanceCard({
   staffPerformance = [],
+  showRevenue = false,
   isLoading,
 }: TeamPerformanceCardProps) {
   if (isLoading) {
@@ -90,6 +92,11 @@ export function TeamPerformanceCard({
                   <TableHead className="text-right font-semibold text-sm">
                     {DASHBOARD_TEAM_COPY.UPDATES_HEADER}
                   </TableHead>
+                  {showRevenue && (
+                    <TableHead className="text-right font-semibold text-sm">
+                      {DASHBOARD_TEAM_COPY.COLLECTED_HEADER}
+                    </TableHead>
+                  )}
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -121,6 +128,11 @@ export function TeamPerformanceCard({
                     <TableCell className="text-right text-muted-foreground text-sm font-semibold tabular-nums py-4">
                       {member.totalStatusUpdates}
                     </TableCell>
+                    {showRevenue && (
+                      <TableCell className="text-right text-sm font-bold tabular-nums text-foreground py-4">
+                        {formatCurrency(member.amountCollected ?? 0)}
+                      </TableCell>
+                    )}
                   </TableRow>
                 ))}
               </TableBody>

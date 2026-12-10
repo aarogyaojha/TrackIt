@@ -4,6 +4,7 @@ export * from './enums/org-status.enum';
 export * from './enums/plan-tier.enum';
 export * from './enums/ticket-status.enum';
 export * from './enums/status-category.enum';
+export * from './enums/payment-status.enum';
 export * from './interfaces/plan-limits.interface';
 export * from './interfaces/workflow.interface';
 export * from './interfaces/role.interface';
