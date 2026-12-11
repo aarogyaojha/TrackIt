@@ -26,6 +26,7 @@ export interface StatusUpdateControlProps {
   currentStatus: TicketStatus | string;
   workflowId?: string;
   price?: number | null;
+  compact?: boolean;
 }
 
 export function StatusUpdateControl({
@@ -33,6 +34,7 @@ export function StatusUpdateControl({
   currentStatus,
   workflowId,
   price,
+  compact = false,
 }: StatusUpdateControlProps) {
   const [selectedStatus, setSelectedStatus] = React.useState<string | null>(
     null,
@@ -167,9 +169,9 @@ export function StatusUpdateControl({
   }
 
   return (
-    <div className="space-y-2.5">
+    <div className={compact ? 'space-y-1' : 'space-y-2.5'}>
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-        <div className="w-full sm:w-56">
+        <div className={compact ? 'w-full min-w-[150px]' : 'w-full sm:w-56'}>
           <Select
             value={selectedStatus}
             onValueChange={(val) => setSelectedStatus(val)}
@@ -199,6 +201,7 @@ export function StatusUpdateControl({
           type="button"
           onClick={handleUpdate}
           disabled={!selectedStatus || missingPriceForDelivery || isPending}
+          size={compact ? 'sm' : 'default'}
         >
           {isPending
             ? TICKET_DETAIL_COPY.UPDATE_STATUS_PENDING

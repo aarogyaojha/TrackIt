@@ -14,6 +14,7 @@ import { Ticket } from '../api/types';
 import { TICKET_PAYMENT_COPY, TICKETS_LIST_COPY } from '../tickets.constants';
 import { PaymentStatusBadge } from './PaymentStatusBadge';
 import { StatusBadge } from './StatusBadge';
+import { StatusUpdateControl } from './StatusUpdateControl';
 
 export interface TicketTableProps {
   tickets: Ticket[];
@@ -88,7 +89,16 @@ export function TicketTable({ tickets }: TicketTableProps) {
                   {ticket.itemDescription}
                 </TableCell>
                 <TableCell className="py-4">
-                  <StatusBadge status={ticket.status} />
+                  <div className="flex flex-col items-start gap-2">
+                    <StatusBadge status={ticket.status} />
+                    <StatusUpdateControl
+                      ticketId={ticket.id}
+                      currentStatus={ticket.status}
+                      workflowId={ticket.workflowId}
+                      price={ticket.price}
+                      compact
+                    />
+                  </div>
                 </TableCell>
                 <TableCell className="py-4">
                   <div className="flex flex-col gap-1">
