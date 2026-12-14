@@ -181,7 +181,7 @@ export function EditTeamMemberDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-full sm:max-w-md">
+      <DialogContent className="w-[calc(100vw-2rem)] sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{TEAM_COPY.EDIT_DIALOG.TITLE}</DialogTitle>
           <DialogDescription>

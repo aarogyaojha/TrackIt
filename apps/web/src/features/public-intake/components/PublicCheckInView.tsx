@@ -167,7 +167,7 @@ export function PublicCheckInView({ intake }: PublicCheckInViewProps) {
                       onValueChange={field.onChange}
                       disabled={isPending}
                     >
-                      <SelectTrigger className="h-10 text-sm">
+                      <SelectTrigger className="h-10 w-full min-w-0 text-sm">
                         <SelectValue
                           placeholder={
                             PUBLIC_INTAKE_COPY.SERVICE_TYPE_PLACEHOLDER

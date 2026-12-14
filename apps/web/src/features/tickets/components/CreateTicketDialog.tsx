@@ -144,7 +144,7 @@ export function CreateTicketDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="min-w-0 sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{CREATE_TICKET_COPY.DIALOG_TITLE}</DialogTitle>
           <DialogDescription>
@@ -153,7 +153,7 @@ export function CreateTicketDialog({
         </DialogHeader>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="w-full min-w-0 space-y-4">
             <FormField
               control={form.control}
               name="code"
@@ -164,7 +164,6 @@ export function CreateTicketDialog({
                     <Input
                       placeholder={CREATE_TICKET_COPY.CODE_PLACEHOLDER}
                       disabled={isPending}
-                      className="max-w-xs"
                       {...field}
                     />
                   </FormControl>
@@ -203,7 +202,6 @@ export function CreateTicketDialog({
                         CREATE_TICKET_COPY.CUSTOMER_PHONE_PLACEHOLDER
                       }
                       disabled={isPending}
-                      className="max-w-72"
                       {...field}
                     />
                   </FormControl>
@@ -249,7 +247,7 @@ export function CreateTicketDialog({
                       onValueChange={field.onChange}
                     >
                       <FormControl>
-                        <SelectTrigger>
+                        <SelectTrigger className="w-full min-w-0">
                           <SelectValue
                             placeholder={CREATE_TICKET_COPY.WORKFLOW_PLACEHOLDER}
                           >
@@ -283,7 +281,7 @@ export function CreateTicketDialog({
             )}
 
             {canManageTicketPayment && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <div className="grid min-w-0 grid-cols-1 gap-4 pt-1">
                 <FormField
                   control={form.control}
                   name="price"
@@ -295,7 +293,7 @@ export function CreateTicketDialog({
                           {CREATE_TICKET_COPY.OPTIONAL_LABEL}
                         </span>
                       </FormLabel>
-                      <div className="relative ml-auto max-w-48">
+                      <div className="relative w-full min-w-0">
                         <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-xs text-muted-foreground">
                           {CREATE_TICKET_COPY.CURRENCY_PREFIX}
                         </span>
@@ -306,7 +304,7 @@ export function CreateTicketDialog({
                             step="0.01"
                             placeholder={CREATE_TICKET_COPY.PRICE_PLACEHOLDER}
                             disabled={isPending}
-                            className="pl-12 text-right tabular-nums"
+                            className="appearance-none pl-12 text-right tabular-nums [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                             {...field}
                             onChange={(e) => {
                               field.onChange(e);
@@ -356,7 +354,7 @@ export function CreateTicketDialog({
                           }}
                         >
                           <FormControl>
-                            <SelectTrigger>
+                            <SelectTrigger className="w-full min-w-0">
                               <SelectValue>
                                 {(val: string | null) =>
                                   val
@@ -385,11 +383,11 @@ export function CreateTicketDialog({
                     control={form.control}
                     name="paidAmount"
                     render={({ field }) => (
-                      <FormItem className="sm:col-span-2">
+                      <FormItem className="min-w-0">
                         <FormLabel>
                           {CREATE_TICKET_COPY.PAID_AMOUNT_LABEL}
                         </FormLabel>
-                        <div className="relative ml-auto max-w-48">
+                        <div className="relative w-full min-w-0">
                           <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-xs text-muted-foreground">
                             {CREATE_TICKET_COPY.CURRENCY_PREFIX}
                           </span>
@@ -400,7 +398,7 @@ export function CreateTicketDialog({
                               step="0.01"
                               placeholder={CREATE_TICKET_COPY.PRICE_PLACEHOLDER}
                               disabled={isPending}
-                              className="pl-12 text-right tabular-nums"
+                              className="appearance-none pl-12 text-right tabular-nums [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                               {...field}
                             />
                           </FormControl>

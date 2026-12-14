@@ -71,7 +71,7 @@ export function OrgQrDialog({
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="w-full sm:max-w-md p-6">
+        <DialogContent className="w-[calc(100vw-2rem)] sm:max-w-md p-6">
           <DialogHeader>
             <div className="flex items-center gap-2">
               <div className="flex size-7 items-center justify-center rounded-md bg-primary/10 text-primary-text">

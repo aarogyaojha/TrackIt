@@ -292,7 +292,7 @@ export function RoleFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-full sm:max-w-3xl lg:max-w-4xl max-h-[88vh] flex flex-col p-6 overflow-hidden gap-0">
+      <DialogContent className="w-[calc(100vw-2rem)] min-w-0 sm:max-w-3xl lg:max-w-4xl max-h-[90dvh] flex flex-col p-4 sm:p-6 overflow-hidden gap-0">
         <DialogHeader className="pb-4 shrink-0">
           <DialogTitle>
             {isEditing

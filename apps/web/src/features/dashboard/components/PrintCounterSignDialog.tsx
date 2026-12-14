@@ -37,7 +37,7 @@ export function PrintCounterSignDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-full sm:max-w-xl p-6">
+      <DialogContent className="w-[calc(100vw-2rem)] sm:max-w-xl p-6">
         <DialogHeader>
           <DialogTitle>{COUNTER_QR_COPY.PRINT_DIALOG_TITLE}</DialogTitle>
           <DialogDescription>
