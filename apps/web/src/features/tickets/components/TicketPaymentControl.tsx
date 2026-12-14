@@ -352,7 +352,7 @@ export function TicketPaymentControl({
               size="sm"
               variant={paymentStatus === option ? 'tonal' : 'outline'}
               className={
-                paymentStatus === option ? 'group border border-primary' : ''
+                paymentStatus === option ? 'border border-primary' : ''
               }
               aria-pressed={paymentStatus === option}
               disabled={isPending}
@@ -360,7 +360,11 @@ export function TicketPaymentControl({
             >
               <CheckIcon
                 aria-hidden="true"
-                className="invisible size-3.5 group-aria-pressed:visible"
+                className={
+                  paymentStatus === option
+                    ? 'size-3.5'
+                    : 'invisible size-3.5'
+                }
               />
               {PAYMENT_STATUS_LABELS[option]}
             </Button>

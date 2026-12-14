@@ -23,7 +23,7 @@ export function PaymentStatusBadge({
         : 'bg-status-ready-bg text-status-ready-fg';
 
   return (
-    <Badge variant="secondary" className={cn('rounded-full gap-1.5', classes, className)}>
+    <Badge variant="ghost" className={cn('rounded-full gap-1.5', classes, className)}>
       <span
         aria-hidden="true"
         className={cn(
