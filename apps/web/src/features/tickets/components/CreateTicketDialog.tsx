@@ -252,6 +252,13 @@ export function CreateTicketDialog({
                             placeholder={CREATE_TICKET_COPY.WORKFLOW_PLACEHOLDER}
                           >
                             {(val: string | null) => {
+                              if (!val) {
+                                return (
+                                  <span className="text-placeholder">
+                                    {CREATE_TICKET_COPY.WORKFLOW_PLACEHOLDER}
+                                  </span>
+                                );
+                              }
                               const wf = workflows.find((w) => w.id === val);
                               if (!wf) return null;
                               return `${wf.name}${
@@ -304,7 +311,7 @@ export function CreateTicketDialog({
                             step="0.01"
                             placeholder={CREATE_TICKET_COPY.PRICE_PLACEHOLDER}
                             disabled={isPending}
-                            className="appearance-none pl-12 text-right tabular-nums [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                            className="pl-12 text-right tabular-nums"
                             {...field}
                             onChange={(e) => {
                               field.onChange(e);
@@ -398,7 +405,7 @@ export function CreateTicketDialog({
                               step="0.01"
                               placeholder={CREATE_TICKET_COPY.PRICE_PLACEHOLDER}
                               disabled={isPending}
-                              className="appearance-none pl-12 text-right tabular-nums [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                              className="pl-12 text-right tabular-nums"
                               {...field}
                             />
                           </FormControl>

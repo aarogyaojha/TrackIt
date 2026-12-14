@@ -65,8 +65,7 @@ function DialogContent({
             render={
               <Button
                 variant="ghost"
-                className="absolute top-2 right-2 h-7 w-7 p-0"
-                size="sm"
+                className="absolute top-3 right-3 z-20 size-11 min-h-11 min-w-11 shrink-0 p-0"
               />
             }
           >
@@ -121,7 +120,7 @@ function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
     <DialogPrimitive.Title
       data-slot="dialog-title"
       className={cn(
-        "font-heading text-base leading-none font-medium",
+        "pr-12 font-heading text-base leading-none font-medium",
         className
       )}
       {...props}

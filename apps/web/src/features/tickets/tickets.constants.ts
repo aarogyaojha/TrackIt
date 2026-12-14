@@ -73,7 +73,7 @@ export const CREATE_TICKET_COPY = {
   ITEM_DESCRIPTION_LABEL: 'Item Description',
   ITEM_DESCRIPTION_PLACEHOLDER: 'e.g. Item type, model, and service needed',
   WORKFLOW_LABEL: 'Workflow',
-  WORKFLOW_PLACEHOLDER: 'Default Workflow',
+  WORKFLOW_PLACEHOLDER: 'Default workflow',
   DEFAULT_WORKFLOW_SUFFIX: '(Default)',
   PRICE_LABEL: 'Price (NPR)',
   OPTIONAL_LABEL: 'Optional',
