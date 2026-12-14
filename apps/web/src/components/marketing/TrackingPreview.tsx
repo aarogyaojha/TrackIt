@@ -67,6 +67,7 @@ export function TrackingPreview() {
             category={category}
             customerLabel={label}
             stages={stages}
+            autoScrollCurrentStage={false}
           />
         </div>
       </div>

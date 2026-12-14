@@ -27,6 +27,7 @@ interface TicketStatusStepperProps {
   }>;
   workflow?: WorkflowDetail;
   animateCurrentStage?: boolean;
+  autoScrollCurrentStage?: boolean;
 }
 
 const CATEGORY_ICONS: Record<
@@ -65,6 +66,7 @@ export function TicketStatusStepper({
   stages,
   workflow,
   animateCurrentStage = true,
+  autoScrollCurrentStage = true,
 }: TicketStatusStepperProps) {
   const [pulseCurrent, setPulseCurrent] = React.useState(true);
   React.useEffect(() => {
@@ -111,12 +113,13 @@ export function TicketStatusStepper({
   const currentStepRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
+    if (!autoScrollCurrentStage) return;
     currentStepRef.current?.scrollIntoView({
       behavior: 'auto',
       block: 'nearest',
       inline: 'center',
     });
-  }, [currentStepIndex]);
+  }, [autoScrollCurrentStage, currentStepIndex]);
 
   if (rawSteps && rawSteps.length > 0) {
     const isCancelled =
