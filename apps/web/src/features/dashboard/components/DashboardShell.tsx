@@ -78,7 +78,7 @@ export function DashboardShell({
             </Button>
 
             <span className="text-2xl font-extrabold tracking-tight text-foreground">{APP_NAME}</span>
-            <span className="text-xs px-2.5 py-1 rounded-md bg-muted text-muted-foreground font-mono font-medium">
+            <span className="text-xs px-2.5 py-1 rounded-md bg-accent text-accent-foreground font-mono font-medium">
               {portalLabel}
             </span>
           </div>
@@ -128,7 +128,7 @@ export function DashboardShell({
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-2.5">
                   <span className="text-2xl font-extrabold tracking-tight text-foreground">{APP_NAME}</span>
-                  <span className="text-xs px-2.5 py-1 rounded-md bg-muted text-muted-foreground font-mono font-medium">
+                  <span className="text-xs px-2.5 py-1 rounded-md bg-accent text-accent-foreground font-mono font-medium">
                     {portalLabel}
                   </span>
                 </div>

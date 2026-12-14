@@ -209,9 +209,9 @@ export function TicketPaymentControl({
     const savedPaid = ticket.paidAmount ?? 0;
     const savedStatus = derivePaymentStatus(savedPrice, savedPaid);
     return (
-      <div className="space-y-2">
-        <div className="flex items-center justify-between gap-3">
-          <div>
+      <div className="space-y-4">
+        <div className="ticket-card-payment-fields">
+          <div className="min-w-0 space-y-1.5">
             <p className="text-xs text-muted-foreground">
               {TICKET_PAYMENT_COPY.PRICE_LABEL}
             </p>
@@ -221,17 +221,17 @@ export function TicketPaymentControl({
                 : formatPaymentCurrency(ticket.price)}
             </p>
           </div>
-          <div className="text-right">
+          <div className="min-w-0 space-y-1.5">
             <p className="text-xs text-muted-foreground">
               {TICKET_PAYMENT_COPY.PAID_AMOUNT_LABEL}
             </p>
-            <p className="text-sm font-semibold tabular-nums text-foreground">
+            <p className="text-right text-sm font-semibold tabular-nums text-foreground">
               {formatPaymentCurrency(savedPaid)}
             </p>
           </div>
         </div>
-        <div className="flex min-h-6 items-center justify-between gap-2">
-          <p className="text-xs font-medium text-muted-foreground">
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-sm font-medium text-foreground">
             {PAYMENT_FORM_COPY.BALANCE}:{' '}
             {formatPaymentCurrency(calculateBalance(savedPrice, savedPaid))}
           </p>
@@ -248,7 +248,7 @@ export function TicketPaymentControl({
     <form
       noValidate
       onSubmit={handleSubmit(onSubmit)}
-      className={compact ? 'flex min-h-[360px] flex-col gap-2.5' : 'space-y-4'}
+      className={compact ? 'flex flex-col gap-4' : 'space-y-4'}
     >
       {!compact && (
         <div>
@@ -262,85 +262,87 @@ export function TicketPaymentControl({
         </div>
       )}
 
-      <div className="space-y-1">
-        <Label
-          htmlFor={`ticket-price-${ticket.id}`}
-          className="text-xs font-medium"
-        >
-          {TICKET_PAYMENT_COPY.PRICE_LABEL}
-        </Label>
-        <div className="relative ml-auto max-w-52">
-          <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-xs text-muted-foreground">
-            {PAYMENT_FORM_COPY.CURRENCY_PREFIX}
-          </span>
-          <Input
-            {...priceField}
-            id={`ticket-price-${ticket.id}`}
-            aria-label={PAYMENT_FORM_COPY.PRICE_ARIA_LABEL}
-            aria-describedby={`ticket-price-error-${ticket.id}`}
-            aria-invalid={Boolean(formState.errors.price)}
-            inputMode="decimal"
-            autoComplete="off"
-            disabled={isPending}
-            onChange={handlePriceChange}
-            onFocus={(event) => event.currentTarget.select()}
-            onKeyDown={resetPriceFieldOnEscape}
-            className={`h-9 pl-12 text-right tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none ${formState.dirtyFields.price ? changedFieldClass : ''}`}
-          />
+      <div className={compact ? 'ticket-card-payment-fields' : 'space-y-4'}>
+        <div className="min-w-0 space-y-1.5">
+          <Label
+            htmlFor={`ticket-price-${ticket.id}`}
+            className="text-xs font-medium"
+          >
+            {TICKET_PAYMENT_COPY.PRICE_LABEL}
+          </Label>
+          <div className="relative w-full">
+            <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-xs text-muted-foreground">
+              {PAYMENT_FORM_COPY.CURRENCY_PREFIX}
+            </span>
+            <Input
+              {...priceField}
+              id={`ticket-price-${ticket.id}`}
+              aria-label={PAYMENT_FORM_COPY.PRICE_ARIA_LABEL}
+              aria-describedby={`ticket-price-error-${ticket.id}`}
+              aria-invalid={Boolean(formState.errors.price)}
+              inputMode="decimal"
+              autoComplete="off"
+              disabled={isPending}
+              onChange={handlePriceChange}
+              onFocus={(event) => event.currentTarget.select()}
+              onKeyDown={resetPriceFieldOnEscape}
+              className={`h-9 pl-12 text-right tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none ${formState.dirtyFields.price ? changedFieldClass : ''}`}
+            />
+          </div>
+          <p
+            id={`ticket-price-error-${ticket.id}`}
+            className={`flex items-start gap-1 text-[11px] leading-4 text-destructive ${formState.errors.price ? '' : 'hidden'}`}
+            role="alert"
+          >
+            <AlertCircleIcon
+              aria-hidden="true"
+              className="size-3.5 shrink-0"
+            />
+            {formState.errors.price?.message || '\u00a0'}
+          </p>
         </div>
-        <p
-          id={`ticket-price-error-${ticket.id}`}
-          className={`flex items-start gap-1 text-[11px] leading-4 text-destructive ${formState.errors.price ? '' : 'hidden'}`}
-          role="alert"
-        >
-          <AlertCircleIcon
-            aria-hidden="true"
-            className="size-3.5 shrink-0"
-          />
-          {formState.errors.price?.message || '\u00a0'}
-        </p>
+
+        <div className="min-w-0 space-y-1.5">
+          <Label
+            htmlFor={`ticket-paid-amount-${ticket.id}`}
+            className="text-xs font-medium"
+          >
+            {TICKET_PAYMENT_COPY.PAID_AMOUNT_LABEL}
+          </Label>
+          <div className="relative w-full">
+            <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-xs text-muted-foreground">
+              {PAYMENT_FORM_COPY.CURRENCY_PREFIX}
+            </span>
+            <Input
+              {...paidAmountField}
+              id={`ticket-paid-amount-${ticket.id}`}
+              aria-label={PAYMENT_FORM_COPY.PAID_AMOUNT_ARIA_LABEL}
+              aria-describedby={`ticket-paid-amount-error-${ticket.id}`}
+              aria-invalid={Boolean(formState.errors.paidAmount)}
+              inputMode="decimal"
+              autoComplete="off"
+              disabled={isPending}
+              onChange={handlePaidAmountChange}
+              onFocus={(event) => event.currentTarget.select()}
+              onKeyDown={resetPaidFieldOnEscape}
+              className={`h-9 pl-12 text-right tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none ${formState.dirtyFields.paidAmount ? changedFieldClass : ''}`}
+            />
+          </div>
+          <p
+            id={`ticket-paid-amount-error-${ticket.id}`}
+            className={`flex items-start gap-1 text-[11px] leading-4 text-destructive ${formState.errors.paidAmount ? '' : 'hidden'}`}
+            role="alert"
+          >
+            <AlertCircleIcon
+              aria-hidden="true"
+              className="size-3.5 shrink-0"
+            />
+            {formState.errors.paidAmount?.message || '\u00a0'}
+          </p>
+        </div>
       </div>
 
-      <div className="space-y-1">
-        <Label
-          htmlFor={`ticket-paid-amount-${ticket.id}`}
-          className="text-xs font-medium"
-        >
-          {TICKET_PAYMENT_COPY.PAID_AMOUNT_LABEL}
-        </Label>
-        <div className="relative ml-auto max-w-52">
-          <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-xs text-muted-foreground">
-            {PAYMENT_FORM_COPY.CURRENCY_PREFIX}
-          </span>
-          <Input
-            {...paidAmountField}
-            id={`ticket-paid-amount-${ticket.id}`}
-            aria-label={PAYMENT_FORM_COPY.PAID_AMOUNT_ARIA_LABEL}
-            aria-describedby={`ticket-paid-amount-error-${ticket.id}`}
-            aria-invalid={Boolean(formState.errors.paidAmount)}
-            inputMode="decimal"
-            autoComplete="off"
-            disabled={isPending}
-            onChange={handlePaidAmountChange}
-            onFocus={(event) => event.currentTarget.select()}
-            onKeyDown={resetPaidFieldOnEscape}
-            className={`h-9 pl-12 text-right tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none ${formState.dirtyFields.paidAmount ? changedFieldClass : ''}`}
-          />
-        </div>
-        <p
-          id={`ticket-paid-amount-error-${ticket.id}`}
-          className={`flex items-start gap-1 text-[11px] leading-4 text-destructive ${formState.errors.paidAmount ? '' : 'hidden'}`}
-          role="alert"
-        >
-          <AlertCircleIcon
-            aria-hidden="true"
-            className="size-3.5 shrink-0"
-          />
-          {formState.errors.paidAmount?.message || '\u00a0'}
-        </p>
-      </div>
-
-      <div className="space-y-1">
+      <div className="space-y-1.5">
         <span className="block text-xs font-medium text-foreground">
           {TICKET_PAYMENT_COPY.PAYMENT_STATUS_LABEL}
         </span>
@@ -358,37 +360,28 @@ export function TicketPaymentControl({
               disabled={isPending}
               onClick={() => handlePaymentShortcut(option)}
             >
-              <CheckIcon
-                aria-hidden="true"
-                className={
-                  paymentStatus === option
-                    ? 'size-3.5'
-                    : 'invisible size-3.5'
-                }
-              />
+              {paymentStatus === option && (
+                <CheckIcon aria-hidden="true" className="size-3.5" />
+              )}
               {PAYMENT_STATUS_LABELS[option]}
             </Button>
           ))}
         </div>
       </div>
 
-      <div className="flex min-h-6 items-center justify-between gap-2 border-t border-border pt-1">
-        <p className="text-xs font-medium text-muted-foreground">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-sm font-medium text-foreground">
           {PAYMENT_FORM_COPY.BALANCE}: {formatPaymentCurrency(balance)}
         </p>
         <PaymentStatusBadge status={paymentStatus} />
       </div>
 
-      <div
-        className="min-h-4 text-[11px] text-muted-foreground"
-        aria-live="polite"
-      >
-        {formState.isDirty ? PAYMENT_FORM_COPY.UNSAVED_CHANGES : '\u00a0'}
-      </div>
-
-      <div className="mt-auto flex min-h-8 items-center justify-end gap-2">
-        {formState.isDirty && (
-          <>
+      {formState.isDirty && (
+        <div className="space-y-2">
+          <div className="text-[11px] text-muted-foreground" aria-live="polite">
+            {PAYMENT_FORM_COPY.UNSAVED_CHANGES}
+          </div>
+          <div className="flex items-center justify-end gap-2">
             <Button
               type="button"
               variant="ghost"
@@ -413,9 +406,9 @@ export function TicketPaymentControl({
                 ? TICKET_PAYMENT_COPY.SAVE_PENDING
                 : PAYMENT_FORM_COPY.SAVE}
             </Button>
-          </>
-        )}
-      </div>
+          </div>
+        </div>
+      )}
     </form>
   );
 }

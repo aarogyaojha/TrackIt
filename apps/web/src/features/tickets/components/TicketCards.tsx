@@ -29,7 +29,7 @@ export function TicketCards({ tickets }: TicketCardsProps) {
   }
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <div className="grid items-start gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {tickets.map((ticket) => {
         return <TicketCard key={ticket.id} ticket={ticket} />;
       })}
@@ -53,8 +53,8 @@ function TicketCard({ ticket }: { ticket: Ticket }) {
     : '—';
 
   return (
-    <Card className="flex h-full flex-col">
-      <CardHeader className="space-y-3 pb-3">
+    <Card className="ticket-card-container flex flex-col">
+      <CardHeader className="space-y-3 p-4">
         <div className="flex items-start justify-between gap-3">
           <CardTitle className="font-mono text-base font-bold text-primary-text">
             {ticket.code}
@@ -74,20 +74,20 @@ function TicketCard({ ticket }: { ticket: Ticket }) {
           {ticket.customerPhone}
         </p>
       </CardHeader>
-      <CardContent className="flex flex-1 flex-col gap-4">
+      <CardContent className="flex flex-col gap-4 p-4 pt-0">
         <div className="flex items-start gap-2 text-sm text-muted-foreground">
           <WrenchIcon className="mt-0.5 size-4 shrink-0" />
           <span className="line-clamp-2">{ticket.itemDescription}</span>
         </div>
-        <div className="border-t border-border pt-3">
+        <div>
           <TicketPaymentControl ticket={ticket} compact />
         </div>
-        <div className="mt-auto space-y-3 border-t border-border pt-3">
+        <div className="space-y-3 border-t border-border pt-4">
           <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <CalendarDaysIcon className="size-3.5" />
             {formattedDate}
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="ticket-card-action-row flex flex-wrap items-center gap-2">
             <StatusUpdateControl
               ticketId={ticket.id}
               currentStatus={ticket.status}
@@ -99,7 +99,7 @@ function TicketCard({ ticket }: { ticket: Ticket }) {
               variant="ghost"
               size="sm"
               asChild
-              className="h-9 px-3 font-medium"
+              className="ticket-card-view-action font-medium"
             >
               <Link href={`/dashboard/tickets/${ticket.id}`}>
                 {TICKETS_LIST_COPY.VIEW_DETAILS_BUTTON}

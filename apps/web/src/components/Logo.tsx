@@ -4,9 +4,10 @@ import { cn } from '@/lib/utils';
 interface LogoProps {
   className?: string;
   mark?: React.ReactNode;
+  name?: string;
 }
 
-export function Logo({ className, mark }: LogoProps) {
+export function Logo({ className, mark, name = APP_NAME }: LogoProps) {
   return (
     <span className={cn('inline-flex items-center gap-2 font-heading font-semibold', className)}>
       <span
@@ -15,7 +16,7 @@ export function Logo({ className, mark }: LogoProps) {
       >
         {mark}
       </span>
-      <span>{APP_NAME}</span>
+      <span>{name}</span>
     </span>
   );
 }

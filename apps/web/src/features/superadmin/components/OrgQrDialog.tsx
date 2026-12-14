@@ -133,7 +133,7 @@ export function OrgQrDialog({
                   >
                     {copied ? (
                       <>
-                        <CheckIcon className="size-3.5 text-emerald-500" />
+                        <CheckIcon className="size-3.5 text-success" />
                         <span>{SUPERADMIN_COPY.ORGANIZATIONS.QR.COPIED_URL}</span>
                       </>
                     ) : (

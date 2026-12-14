@@ -193,8 +193,20 @@ export function StatusUpdateControl({
   }
 
   return (
-    <div className={compact ? 'space-y-1' : 'space-y-2.5'}>
-      <div className="flex flex-wrap items-center gap-2">
+    <div
+      className={
+        compact
+          ? 'ticket-card-status-control min-w-0 space-y-1'
+          : 'space-y-2.5'
+      }
+    >
+      <div
+        className={
+          compact
+            ? 'ticket-card-status-buttons flex flex-wrap items-center gap-2'
+            : 'flex flex-wrap items-center gap-2'
+        }
+      >
         {nextOption && (
           <Button
             type="button"
@@ -202,6 +214,7 @@ export function StatusUpdateControl({
             disabled={missingPriceForDelivery || isPending}
             variant="tonal"
             size={compact ? 'sm' : 'default'}
+            className={compact ? 'ticket-card-advance min-w-0 flex-1' : undefined}
           >
             <ArrowRightIcon className="mr-1.5 size-4" />
             {isPending

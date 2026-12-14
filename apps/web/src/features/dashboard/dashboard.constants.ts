@@ -8,7 +8,6 @@ export const DASHBOARD_COPY = {
   CLOSE_MENU: 'Close menu',
   NAVIGATION_TITLE: 'Navigation',
 } as const;
-
 export const DASHBOARD_METRICS_COPY = {
   TOTAL_TITLE: 'Total Tickets',
   TOTAL_DESC: 'All tickets logged in organization',
@@ -76,9 +75,9 @@ export const COUNTER_QR_COPY = {
     'Print this sign and place it on your service counter for customers to track their items.',
   PRINT_BUTTON: 'Print Signage',
   CLOSE_BUTTON: 'Close',
-  INSTRUCTIONS: 'Scan to Track Your Item',
+  INSTRUCTIONS: 'Scan to track your order',
   SUB_INSTRUCTIONS: 'Enter your ticket code or phone number to view live status and service progress.',
-  FOOTER_BRAND: 'Powered by TrackIt',
+  FOOTER_BRAND_PREFIX: 'Powered by',
 } as const;
 
 export const DASHBOARD_REVENUE_COPY = {
