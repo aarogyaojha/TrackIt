@@ -115,7 +115,7 @@ export function VerifyEmailForm() {
         <CardFooter className="flex justify-center text-sm text-muted-foreground">
           <Link
             href={ROUTES.LOGIN}
-            className="text-primary underline-offset-4 hover:underline font-medium"
+            className="text-primary-text underline-offset-4 hover:underline font-medium"
           >
             {VERIFY_EMAIL_COPY.BACK_TO_LOGIN_LINK}
           </Link>
@@ -222,7 +222,7 @@ export function VerifyEmailForm() {
             type="button"
             onClick={handleResend}
             disabled={isResending || isVerifying}
-            className="text-primary underline-offset-4 hover:underline font-medium disabled:opacity-50"
+            className="text-primary-text underline-offset-4 hover:underline font-medium disabled:opacity-50"
           >
             {isResending
               ? VERIFY_EMAIL_COPY.RESEND_BUTTON_PENDING
@@ -231,7 +231,7 @@ export function VerifyEmailForm() {
         </div>
         <Link
           href={ROUTES.LOGIN}
-          className="text-primary underline-offset-4 hover:underline font-medium text-xs mt-1"
+          className="text-primary-text underline-offset-4 hover:underline font-medium text-xs mt-1"
         >
           {VERIFY_EMAIL_COPY.BACK_TO_LOGIN_LINK}
         </Link>

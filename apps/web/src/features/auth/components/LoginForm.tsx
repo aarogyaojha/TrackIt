@@ -221,7 +221,7 @@ export function LoginForm() {
         <span>{LOGIN_COPY.FOOTER_PROMPT}</span>
         <Link
           href={ROUTES.REGISTER}
-          className="ml-1 text-primary underline-offset-4 hover:underline font-medium"
+          className="ml-1 text-primary-text underline-offset-4 hover:underline font-medium"
         >
           {LOGIN_COPY.FOOTER_LINK}
         </Link>

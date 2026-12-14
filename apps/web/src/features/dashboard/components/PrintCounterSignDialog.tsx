@@ -50,7 +50,7 @@ export function PrintCounterSignDialog({
         >
           {/* Header */}
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold uppercase tracking-wider mb-1">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary-text text-xs font-semibold uppercase tracking-wider mb-1">
               <SparklesIcon className="size-3.5" />
               <span>{COUNTER_QR_COPY.SIGN_BADGE}</span>
             </div>

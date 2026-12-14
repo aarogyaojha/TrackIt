@@ -54,7 +54,7 @@ export function RevenueSummaryCard({
       <Card className="shadow-xs">
         <CardHeader className="p-6 pb-5 border-b border-border/40">
           <div className="flex items-center gap-2">
-            <WalletIcon className="size-5 text-primary" />
+            <WalletIcon className="size-5 text-primary-text" />
             <CardTitle className="text-xl">
               {DASHBOARD_REVENUE_COPY.OWN_TITLE}
             </CardTitle>
@@ -74,7 +74,7 @@ export function RevenueSummaryCard({
                   {formatCurrency(revenue.myCollectedAmount)}
                 </p>
               </div>
-              <div className="p-2.5 rounded-xl bg-primary/10 text-primary">
+              <div className="p-2.5 rounded-xl bg-primary/10 text-primary-text">
                 <BanknoteIcon className="size-5" />
               </div>
             </div>
@@ -103,7 +103,7 @@ export function RevenueSummaryCard({
       <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-6 pb-5 border-b border-border/40">
         <div>
           <div className="flex items-center gap-2">
-            <WalletIcon className="size-5 text-primary" />
+            <WalletIcon className="size-5 text-primary-text" />
             <CardTitle className="text-xl">
               {DASHBOARD_REVENUE_COPY.ALL_TITLE}
             </CardTitle>
@@ -135,7 +135,7 @@ export function RevenueSummaryCard({
               <span className="text-sm font-medium text-muted-foreground">
                 {DASHBOARD_REVENUE_COPY.TOTAL_BILLED_TITLE}
               </span>
-              <div className="p-2 rounded-lg bg-primary/10 text-primary">
+              <div className="p-2 rounded-lg bg-primary/10 text-primary-text">
                 <BanknoteIcon className="size-4" />
               </div>
             </div>

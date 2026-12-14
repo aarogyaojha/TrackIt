@@ -38,7 +38,7 @@ export function PublicTicketView({ ticket }: PublicTicketViewProps) {
           </p>
         </div>
 
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium border border-primary/20">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary-text text-xs font-medium border border-primary/20">
           <span className="relative flex h-2 w-2">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
             <span className="relative inline-flex rounded-full h-2 w-2 bg-primary" />
@@ -156,6 +156,15 @@ export function PublicTicketView({ ticket }: PublicTicketViewProps) {
           {ticket.statusHistory && ticket.statusHistory.length > 0 ? (
             <div className="relative pl-6 space-y-4 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-border">
               {ticket.statusHistory.map((item, index) => {
+                const historyLabel = (item.customerLabel || '').trim().toLowerCase();
+                const matchingWorkflowStatus = ticket.workflow?.statuses.find(
+                  (stage) =>
+                    stage.key.toLowerCase() === (item.status || '').toLowerCase(),
+                );
+                const matchingStage = ticket.stages?.find(
+                  (stage) =>
+                    stage.customerLabel.trim().toLowerCase() === historyLabel,
+                );
                 const timeString = new Date(item.changedAt).toLocaleString(
                   undefined,
                   {
@@ -170,8 +179,12 @@ export function PublicTicketView({ ticket }: PublicTicketViewProps) {
                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
                       <div className="flex items-center gap-2">
                         <StatusBadge
-                          status={item.status || ''}
+                          status={item.status || item.customerLabel || ''}
                           label={item.customerLabel}
+                          category={
+                            matchingWorkflowStatus?.category ||
+                            matchingStage?.category
+                          }
                         />
                       </div>
                       <span className="text-xs text-muted-foreground">

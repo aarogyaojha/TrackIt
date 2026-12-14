@@ -65,7 +65,13 @@ export function TicketDetailView({ ticket }: TicketDetailViewProps) {
           <span className="text-xs text-muted-foreground">
             Created: {formattedCreated}
           </span>
-          <StatusBadge status={ticket.status} />
+          <StatusBadge
+            status={ticket.status}
+            category={ticket.statusCategory}
+            label={ticket.workflow?.statuses.find(
+              (status) => status.key.toLowerCase() === ticket.status.toLowerCase(),
+            )?.customerLabel}
+          />
         </div>
       </div>
 
@@ -83,7 +89,13 @@ export function TicketDetailView({ ticket }: TicketDetailViewProps) {
                     {ticket.code}
                   </CardTitle>
                 </div>
-                <StatusBadge status={ticket.status} />
+                <StatusBadge
+                  status={ticket.status}
+                  category={ticket.statusCategory}
+                  label={ticket.workflow?.statuses.find(
+                    (status) => status.key.toLowerCase() === ticket.status.toLowerCase(),
+                  )?.customerLabel}
+                />
               </div>
             </CardHeader>
             <CardContent className="p-6 pt-5 space-y-6">
@@ -164,10 +176,15 @@ export function TicketDetailView({ ticket }: TicketDetailViewProps) {
                         <div className="absolute -left-6 top-1.5 size-2.5 rounded-full bg-primary ring-4 ring-background" />
                         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
                           <div className="flex items-center gap-2">
-                            <StatusBadge status={item.status} />
-                            <span className="text-sm font-medium text-foreground">
-                              {statusLabel}
-                            </span>
+                            <StatusBadge
+                              status={item.status}
+                              category={ticket.workflow?.statuses.find(
+                                (status) => status.key.toLowerCase() === item.status.toLowerCase(),
+                              )?.category}
+                              label={ticket.workflow?.statuses.find(
+                                (status) => status.key.toLowerCase() === item.status.toLowerCase(),
+                              )?.customerLabel || statusLabel}
+                            />
                           </div>
                           <span className="text-xs text-muted-foreground">
                             {timeString}

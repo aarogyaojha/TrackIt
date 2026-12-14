@@ -13,6 +13,7 @@ import {
 } from "react-hook-form"
 import { cn } from "cn"
 import { Label } from "@/components/ui/label"
+import { AlertCircleIcon } from "lucide-react"
 
 const Form = FormProvider
 
@@ -145,9 +146,10 @@ function FormMessage({ className, ...props }: React.ComponentProps<"p">) {
     <p
       data-slot="form-message"
       id={formMessageId}
-      className={cn("text-sm text-destructive", className)}
+      className={cn("flex items-center gap-1 text-xs text-destructive", className)}
       {...props}
     >
+      <AlertCircleIcon aria-hidden="true" className="size-3.5 shrink-0" />
       {body}
     </p>
   )

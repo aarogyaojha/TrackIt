@@ -164,6 +164,7 @@ export function CreateTicketDialog({
                     <Input
                       placeholder={CREATE_TICKET_COPY.CODE_PLACEHOLDER}
                       disabled={isPending}
+                      className="max-w-xs"
                       {...field}
                     />
                   </FormControl>
@@ -202,6 +203,7 @@ export function CreateTicketDialog({
                         CREATE_TICKET_COPY.CUSTOMER_PHONE_PLACEHOLDER
                       }
                       disabled={isPending}
+                      className="max-w-72"
                       {...field}
                     />
                   </FormControl>
@@ -236,7 +238,12 @@ export function CreateTicketDialog({
                 name="workflowId"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>{CREATE_TICKET_COPY.WORKFLOW_LABEL}</FormLabel>
+                    <FormLabel>
+                      {CREATE_TICKET_COPY.WORKFLOW_LABEL}{' '}
+                      <span className="text-xs font-normal text-muted-foreground">
+                        {CREATE_TICKET_COPY.OPTIONAL_LABEL}
+                      </span>
+                    </FormLabel>
                     <Select
                       value={field.value || ''}
                       onValueChange={field.onChange}
@@ -282,31 +289,42 @@ export function CreateTicketDialog({
                   name="price"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{CREATE_TICKET_COPY.PRICE_LABEL}</FormLabel>
-                      <FormControl>
-                        <Input
-                          type="number"
-                          min="0"
-                          step="0.01"
-                          placeholder={CREATE_TICKET_COPY.PRICE_PLACEHOLDER}
-                          disabled={isPending}
-                          {...field}
-                          onChange={(e) => {
-                            field.onChange(e);
-                            const num = Number(e.target.value);
-                            if (
-                              !Number.isNaN(num) &&
-                              num > 0 &&
-                              form.getValues('paymentStatus') === PaymentStatus.PARTIAL
-                            ) {
-                              form.setValue(
-                                'paidAmount',
-                                String(Math.round((num / 2) * 100) / 100),
-                              );
-                            }
-                          }}
-                        />
-                      </FormControl>
+                      <FormLabel>
+                        {CREATE_TICKET_COPY.PRICE_LABEL}{' '}
+                        <span className="text-xs font-normal text-muted-foreground">
+                          {CREATE_TICKET_COPY.OPTIONAL_LABEL}
+                        </span>
+                      </FormLabel>
+                      <div className="relative ml-auto max-w-48">
+                        <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-xs text-muted-foreground">
+                          {CREATE_TICKET_COPY.CURRENCY_PREFIX}
+                        </span>
+                        <FormControl>
+                          <Input
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            placeholder={CREATE_TICKET_COPY.PRICE_PLACEHOLDER}
+                            disabled={isPending}
+                            className="pl-12 text-right tabular-nums"
+                            {...field}
+                            onChange={(e) => {
+                              field.onChange(e);
+                              const num = Number(e.target.value);
+                              if (
+                                !Number.isNaN(num) &&
+                                num > 0 &&
+                                form.getValues('paymentStatus') === PaymentStatus.PARTIAL
+                              ) {
+                                form.setValue(
+                                  'paidAmount',
+                                  String(Math.round((num / 2) * 100) / 100),
+                                );
+                              }
+                            }}
+                          />
+                        </FormControl>
+                      </div>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -371,16 +389,22 @@ export function CreateTicketDialog({
                         <FormLabel>
                           {CREATE_TICKET_COPY.PAID_AMOUNT_LABEL}
                         </FormLabel>
-                        <FormControl>
-                          <Input
-                            type="number"
-                            min="0"
-                            step="0.01"
-                            placeholder={CREATE_TICKET_COPY.PRICE_PLACEHOLDER}
-                            disabled={isPending}
-                            {...field}
-                          />
-                        </FormControl>
+                        <div className="relative ml-auto max-w-48">
+                          <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-xs text-muted-foreground">
+                            {CREATE_TICKET_COPY.CURRENCY_PREFIX}
+                          </span>
+                          <FormControl>
+                            <Input
+                              type="number"
+                              min="0"
+                              step="0.01"
+                              placeholder={CREATE_TICKET_COPY.PRICE_PLACEHOLDER}
+                              disabled={isPending}
+                              className="pl-12 text-right tabular-nums"
+                              {...field}
+                            />
+                          </FormControl>
+                        </div>
                         <FormMessage />
                       </FormItem>
                     )}

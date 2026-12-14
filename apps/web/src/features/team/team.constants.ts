@@ -23,7 +23,7 @@ export const TEAM_COPY = {
     DESCRIPTION:
       'Create an account for a new staff member and assign their initial access role.',
     NAME_LABEL: 'Full Name',
-    NAME_PLACEHOLDER: 'Jane Doe',
+    NAME_PLACEHOLDER: 'Enter full name',
     EMAIL_LABEL: 'Email Address',
     EMAIL_PLACEHOLDER: 'jane@example.com',
     PASSWORD_LABEL: 'Initial Password',

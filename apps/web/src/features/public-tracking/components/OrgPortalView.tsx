@@ -10,6 +10,7 @@ import {
   Loader2Icon,
   SearchIcon,
   SparklesIcon,
+  XIcon,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
@@ -96,10 +97,10 @@ export function OrgPortalView({ orgName, orgSlug }: OrgPortalViewProps) {
       {/* Organization Header */}
       <Card className="shadow-sm border-primary/20 bg-card">
         <CardHeader className="text-center pb-5">
-          <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary mb-2">
+          <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary-text mb-2">
             <SparklesIcon className="h-5 w-5" />
           </div>
-          <span className="text-xs font-semibold uppercase tracking-wider text-primary">
+          <span className="text-xs font-semibold uppercase tracking-wider text-primary-text">
             {ORG_PORTAL_COPY.BADGE}
           </span>
           <CardTitle className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
@@ -132,12 +133,25 @@ export function OrgPortalView({ orgName, orgSlug }: OrgPortalViewProps) {
                   <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
                     id="search-input"
+                    type="search"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     placeholder={ORG_PORTAL_COPY.INPUT_PLACEHOLDER}
-                    className="pl-9 h-11 text-base sm:text-sm font-medium"
+                    className="pl-9 pr-12 h-11 text-base sm:text-sm font-medium [&::-webkit-search-cancel-button]:hidden"
                     required
                   />
+                  {query && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      aria-label={ORG_PORTAL_COPY.INPUT_CLEAR_LABEL}
+                      className="absolute right-0.5 top-1/2 -translate-y-1/2"
+                      onClick={() => setQuery('')}
+                    >
+                      <XIcon aria-hidden="true" className="size-4" />
+                    </Button>
+                  )}
                 </div>
                 <Button
                   type="submit"
@@ -250,7 +264,7 @@ export function OrgPortalView({ orgName, orgSlug }: OrgPortalViewProps) {
                   {selectedTicket.customerLabel || selectedTicket.status}
                 </CardTitle>
               </div>
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-medium border border-primary/20">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary/10 text-primary-text text-xs font-medium border border-primary/20">
                 <span className="relative flex h-2 w-2">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-primary" />

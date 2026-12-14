@@ -10,15 +10,12 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ActivityIcon, ArrowRightIcon } from 'lucide-react';
 import { DASHBOARD_ACTIVITY_COPY } from '../dashboard.constants';
-import {
-  STATUS_CATEGORY_BADGE_VARIANTS,
-  STATUS_CATEGORY_LABELS,
-} from '@/features/workflows/workflows.constants';
+import { STATUS_CATEGORY_LABELS } from '@/features/workflows/workflows.constants';
 import { ROUTES } from '@/constants/app.constants';
+import { StatusBadge } from '@/features/tickets/components/StatusBadge';
 
 interface RecentActivityCardProps {
   recentActivity?: RecentTicketActivity[];
@@ -54,7 +51,7 @@ export function RecentActivityCard({
       <CardHeader className="flex flex-row items-center justify-between p-6 pb-5 border-b">
         <div>
           <div className="flex items-center gap-2">
-            <ActivityIcon className="size-5 text-primary" />
+            <ActivityIcon className="size-5 text-primary-text" />
             <CardTitle className="text-xl">
               {DASHBOARD_ACTIVITY_COPY.TITLE}
             </CardTitle>
@@ -73,9 +70,6 @@ export function RecentActivityCard({
         ) : (
           <div className="space-y-3.5">
             {recentActivity.map((ticket) => {
-              const badgeVariant =
-                STATUS_CATEGORY_BADGE_VARIANTS[ticket.statusCategory] ||
-                'default';
               const categoryLabel =
                 STATUS_CATEGORY_LABELS[ticket.statusCategory] ||
                 ticket.statusCategory;
@@ -88,7 +82,7 @@ export function RecentActivityCard({
                 >
                   <div className="min-w-0 pr-2">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-xs font-semibold text-primary">
+                      <span className="font-mono text-xs font-semibold text-primary-text">
                         {ticket.code}
                       </span>
                       <span className="text-xs font-medium text-foreground truncate">
@@ -100,12 +94,11 @@ export function RecentActivityCard({
                     </p>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
-                    <Badge
-                      variant={badgeVariant}
-                      className="text-[10px] capitalize"
-                    >
-                      {categoryLabel}
-                    </Badge>
+                    <StatusBadge
+                      status={ticket.status}
+                      category={ticket.statusCategory}
+                      label={categoryLabel}
+                    />
                     <ArrowRightIcon className="size-3.5 text-muted-foreground group-hover:text-foreground group-hover:translate-x-0.5 transition-transform" />
                   </div>
                 </Link>

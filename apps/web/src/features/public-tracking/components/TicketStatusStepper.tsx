@@ -9,6 +9,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { WorkflowDetail } from '@/features/workflows/api/types';
+import { StatusBadge } from '@/features/tickets/components/StatusBadge';
 import {
   PUBLIC_STEPPER_STATUSES,
   PUBLIC_TRACKING_COPY,
@@ -168,24 +169,24 @@ export function TicketStatusStepper({
 
                 {/* Step label */}
                 <div className="mt-3 text-center px-1">
-                  <p
-                    className={`text-xs sm:text-sm font-medium transition-colors ${
-                      isCurrent
-                        ? 'text-primary font-semibold'
-                        : isCompleted
-                          ? 'text-foreground'
-                          : 'text-muted-foreground'
-                    }`}
-                  >
-                    {step.customerLabel || step.name}
-                  </p>
+                  {isCurrent ? (
+                    <StatusBadge
+                      status={step.key}
+                      category={step.category}
+                      label={step.customerLabel || step.name}
+                    />
+                  ) : (
+                    <p className="text-xs sm:text-sm font-medium text-muted-foreground">
+                      {step.customerLabel || step.name}
+                    </p>
+                  )}
                   {step.customerDescription && isCurrent && (
                     <p className="text-[11px] text-muted-foreground mt-0.5 line-clamp-2 max-w-[130px]">
                       {step.customerDescription}
                     </p>
                   )}
                   {isCurrent && (
-                    <span className="inline-block mt-1 text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-primary/10 text-primary">
+                    <span className="inline-block mt-1 text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-primary/10 text-primary-text">
                       Current
                     </span>
                   )}
@@ -260,19 +261,15 @@ export function TicketStatusStepper({
 
               {/* Step label */}
               <div className="mt-3 text-center">
-                <p
-                  className={`text-xs sm:text-sm font-medium transition-colors ${
-                    isCurrent
-                      ? 'text-primary font-semibold'
-                      : isCompleted
-                        ? 'text-foreground'
-                        : 'text-muted-foreground'
-                  }`}
-                >
-                  {TICKET_STATUS_LABELS[stepStatus]}
-                </p>
+                {isCurrent ? (
+                  <StatusBadge status={stepStatus} />
+                ) : (
+                  <p className="text-xs sm:text-sm font-medium text-muted-foreground">
+                    {TICKET_STATUS_LABELS[stepStatus]}
+                  </p>
+                )}
                 {isCurrent && (
-                  <span className="inline-block mt-1 text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-primary/10 text-primary">
+                  <span className="inline-block mt-1 text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-primary/10 text-primary-text">
                     Current
                   </span>
                 )}

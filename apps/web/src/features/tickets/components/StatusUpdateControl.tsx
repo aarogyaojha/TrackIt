@@ -200,6 +200,7 @@ export function StatusUpdateControl({
             type="button"
             onClick={() => handleUpdate(nextOption)}
             disabled={missingPriceForDelivery || isPending}
+            variant="tonal"
             size={compact ? 'sm' : 'default'}
           >
             <ArrowRightIcon className="mr-1.5 size-4" />
@@ -214,7 +215,7 @@ export function StatusUpdateControl({
         {cancelOption && (
           <Button
             type="button"
-            variant="outline"
+            variant="destructive-subtle"
             onClick={() => setCancelDialogOpen(true)}
             disabled={isPending}
             size={compact ? 'sm' : 'default'}

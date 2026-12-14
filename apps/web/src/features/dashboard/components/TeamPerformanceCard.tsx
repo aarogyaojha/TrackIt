@@ -57,7 +57,7 @@ export function TeamPerformanceCard({
       <CardHeader className="flex flex-row items-center justify-between p-6 pb-5 border-b">
         <div>
           <div className="flex items-center gap-2">
-            <UsersIcon className="size-5 text-primary" />
+            <UsersIcon className="size-5 text-primary-text" />
             <CardTitle className="text-xl">
               {DASHBOARD_TEAM_COPY.TITLE}
             </CardTitle>

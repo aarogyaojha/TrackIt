@@ -5,7 +5,6 @@ import { ArrowDownIcon, ArrowUpIcon, PlusIcon, Trash2Icon } from 'lucide-react';
 import { toast } from 'sonner';
 import { StatusCategory } from '@trackit/types';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import {
   Dialog,
   DialogContent,
@@ -29,10 +28,10 @@ import { useCreateWorkflow } from '../api/useCreateWorkflow';
 import { useUpdateWorkflow } from '../api/useUpdateWorkflow';
 import { useWorkflow } from '../api/useWorkflow';
 import {
-  STATUS_CATEGORY_BADGE_VARIANTS,
   STATUS_CATEGORY_LABELS,
   WORKFLOW_FORM_COPY,
 } from '../workflows.constants';
+import { StatusBadge } from '@/features/tickets/components/StatusBadge';
 
 export interface WorkflowFormDialogProps {
   open: boolean;
@@ -271,7 +270,10 @@ function WorkflowFormInner({
 
         <div className="space-y-1.5 sm:col-span-2">
           <Label htmlFor="wf-desc" className="text-sm font-medium">
-            {WORKFLOW_FORM_COPY.DESCRIPTION_LABEL}
+            {WORKFLOW_FORM_COPY.DESCRIPTION_LABEL}{' '}
+            <span className="text-xs font-normal text-muted-foreground">
+              {WORKFLOW_FORM_COPY.OPTIONAL_LABEL}
+            </span>
           </Label>
           <Input
             id="wf-desc"
@@ -333,19 +335,18 @@ function WorkflowFormInner({
               {/* Stage Card Header */}
               <div className="flex items-center justify-between pb-2 border-b border-border/50">
                 <div className="flex items-center gap-2.5">
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary text-xs font-semibold">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary-text text-xs font-semibold">
                     {index + 1}
                   </span>
                   <span className="text-sm font-semibold text-foreground">
                     {status.name.trim() ||
                       `${WORKFLOW_FORM_COPY.UNTITLED_STAGE} ${index + 1}`}
                   </span>
-                  <Badge
-                    variant={STATUS_CATEGORY_BADGE_VARIANTS[status.category]}
-                    className="text-[10px] px-2 py-0.5 font-medium"
-                  >
-                    {STATUS_CATEGORY_LABELS[status.category]}
-                  </Badge>
+                  <StatusBadge
+                    status={status.key}
+                    category={status.category}
+                    label={STATUS_CATEGORY_LABELS[status.category]}
+                  />
                 </div>
 
                 <div className="flex items-center gap-1">

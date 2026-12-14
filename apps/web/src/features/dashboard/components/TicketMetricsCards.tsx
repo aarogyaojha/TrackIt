@@ -62,7 +62,7 @@ export function TicketMetricsCards({
           <CardTitle className="text-sm font-medium text-muted-foreground">
             {DASHBOARD_METRICS_COPY.TOTAL_TITLE}
           </CardTitle>
-          <div className="p-2.5 rounded-xl bg-primary/10 text-primary">
+          <div className="p-2.5 rounded-xl bg-primary/10 text-primary-text">
             <TicketIcon className="size-5" />
           </div>
         </CardHeader>

@@ -81,7 +81,7 @@ export function CounterQrCard() {
         <CardHeader className="p-6 pb-5 border-b">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <div className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <div className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary-text">
                 <QrCodeIcon className="size-5" />
               </div>
               <CardTitle className="text-xl font-semibold">

@@ -111,7 +111,7 @@ export function SuperAdminOrgQrCard({
       <Card className="rounded-xl border border-border bg-card shadow-xs">
         <CardHeader className="p-6 pb-5 border-b border-border/40">
           <div className="flex items-center gap-3">
-            <div className="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary shrink-0">
+            <div className="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary-text shrink-0">
               <QrCodeIcon className="size-4" />
             </div>
             <div>

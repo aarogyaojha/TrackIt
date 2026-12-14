@@ -2,6 +2,8 @@
 
 import * as React from 'react';
 import { TicketStatus } from '@trackit/types';
+import { SearchIcon, XIcon } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
   Select,
@@ -61,23 +63,39 @@ export function TicketFiltersBar({
   const currentSelectValue = status || ALL_STATUS_VALUE;
 
   return (
-    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
-      <div className="flex-1">
+    <div className="flex w-full items-center gap-3">
+      <div className="relative min-w-0 flex-1">
+        <SearchIcon
+          aria-hidden="true"
+          className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+        />
         <Input
           type="search"
           placeholder={TICKETS_LIST_COPY.SEARCH_PLACEHOLDER}
           value={localSearch}
           onChange={(e) => setLocalSearch(e.target.value)}
-          className="w-full"
+          className="w-full pl-9 pr-12 [&::-webkit-search-cancel-button]:hidden"
         />
+        {localSearch && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="absolute right-0.5 top-1/2 -translate-y-1/2"
+            aria-label={TICKETS_LIST_COPY.SEARCH_CLEAR_LABEL}
+            onClick={() => setLocalSearch('')}
+          >
+            <XIcon aria-hidden="true" className="size-4" />
+          </Button>
+        )}
       </div>
 
-      <div className="w-full sm:w-48">
+      <div className="w-fit shrink-0">
         <Select
           value={currentSelectValue}
           onValueChange={handleStatusSelect}
         >
-          <SelectTrigger className="w-full">
+          <SelectTrigger className="w-fit min-w-[8.5rem]">
             <SelectValue placeholder={TICKETS_LIST_COPY.STATUS_FILTER_ALL}>
               {(val: string | null) => {
                 if (!val || val === ALL_STATUS_VALUE) {

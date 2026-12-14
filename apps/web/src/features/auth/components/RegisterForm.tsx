@@ -197,7 +197,7 @@ export function RegisterForm() {
         <span>{REGISTER_COPY.FOOTER_PROMPT}</span>
         <Link
           href={ROUTES.LOGIN}
-          className="ml-1 text-primary underline-offset-4 hover:underline font-medium"
+          className="ml-1 text-primary-text underline-offset-4 hover:underline font-medium"
         >
           {REGISTER_COPY.FOOTER_LINK}
         </Link>

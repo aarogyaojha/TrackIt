@@ -42,10 +42,17 @@ export function TicketCards({ tickets }: TicketCardsProps) {
           <Card key={ticket.id} className="flex h-full flex-col">
             <CardHeader className="space-y-3 pb-3">
               <div className="flex items-start justify-between gap-3">
-                <CardTitle className="font-mono text-base font-bold text-primary">
+                <CardTitle className="font-mono text-base font-bold text-primary-text">
                   {ticket.code}
                 </CardTitle>
-                <StatusBadge status={ticket.status} neutral />
+                <StatusBadge
+                  status={ticket.status}
+                  category={ticket.statusCategory}
+                  label={ticket.workflow?.statuses.find(
+                    (stage) => stage.key.toLowerCase() === ticket.status.toLowerCase(),
+                  )?.customerLabel}
+                  neutral
+                />
               </div>
               <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
                 <UserRoundIcon className="size-4 shrink-0 text-muted-foreground" />

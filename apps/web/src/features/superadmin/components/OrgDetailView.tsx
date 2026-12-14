@@ -121,7 +121,7 @@ export function OrgDetailView({ org }: OrgDetailViewProps) {
           onClick={() => setQrDialogOpen(true)}
           className="h-9 gap-1.5 px-3.5 text-xs font-medium"
         >
-          <QrCodeIcon className="size-4 text-primary" />
+          <QrCodeIcon className="size-4 text-primary-text" />
           <span>{SUPERADMIN_COPY.ORGANIZATIONS.QR.VIEW_QR_BUTTON}</span>
         </Button>
       </div>

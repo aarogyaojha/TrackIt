@@ -78,7 +78,7 @@ export function OrganizationsTable({
                   className="flex-1 gap-1.5 text-xs text-foreground"
                   onClick={() => setSelectedQrOrg(org)}
                 >
-                  <QrCodeIcon className="size-3.5 text-primary" />
+                  <QrCodeIcon className="size-3.5 text-primary-text" />
                   <span>{SUPERADMIN_COPY.ORGANIZATIONS.QR.VIEW_QR_BUTTON}</span>
                 </Button>
                 <Button
@@ -161,7 +161,7 @@ export function OrganizationsTable({
                       onClick={() => setSelectedQrOrg(org)}
                       title={SUPERADMIN_COPY.ORGANIZATIONS.QR.TOOLTIP_LABEL}
                     >
-                      <QrCodeIcon className="size-3.5 text-primary" />
+                      <QrCodeIcon className="size-3.5 text-primary-text" />
                       <span>{SUPERADMIN_COPY.ORGANIZATIONS.QR.VIEW_QR_BUTTON}</span>
                     </Button>
                   </TableCell>

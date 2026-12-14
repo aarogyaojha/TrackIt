@@ -241,7 +241,7 @@ function RoleFormInner({
                           checked={isChecked}
                           onChange={() => togglePermission(perm.key)}
                           disabled={isSaving}
-                          className="mt-1 h-4 w-4 rounded border-input text-primary focus:ring-primary"
+                          className="mt-1 h-4 w-4 rounded border-input text-primary-text focus:ring-primary"
                         />
                         <div className="space-y-0.5">
                           <p className="text-sm font-medium leading-none">

@@ -19,10 +19,8 @@ import {
 } from '@/components/ui/select';
 import { GitBranchIcon } from 'lucide-react';
 import { DASHBOARD_WORKFLOW_COPY } from '../dashboard.constants';
-import {
-  STATUS_CATEGORY_BADGE_VARIANTS,
-  STATUS_CATEGORY_LABELS,
-} from '@/features/workflows/workflows.constants';
+import { STATUS_CATEGORY_LABELS } from '@/features/workflows/workflows.constants';
+import { StatusBadge } from '@/features/tickets/components/StatusBadge';
 
 interface WorkflowStagesCardProps {
   workflows?: WorkflowStatsSummary[];
@@ -96,7 +94,7 @@ export function WorkflowStagesCard({
       <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-6 pb-5 border-b">
         <div>
           <div className="flex items-center gap-2">
-            <GitBranchIcon className="size-5 text-primary" />
+            <GitBranchIcon className="size-5 text-primary-text" />
             <CardTitle className="text-xl">
               {DASHBOARD_WORKFLOW_COPY.TITLE}
             </CardTitle>
@@ -169,8 +167,6 @@ export function WorkflowStagesCard({
                 workflowTotal > 0
                   ? Math.round((stage.count / workflowTotal) * 100)
                   : 0;
-              const badgeVariant =
-                STATUS_CATEGORY_BADGE_VARIANTS[stage.category] || 'default';
               const categoryLabel =
                 STATUS_CATEGORY_LABELS[stage.category] || stage.category;
 
@@ -184,12 +180,12 @@ export function WorkflowStagesCard({
                       <h4 className="font-semibold text-base leading-tight text-foreground">
                         {stage.name}
                       </h4>
-                      <Badge
-                        variant={badgeVariant}
-                        className="text-xs mt-2 px-2 py-0.5"
-                      >
-                        {categoryLabel}
-                      </Badge>
+                      <StatusBadge
+                        status={stage.key}
+                        category={stage.category}
+                        label={categoryLabel}
+                        className="mt-2"
+                      />
                     </div>
                     <span className="text-2xl font-extrabold text-foreground">
                       {stage.count}

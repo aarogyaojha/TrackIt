@@ -98,7 +98,7 @@ export function PlanLimitsCard({ plan }: PlanLimitsCardProps) {
                 <FormItem>
                   <FormLabel>{SUPERADMIN_COPY.PLANS.MAX_ACTIVE_TICKETS}</FormLabel>
                   <FormControl>
-                    <Input type="number" min={0} className="h-10" {...field} />
+                    <Input type="number" min={0} className="ml-auto max-w-40 text-right tabular-nums" {...field} />
                   </FormControl>
                   <FormDescription>
                     {SUPERADMIN_COPY.PLANS.UNLIMITED_HINT}
@@ -115,7 +115,7 @@ export function PlanLimitsCard({ plan }: PlanLimitsCardProps) {
                 <FormItem>
                   <FormLabel>{SUPERADMIN_COPY.PLANS.MAX_STAFF_USERS}</FormLabel>
                   <FormControl>
-                    <Input type="number" min={0} className="h-10" {...field} />
+                    <Input type="number" min={0} className="ml-auto max-w-40 text-right tabular-nums" {...field} />
                   </FormControl>
                   <FormDescription>
                     {SUPERADMIN_COPY.PLANS.UNLIMITED_HINT}
@@ -132,7 +132,7 @@ export function PlanLimitsCard({ plan }: PlanLimitsCardProps) {
                 <FormItem>
                   <FormLabel>{SUPERADMIN_COPY.PLANS.MAX_TICKETS_PER_MONTH}</FormLabel>
                   <FormControl>
-                    <Input type="number" min={0} className="h-10" {...field} />
+                    <Input type="number" min={0} className="ml-auto max-w-40 text-right tabular-nums" {...field} />
                   </FormControl>
                   <FormDescription>
                     {SUPERADMIN_COPY.PLANS.UNLIMITED_HINT}
@@ -149,7 +149,7 @@ export function PlanLimitsCard({ plan }: PlanLimitsCardProps) {
                 <FormItem>
                   <FormLabel>{SUPERADMIN_COPY.PLANS.MAX_WORKFLOWS}</FormLabel>
                   <FormControl>
-                    <Input type="number" min={0} className="h-10" {...field} />
+                    <Input type="number" min={0} className="ml-auto max-w-40 text-right tabular-nums" {...field} />
                   </FormControl>
                   <FormDescription>
                     {SUPERADMIN_COPY.PLANS.UNLIMITED_HINT}

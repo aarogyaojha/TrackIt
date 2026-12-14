@@ -74,7 +74,7 @@ export function OrgQrDialog({
         <DialogContent className="w-full sm:max-w-md p-6">
           <DialogHeader>
             <div className="flex items-center gap-2">
-              <div className="flex size-7 items-center justify-center rounded-md bg-primary/10 text-primary">
+              <div className="flex size-7 items-center justify-center rounded-md bg-primary/10 text-primary-text">
                 <QrCodeIcon className="size-4" />
               </div>
               <DialogTitle className="text-lg font-bold">

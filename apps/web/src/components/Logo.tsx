@@ -8,7 +8,7 @@ interface LogoProps {
 
 export function Logo({ className, mark }: LogoProps) {
   return (
-    <span className={cn('inline-flex items-center gap-2 font-semibold', className)}>
+    <span className={cn('inline-flex items-center gap-2 font-heading font-semibold', className)}>
       <span
         aria-hidden="true"
         className="inline-flex size-7 items-center justify-center overflow-hidden rounded-lg border border-primary/20 bg-primary/10"

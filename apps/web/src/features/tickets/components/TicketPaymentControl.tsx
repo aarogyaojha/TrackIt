@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { PaymentStatus } from '@trackit/types';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { BanknoteIcon } from 'lucide-react';
+import { AlertCircleIcon, BanknoteIcon, CheckIcon } from 'lucide-react';
 import { useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -269,7 +269,7 @@ export function TicketPaymentControl({
         >
           {TICKET_PAYMENT_COPY.PRICE_LABEL}
         </Label>
-        <div className="relative">
+        <div className="relative ml-auto max-w-52">
           <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-xs text-muted-foreground">
             {PAYMENT_FORM_COPY.CURRENCY_PREFIX}
           </span>
@@ -285,14 +285,18 @@ export function TicketPaymentControl({
             onChange={handlePriceChange}
             onFocus={(event) => event.currentTarget.select()}
             onKeyDown={resetPriceFieldOnEscape}
-            className={`h-9 pl-12 tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none ${formState.dirtyFields.price ? changedFieldClass : ''}`}
+            className={`h-9 pl-12 text-right tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none ${formState.dirtyFields.price ? changedFieldClass : ''}`}
           />
         </div>
         <p
           id={`ticket-price-error-${ticket.id}`}
-          className="h-8 text-[11px] leading-4 text-destructive"
+          className={`flex items-start gap-1 text-[11px] leading-4 text-destructive ${formState.errors.price ? '' : 'hidden'}`}
           role="alert"
         >
+          <AlertCircleIcon
+            aria-hidden="true"
+            className="size-3.5 shrink-0"
+          />
           {formState.errors.price?.message || '\u00a0'}
         </p>
       </div>
@@ -304,7 +308,7 @@ export function TicketPaymentControl({
         >
           {TICKET_PAYMENT_COPY.PAID_AMOUNT_LABEL}
         </Label>
-        <div className="relative">
+        <div className="relative ml-auto max-w-52">
           <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-xs text-muted-foreground">
             {PAYMENT_FORM_COPY.CURRENCY_PREFIX}
           </span>
@@ -320,14 +324,18 @@ export function TicketPaymentControl({
             onChange={handlePaidAmountChange}
             onFocus={(event) => event.currentTarget.select()}
             onKeyDown={resetPaidFieldOnEscape}
-            className={`h-9 pl-12 tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none ${formState.dirtyFields.paidAmount ? changedFieldClass : ''}`}
+            className={`h-9 pl-12 text-right tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none ${formState.dirtyFields.paidAmount ? changedFieldClass : ''}`}
           />
         </div>
         <p
           id={`ticket-paid-amount-error-${ticket.id}`}
-          className="h-8 text-[11px] leading-4 text-destructive"
+          className={`flex items-start gap-1 text-[11px] leading-4 text-destructive ${formState.errors.paidAmount ? '' : 'hidden'}`}
           role="alert"
         >
+          <AlertCircleIcon
+            aria-hidden="true"
+            className="size-3.5 shrink-0"
+          />
           {formState.errors.paidAmount?.message || '\u00a0'}
         </p>
       </div>
@@ -342,11 +350,18 @@ export function TicketPaymentControl({
               key={option}
               type="button"
               size="sm"
-              variant={paymentStatus === option ? 'secondary' : 'outline'}
+              variant={paymentStatus === option ? 'tonal' : 'outline'}
+              className={
+                paymentStatus === option ? 'group border border-primary' : ''
+              }
               aria-pressed={paymentStatus === option}
               disabled={isPending}
               onClick={() => handlePaymentShortcut(option)}
             >
+              <CheckIcon
+                aria-hidden="true"
+                className="invisible size-3.5 group-aria-pressed:visible"
+              />
               {PAYMENT_STATUS_LABELS[option]}
             </Button>
           ))}
