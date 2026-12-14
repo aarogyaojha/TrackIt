@@ -104,7 +104,7 @@ export function OrgActionButtons({
   }
 
   return (
-    <div className={`flex items-center gap-2 ${className || ''}`}>
+    <div className={`flex min-w-0 flex-wrap items-center gap-2 ${className || ''}`}>
       {validActions.includes('approve') && (
         <Button
           size={size}

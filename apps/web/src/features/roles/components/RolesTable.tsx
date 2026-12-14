@@ -31,7 +31,64 @@ export function RolesTable({ roles, onEdit, onDelete }: RolesTableProps) {
   }
 
   return (
-    <div className="rounded-xl border border-border bg-card shadow-xs overflow-hidden">
+    <>
+      <div className="space-y-3 xl:hidden">
+        {roles.map((role) => {
+          const hasWildcard = role.permissions.includes(Permission.PLATFORM_ALL);
+          return (
+            <div key={role.id} className="min-w-0 space-y-4 rounded-2xl border border-border bg-card p-4">
+              <div className="flex min-w-0 items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <h2 className="break-words text-base font-semibold text-foreground">{role.name}</h2>
+                  <code className="mt-1 inline-block max-w-full break-all rounded-md bg-muted px-2 py-1 font-mono text-xs text-muted-foreground">
+                    {role.key}
+                  </code>
+                </div>
+                <Badge variant={role.isSystem ? 'outline' : 'secondary'} className="shrink-0">
+                  {role.isSystem ? ROLES_COPY.SYSTEM_BADGE : ROLES_COPY.CUSTOM_BADGE}
+                </Badge>
+              </div>
+              {role.description && (
+                <p className="break-words text-sm leading-6 text-muted-foreground">
+                  {role.description}
+                </p>
+              )}
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
+                <Badge variant="secondary" className="max-w-full whitespace-normal">
+                  {hasWildcard
+                    ? ROLES_COPY.ALL_PERMISSIONS_BADGE
+                    : `${role.permissions.length} permission(s)`}
+                </Badge>
+                <div className="flex items-center gap-1">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => onEdit(role)}
+                    title={ROLES_COPY.EDIT_ROLE_BUTTON}
+                  >
+                    <Edit2Icon className="size-4" />
+                    <span className="sr-only">{ROLES_COPY.EDIT_ROLE_BUTTON}</span>
+                  </Button>
+                  {!role.isSystem && (
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="text-destructive hover:text-destructive"
+                      onClick={() => onDelete(role)}
+                      title={ROLES_COPY.DELETE_ROLE_BUTTON}
+                    >
+                      <Trash2Icon className="size-4" />
+                      <span className="sr-only">{ROLES_COPY.DELETE_ROLE_BUTTON}</span>
+                    </Button>
+                  )}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="hidden w-full min-w-0 overflow-x-auto rounded-2xl border border-border bg-card shadow-none xl:block">
       <Table>
         <TableHeader>
           <TableRow className="h-12 border-b bg-muted/20">
@@ -69,7 +126,7 @@ export function RolesTable({ roles, onEdit, onDelete }: RolesTableProps) {
                 </TableCell>
                 <TableCell className="py-4">
                   {hasWildcard ? (
-                    <Badge variant="default" className="text-xs px-2.5 py-0.5 font-medium">
+                    <Badge variant="secondary" className="text-xs px-2.5 py-0.5 font-medium">
                       {ROLES_COPY.ALL_PERMISSIONS_BADGE}
                     </Badge>
                   ) : (
@@ -86,7 +143,7 @@ export function RolesTable({ roles, onEdit, onDelete }: RolesTableProps) {
                       {ROLES_COPY.SYSTEM_BADGE}
                     </Badge>
                   ) : (
-                    <Badge variant="default" className="text-xs px-2.5 py-0.5 font-medium">
+                      <Badge variant="secondary" className="text-xs px-2.5 py-0.5 font-medium">
                       {ROLES_COPY.CUSTOM_BADGE}
                     </Badge>
                   )}
@@ -126,6 +183,7 @@ export function RolesTable({ roles, onEdit, onDelete }: RolesTableProps) {
           })}
         </TableBody>
       </Table>
-    </div>
+      </div>
+    </>
   );
 }

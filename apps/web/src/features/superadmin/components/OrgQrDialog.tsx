@@ -88,7 +88,7 @@ export function OrgQrDialog({
 
           {isLoading ? (
             <div className="flex flex-col items-center py-6 space-y-4">
-              <Skeleton className="size-48 rounded-xl" />
+              <Skeleton className="size-48 rounded-2xl" />
               <Skeleton className="h-9 w-full" />
             </div>
           ) : isError || !qrData ? (
@@ -103,7 +103,7 @@ export function OrgQrDialog({
           ) : (
             <div className="flex flex-col items-center py-2 space-y-4">
               {/* QR Image */}
-              <div className="p-3 bg-white rounded-xl shadow-xs border border-border/50">
+              <div className="rounded-2xl border border-border bg-white p-3">
                 <Image
                   src={qrData.qrCodeDataUrl}
                   alt={`${orgName} Tracking QR`}

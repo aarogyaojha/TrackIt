@@ -1,8 +1,8 @@
 import * as React from 'react';
 import { OrgStatus } from '@trackit/types';
-import { Badge } from '@/components/ui/badge';
+import { StatusBadge as StatusChip } from '@/features/tickets/components/StatusBadge';
 import {
-  ORG_STATUS_BADGE_VARIANT,
+  ORG_STATUS_CATEGORY,
   ORG_STATUS_LABELS,
 } from '../superadmin.constants';
 
@@ -13,11 +13,15 @@ export interface OrgStatusBadgeProps {
 
 export function OrgStatusBadge({ status, className }: OrgStatusBadgeProps) {
   const label = ORG_STATUS_LABELS[status] || status;
-  const variant = ORG_STATUS_BADGE_VARIANT[status] || 'outline';
+  const category = ORG_STATUS_CATEGORY[status];
 
   return (
-    <Badge variant={variant} className={className}>
-      {label}
-    </Badge>
+    <StatusChip
+      status={category ? status : 'UNKNOWN_ORGANIZATION_STATUS'}
+      label={label}
+      category={category}
+      neutral={!category}
+      className={category ? className : `bg-muted text-muted-foreground ${className || ''}`}
+    />
   );
 }

@@ -16,7 +16,7 @@ export function SuperAdminSettingsSkeleton() {
           <Skeleton className="h-4 w-72" />
         </CardHeader>
         <CardContent>
-          <div className="flex items-center justify-between p-4 border border-border rounded-lg">
+          <div className="flex items-center justify-between rounded-2xl border border-border p-4">
             <div className="space-y-2">
               <Skeleton className="h-4 w-44" />
               <Skeleton className="h-3 w-80" />

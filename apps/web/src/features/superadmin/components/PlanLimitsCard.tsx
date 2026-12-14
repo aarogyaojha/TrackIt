@@ -81,9 +81,9 @@ export function PlanLimitsCard({ plan }: PlanLimitsCardProps) {
     ] || `${plan.tier} Tier`;
 
   return (
-    <Card className="rounded-xl border border-border bg-card shadow-xs flex flex-col justify-between">
+    <Card className="flex min-w-0 flex-col justify-between rounded-2xl border border-border bg-card shadow-none">
       <CardHeader className="p-6 pb-5 border-b border-border/40">
-        <CardTitle className="text-xl font-bold text-foreground">{tierTitle}</CardTitle>
+        <CardTitle className="font-heading text-xl font-bold text-foreground">{tierTitle}</CardTitle>
         <CardDescription className="text-xs text-muted-foreground mt-1">
           Resource constraints applied to organizations on the {plan.tier} plan.
         </CardDescription>

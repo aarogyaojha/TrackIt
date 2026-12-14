@@ -70,8 +70,8 @@ export function SuperAdminOrgQrCard({
           <Skeleton className="h-6 w-56" />
           <Skeleton className="h-4 w-96 mt-1" />
         </CardHeader>
-        <CardContent className="flex flex-col sm:flex-row gap-6">
-          <Skeleton className="size-44 rounded-xl" />
+        <CardContent className="flex flex-col gap-6 lg:flex-row">
+          <Skeleton className="size-44 rounded-2xl" />
           <div className="space-y-4 flex-1">
             <Skeleton className="h-10 w-full" />
             <Skeleton className="h-10 w-48" />
@@ -83,7 +83,7 @@ export function SuperAdminOrgQrCard({
 
   if (isError) {
     return (
-      <Card className="border-destructive/20 bg-destructive/5 shadow-sm">
+      <Card className="rounded-2xl border-destructive/20 bg-destructive/5 shadow-none">
         <CardHeader className="pb-3">
           <CardTitle className="text-base text-destructive flex items-center gap-2">
             <QrCodeIcon className="size-4" />
@@ -108,7 +108,7 @@ export function SuperAdminOrgQrCard({
 
   return (
     <>
-      <Card className="rounded-xl border border-border bg-card shadow-xs">
+      <Card className="min-w-0 rounded-2xl border border-border bg-card shadow-none">
         <CardHeader className="p-6 pb-5 border-b border-border/40">
           <div className="flex items-center gap-3">
             <div className="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary-text shrink-0">
@@ -125,10 +125,10 @@ export function SuperAdminOrgQrCard({
           </div>
         </CardHeader>
 
-        <CardContent className="p-6 pt-5">
-          <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
+        <CardContent className="min-w-0 p-5 pt-5 sm:p-6">
+          <div className="flex min-w-0 flex-col items-center gap-6 lg:flex-row lg:items-start">
             {/* QR Code Container */}
-            <div className="p-4 bg-white rounded-xl shadow-xs border border-border shrink-0">
+            <div className="shrink-0 rounded-2xl border border-border bg-white p-4">
               <Image
                 src={qrData.qrCodeDataUrl}
                 alt={`${orgName} Tracking QR Code`}
@@ -140,7 +140,7 @@ export function SuperAdminOrgQrCard({
             </div>
 
             {/* Actions & Link Controls */}
-            <div className="space-y-4 flex-1 w-full text-left">
+            <div className="w-full min-w-0 flex-1 space-y-4 text-left">
               <div className="space-y-1.5">
                 <p className="text-xs font-medium text-muted-foreground">
                   {SUPERADMIN_COPY.ORGANIZATIONS.QR.PORTAL_URL_LABEL}

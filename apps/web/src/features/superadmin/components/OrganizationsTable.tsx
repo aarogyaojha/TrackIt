@@ -30,7 +30,7 @@ export function OrganizationsTable({
 
   if (organizations.length === 0) {
     return (
-      <div className="rounded-lg border border-border bg-card p-12 text-center">
+      <div className="rounded-2xl border border-border bg-card p-8 text-center sm:p-12">
         <p className="text-sm text-muted-foreground">{emptyMessage}</p>
       </div>
     );
@@ -38,8 +38,8 @@ export function OrganizationsTable({
 
   return (
     <>
-      {/* Mobile Card List (md:hidden) */}
-      <div className="md:hidden space-y-3">
+      {/* Compact organization cards below the wide-table breakpoint */}
+      <div className="space-y-3 xl:hidden">
         {organizations.map((org) => {
           const formattedDate = org.createdAt
             ? new Date(org.createdAt).toLocaleDateString(undefined, {
@@ -52,14 +52,14 @@ export function OrganizationsTable({
           return (
             <div
               key={org.id}
-              className="p-4 rounded-xl border border-border bg-card space-y-3 shadow-xs"
+              className="min-w-0 space-y-3 rounded-2xl border border-border bg-card p-4 shadow-none"
             >
               <div className="flex items-start justify-between gap-2">
-                <div>
-                  <h4 className="font-semibold text-foreground text-sm">
+                <div className="min-w-0">
+                  <h4 className="break-words text-sm font-semibold text-foreground">
                     {org.name}
                   </h4>
-                  <p className="font-mono text-xs text-muted-foreground mt-0.5">
+                  <p className="mt-0.5 break-all font-mono text-xs text-muted-foreground">
                     {org.slug}
                   </p>
                 </div>
@@ -71,7 +71,7 @@ export function OrganizationsTable({
                 <span className="font-medium text-foreground">{formattedDate}</span>
               </div>
 
-              <div className="flex items-center gap-2 pt-1">
+              <div className="flex min-w-0 flex-wrap items-center gap-2 pt-1">
                 <Button
                   variant="outline"
                   size="sm"
@@ -93,7 +93,7 @@ export function OrganizationsTable({
                 </Button>
               </div>
 
-              <div className="pt-2 border-t border-border/40">
+              <div className="min-w-0 border-t border-border/40 pt-2">
                 <OrgActionButtons org={org} />
               </div>
             </div>
@@ -101,8 +101,8 @@ export function OrganizationsTable({
         })}
       </div>
 
-      {/* Desktop Table (hidden md:block) */}
-      <div className="hidden md:block w-full overflow-x-auto rounded-xl border border-border bg-card shadow-xs overflow-hidden">
+      {/* Full organization table on wide screens */}
+      <div className="hidden w-full min-w-0 overflow-x-auto rounded-2xl border border-border bg-card shadow-none xl:block">
         <Table>
           <TableHeader>
             <TableRow className="h-12 border-b bg-muted/20">

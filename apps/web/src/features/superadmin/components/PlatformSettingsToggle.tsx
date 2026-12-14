@@ -60,16 +60,16 @@ export function PlatformSettingsToggle() {
   const isChecked = settings?.requireOrgApproval ?? true;
 
   return (
-    <Card className="rounded-xl border border-border bg-card shadow-xs">
+    <Card className="min-w-0 rounded-2xl border border-border bg-card shadow-none">
       <CardHeader className="p-6 pb-5 border-b border-border/40">
-        <CardTitle className="text-xl font-bold">{SUPERADMIN_COPY.SETTINGS.TITLE}</CardTitle>
+        <CardTitle className="font-heading text-xl font-bold">{SUPERADMIN_COPY.SETTINGS.TITLE}</CardTitle>
         <CardDescription className="text-xs text-muted-foreground mt-1">
           {SUPERADMIN_COPY.SETTINGS.DESCRIPTION}
         </CardDescription>
       </CardHeader>
       <CardContent className="p-6 pt-5">
-        <div className="flex items-start justify-between gap-4 rounded-xl border border-border bg-muted/20 p-5">
-          <div className="space-y-1">
+        <div className="flex min-w-0 items-start justify-between gap-4 rounded-2xl border border-border bg-muted/20 p-5">
+          <div className="min-w-0 space-y-1">
             <Label
               htmlFor="require-org-approval-toggle"
               className="text-sm font-semibold text-foreground cursor-pointer"

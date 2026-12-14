@@ -86,9 +86,9 @@ export default function SuperAdminOrganizationsPage() {
             : SUPERADMIN_COPY.ORGANIZATIONS.EMPTY_STATES.PENDING;
 
   return (
-    <div className="space-y-8">
+    <div className="min-w-0 space-y-8">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
+        <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
           {SUPERADMIN_COPY.ORGANIZATIONS.TITLE}
         </h1>
         <p className="text-sm text-muted-foreground mt-1.5">
@@ -106,7 +106,7 @@ export default function SuperAdminOrganizationsPage() {
           <Skeleton className="h-16 w-full" />
         </div>
       ) : isError ? (
-        <div className="rounded-lg border border-destructive/20 bg-destructive/10 p-6 text-center text-sm text-destructive">
+        <div className="rounded-2xl border border-destructive/20 bg-destructive/10 p-6 text-center text-sm text-destructive">
           {error?.message || 'Failed to load organizations.'}
         </div>
       ) : (
@@ -117,7 +117,7 @@ export default function SuperAdminOrganizationsPage() {
           />
 
           {meta.totalPages > 1 && (
-            <div className="flex items-center justify-between pt-2">
+          <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 pt-2">
               <span className="text-xs text-muted-foreground">
                 Page {meta.page} of {meta.totalPages} ({meta.total} total)
               </span>

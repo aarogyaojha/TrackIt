@@ -106,8 +106,8 @@ export function OrgDetailView({ org }: OrgDetailViewProps) {
   };
 
   return (
-    <div className="space-y-8">
-      <div className="flex items-center justify-between">
+    <div className="min-w-0 space-y-8">
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-3">
         <Button variant="ghost" size="sm" asChild className="h-9 px-3 text-xs font-medium">
           <Link href={ROUTES.SUPERADMIN_ORGANIZATIONS} className="flex items-center gap-1.5">
             <ArrowLeft className="size-4" />
@@ -127,23 +127,23 @@ export function OrgDetailView({ org }: OrgDetailViewProps) {
       </div>
 
       {/* Profile Card */}
-      <Card className="rounded-xl border border-border bg-card shadow-xs">
-        <CardHeader className="flex flex-row items-center justify-between p-6 pb-5 border-b border-border/40">
-          <div>
-            <CardTitle className="text-xl sm:text-2xl font-bold">{org.name}</CardTitle>
+      <Card className="min-w-0 rounded-2xl border border-border bg-card shadow-none">
+        <CardHeader className="flex flex-col items-start justify-between gap-4 border-b border-border/40 p-5 pb-5 sm:flex-row sm:items-center sm:p-6">
+          <div className="min-w-0">
+            <CardTitle className="break-words font-heading text-xl font-bold sm:text-2xl">{org.name}</CardTitle>
             <CardDescription className="mt-1">
               {SUPERADMIN_COPY.ORGANIZATIONS.DETAIL.PROFILE_SECTION}
             </CardDescription>
           </div>
           <OrgActionButtons org={org} size="default" />
         </CardHeader>
-        <CardContent className="p-6 pt-5">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <CardContent className="min-w-0 p-5 pt-5 sm:p-6">
+          <div className="grid min-w-0 grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
             <div>
               <p className="text-xs font-medium text-muted-foreground">
                 {SUPERADMIN_COPY.ORGANIZATIONS.DETAIL.NAME_LABEL}
               </p>
-              <p className="mt-1.5 text-sm font-semibold text-foreground">
+              <p className="mt-1.5 break-words text-sm font-semibold text-foreground">
                 {org.name}
               </p>
             </div>
@@ -151,7 +151,7 @@ export function OrgDetailView({ org }: OrgDetailViewProps) {
               <p className="text-xs font-medium text-muted-foreground">
                 {SUPERADMIN_COPY.ORGANIZATIONS.DETAIL.SLUG_LABEL}
               </p>
-              <p className="mt-1.5 font-mono text-sm font-semibold text-foreground">
+              <p className="mt-1.5 break-all font-mono text-sm font-semibold text-foreground">
                 {org.slug}
               </p>
             </div>
@@ -183,11 +183,11 @@ export function OrgDetailView({ org }: OrgDetailViewProps) {
       />
 
       {/* Subscription & Usage Section */}
-      <Card className="rounded-xl border border-border bg-card shadow-xs">
-        <CardHeader className="p-6 pb-5 border-b border-border/40">
-          <div className="flex items-center justify-between">
-            <div>
-              <CardTitle className="text-xl font-bold">
+      <Card className="min-w-0 rounded-2xl border border-border bg-card shadow-none">
+        <CardHeader className="border-b border-border/40 p-5 pb-5 sm:p-6">
+          <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0">
+              <CardTitle className="font-heading text-xl font-bold">
                 {SUPERADMIN_COPY.ORGANIZATIONS.DETAIL.SUBSCRIPTION_SECTION}
               </CardTitle>
               <CardDescription className="mt-1">
@@ -195,7 +195,7 @@ export function OrgDetailView({ org }: OrgDetailViewProps) {
               </CardDescription>
             </div>
             {subscription && (
-              <div className="flex items-center gap-2">
+              <div className="flex shrink-0 items-center gap-2">
                 <span className="text-xs text-muted-foreground">Current Plan:</span>
                 <Badge variant={getTierBadgeVariant(subscription.planTier)} className="text-xs px-2.5 py-0.5 font-medium">
                   {subscription.planTier}
@@ -204,7 +204,7 @@ export function OrgDetailView({ org }: OrgDetailViewProps) {
             )}
           </div>
         </CardHeader>
-        <CardContent className="p-6 pt-5 space-y-6">
+        <CardContent className="min-w-0 space-y-6 p-5 pt-5 sm:p-6">
           {isSubLoading ? (
             <div className="space-y-4">
               <Skeleton className="h-10 w-full" />
@@ -213,7 +213,7 @@ export function OrgDetailView({ org }: OrgDetailViewProps) {
             </div>
           ) : subscription ? (
             <>
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
+              <div className="grid min-w-0 grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
                 {[
                   {
                     id: 'activeTickets',
@@ -256,7 +256,7 @@ export function OrgDetailView({ org }: OrgDetailViewProps) {
                   return (
                     <div
                       key={metric.id}
-                      className="rounded-xl border border-border bg-muted/20 p-5 space-y-3.5"
+                      className="min-w-0 space-y-3.5 rounded-2xl border border-border bg-muted/20 p-5"
                     >
                       <Progress
                         value={percentage}
@@ -286,7 +286,7 @@ export function OrgDetailView({ org }: OrgDetailViewProps) {
               </div>
 
               {/* Tier Change Control */}
-              <div className="rounded-xl border border-border bg-muted/30 p-5 space-y-4">
+              <div className="min-w-0 space-y-4 rounded-2xl border border-border bg-muted/30 p-5">
                 <div>
                   <h4 className="text-sm font-semibold text-foreground">
                     {SUPERADMIN_COPY.ORGANIZATIONS.DETAIL.CHANGE_TIER_TITLE}
@@ -296,8 +296,8 @@ export function OrgDetailView({ org }: OrgDetailViewProps) {
                   </p>
                 </div>
 
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                  <div className="w-full sm:w-60">
+                <div className="flex min-w-0 flex-col items-stretch gap-3 sm:flex-row sm:items-center">
+                  <div className="w-full min-w-0 sm:w-60">
                     <Select
                       value={selectedTier || null}
                       onValueChange={(val) =>
