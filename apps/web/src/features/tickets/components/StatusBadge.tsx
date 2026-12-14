@@ -10,9 +10,15 @@ export interface StatusBadgeProps {
   status: TicketStatus | string;
   label?: string;
   className?: string;
+  neutral?: boolean;
 }
 
-export function StatusBadge({ status, label, className }: StatusBadgeProps) {
+export function StatusBadge({
+  status,
+  label,
+  className,
+  neutral = false,
+}: StatusBadgeProps) {
   const displayLabel =
     label ||
     TICKET_STATUS_LABELS[status as TicketStatus] ||
@@ -20,8 +26,9 @@ export function StatusBadge({ status, label, className }: StatusBadgeProps) {
       .split('_')
       .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
       .join(' ');
-  const variant =
-    TICKET_STATUS_BADGE_VARIANT[status as TicketStatus] || 'secondary';
+  const variant = neutral
+    ? 'secondary'
+    : TICKET_STATUS_BADGE_VARIANT[status as TicketStatus] || 'secondary';
 
   return (
     <Badge variant={variant} className={className}>

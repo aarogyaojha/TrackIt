@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "echo 'no web tests yet'"
+    "test": "jest"
   },
   "dependencies": {
     "@base-ui/react": "^1.8.0",

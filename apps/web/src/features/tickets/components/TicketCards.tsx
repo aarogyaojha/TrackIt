@@ -5,7 +5,6 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Ticket } from '../api/types';
 import { TICKETS_LIST_COPY } from '../tickets.constants';
-import { PaymentStatusBadge } from './PaymentStatusBadge';
 import { StatusBadge } from './StatusBadge';
 import { StatusUpdateControl } from './StatusUpdateControl';
 import { TicketPaymentControl } from './TicketPaymentControl';
@@ -33,7 +32,9 @@ export function TicketCards({ tickets }: TicketCardsProps) {
       {tickets.map((ticket) => {
         const formattedDate = ticket.createdAt
           ? new Date(ticket.createdAt).toLocaleDateString(undefined, {
-              year: 'numeric', month: 'short', day: 'numeric',
+              year: 'numeric',
+              month: 'short',
+              day: 'numeric',
             })
           : '—';
 
@@ -44,42 +45,48 @@ export function TicketCards({ tickets }: TicketCardsProps) {
                 <CardTitle className="font-mono text-base font-bold text-primary">
                   {ticket.code}
                 </CardTitle>
-                <StatusBadge status={ticket.status} />
+                <StatusBadge status={ticket.status} neutral />
               </div>
               <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
                 <UserRoundIcon className="size-4 shrink-0 text-muted-foreground" />
                 <span className="truncate">{ticket.customerName}</span>
               </div>
-              <p className="pl-6 text-xs text-muted-foreground">{ticket.customerPhone}</p>
+              <p className="pl-6 text-xs text-muted-foreground">
+                {ticket.customerPhone}
+              </p>
             </CardHeader>
             <CardContent className="flex flex-1 flex-col gap-4">
               <div className="flex items-start gap-2 text-sm text-muted-foreground">
                 <WrenchIcon className="mt-0.5 size-4 shrink-0" />
                 <span className="line-clamp-2">{ticket.itemDescription}</span>
               </div>
-              <div className="flex items-end justify-between gap-3 border-t border-border pt-3">
-                <div className="flex min-w-0 flex-1 flex-col gap-2">
-                  <TicketPaymentControl ticket={ticket} compact />
-                  <PaymentStatusBadge status={ticket.paymentStatus} className="w-fit text-[11px]" />
-                </div>
+              <div className="border-t border-border pt-3">
+                <TicketPaymentControl ticket={ticket} compact />
+              </div>
+              <div className="mt-auto space-y-3 border-t border-border pt-3">
                 <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                   <CalendarDaysIcon className="size-3.5" />
                   {formattedDate}
                 </div>
-              </div>
-              <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
-                <StatusUpdateControl
-                  ticketId={ticket.id}
-                  currentStatus={ticket.status}
-                  workflowId={ticket.workflowId}
-                  price={ticket.price}
-                  compact
-                />
-                <Button variant="ghost" size="sm" asChild className="h-9 px-3 font-medium">
-                  <Link href={`/dashboard/tickets/${ticket.id}`}>
-                    {TICKETS_LIST_COPY.VIEW_DETAILS_BUTTON}
-                  </Link>
-                </Button>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <StatusUpdateControl
+                    ticketId={ticket.id}
+                    currentStatus={ticket.status}
+                    workflowId={ticket.workflowId}
+                    price={ticket.price}
+                    compact
+                  />
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    asChild
+                    className="h-9 px-3 font-medium"
+                  >
+                    <Link href={`/dashboard/tickets/${ticket.id}`}>
+                      {TICKETS_LIST_COPY.VIEW_DETAILS_BUTTON}
+                    </Link>
+                  </Button>
+                </div>
               </div>
             </CardContent>
           </Card>

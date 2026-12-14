@@ -4,6 +4,16 @@ import * as React from 'react';
 import { StatusCategory, TicketStatus } from '@trackit/types';
 import { ArrowRightIcon, BanIcon } from 'lucide-react';
 import { toast } from 'sonner';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { ErrorCode } from '@/constants/error-codes';
 import { ErrorMessages } from '@/constants/error-messages';
@@ -36,6 +46,7 @@ export function StatusUpdateControl({
   price,
   compact = false,
 }: StatusUpdateControlProps) {
+  const [cancelDialogOpen, setCancelDialogOpen] = React.useState(false);
   const { mutate: updateStatus, isPending } = useUpdateTicketStatus();
   const { data: workflow } = useWorkflow(workflowId);
 
@@ -58,7 +69,11 @@ export function StatusUpdateControl({
             isCompleted: first.category === StatusCategory.COMPLETED,
           },
           cancelOption: cancelStatus
-            ? { value: cancelStatus.key, label: cancelStatus.name, isCompleted: false }
+            ? {
+                value: cancelStatus.key,
+                label: cancelStatus.name,
+                isCompleted: false,
+              }
             : undefined,
         };
       }
@@ -70,11 +85,15 @@ export function StatusUpdateControl({
         return { nextOption: undefined, cancelOption: undefined };
       }
 
-      const currentIndex = sorted.findIndex((status) => status.key === currentItem.key);
-      const nextCandidate = currentIndex >= 0 ? sorted[currentIndex + 1] : undefined;
-      const next = nextCandidate?.category === StatusCategory.CANCELLED
-        ? undefined
-        : nextCandidate;
+      const currentIndex = sorted.findIndex(
+        (status) => status.key === currentItem.key,
+      );
+      const nextCandidate =
+        currentIndex >= 0 ? sorted[currentIndex + 1] : undefined;
+      const next =
+        nextCandidate?.category === StatusCategory.CANCELLED
+          ? undefined
+          : nextCandidate;
 
       return {
         nextOption: next
@@ -84,14 +103,22 @@ export function StatusUpdateControl({
               isCompleted: next.category === StatusCategory.COMPLETED,
             }
           : undefined,
-        cancelOption: cancelStatus && cancelStatus.key !== next?.key
-          ? { value: cancelStatus.key, label: cancelStatus.name, isCompleted: false }
-          : undefined,
+        cancelOption:
+          cancelStatus && cancelStatus.key !== next?.key
+            ? {
+                value: cancelStatus.key,
+                label: cancelStatus.name,
+                isCompleted: false,
+              }
+            : undefined,
       };
     }
 
-    const fallbackTransitions = TICKET_STATUS_TRANSITIONS[currentStatus as TicketStatus] || [];
-    const nextStatus = fallbackTransitions.find((status) => status !== TicketStatus.CANCELLED);
+    const fallbackTransitions =
+      TICKET_STATUS_TRANSITIONS[currentStatus as TicketStatus] || [];
+    const nextStatus = fallbackTransitions.find(
+      (status) => status !== TicketStatus.CANCELLED,
+    );
     const canCancel = fallbackTransitions.includes(TicketStatus.CANCELLED);
 
     return {
@@ -122,13 +149,17 @@ export function StatusUpdateControl({
         onSuccess: (updated) => {
           const updatedName =
             workflow?.statuses?.find(
-              (status) => status.key.toLowerCase() === updated.status.toLowerCase(),
+              (status) =>
+                status.key.toLowerCase() === updated.status.toLowerCase(),
             )?.name ||
             TICKET_STATUS_LABELS[updated.status as TicketStatus] ||
             updated.status;
 
           toast.success(TICKET_DETAIL_COPY.UPDATE_STATUS_SUCCESS_TITLE, {
-            description: TICKET_DETAIL_COPY.STATUS_UPDATED_TO.replace('{status}', updatedName),
+            description: TICKET_DETAIL_COPY.STATUS_UPDATED_TO.replace(
+              '{status}',
+              updatedName,
+            ),
           });
         },
         onError: (error) => {
@@ -174,14 +205,17 @@ export function StatusUpdateControl({
             <ArrowRightIcon className="mr-1.5 size-4" />
             {isPending
               ? TICKET_DETAIL_COPY.UPDATE_STATUS_PENDING
-              : TICKET_DETAIL_COPY.ADVANCE_TO_STATUS.replace('{status}', nextOption.label)}
+              : TICKET_DETAIL_COPY.ADVANCE_TO_STATUS.replace(
+                  '{status}',
+                  nextOption.label,
+                )}
           </Button>
         )}
         {cancelOption && (
           <Button
             type="button"
             variant="outline"
-            onClick={() => handleUpdate(cancelOption)}
+            onClick={() => setCancelDialogOpen(true)}
             disabled={isPending}
             size={compact ? 'sm' : 'default'}
           >
@@ -196,6 +230,35 @@ export function StatusUpdateControl({
           {TICKET_DETAIL_COPY.PRICE_REQUIRED_FOR_DELIVERY_NOTICE}
         </p>
       )}
+
+      <AlertDialog open={cancelDialogOpen} onOpenChange={setCancelDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {TICKET_DETAIL_COPY.CANCEL_TICKET_DIALOG_TITLE}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {TICKET_DETAIL_COPY.CANCEL_TICKET_DIALOG_DESCRIPTION}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isPending}>
+              {TICKET_DETAIL_COPY.KEEP_TICKET}
+            </AlertDialogCancel>
+            <AlertDialogAction
+              disabled={isPending}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={(event) => {
+                event.preventDefault();
+                if (cancelOption) handleUpdate(cancelOption);
+                setCancelDialogOpen(false);
+              }}
+            >
+              {TICKET_DETAIL_COPY.CONFIRM_CANCEL_TICKET}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
