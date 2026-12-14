@@ -25,6 +25,7 @@ export const LANDING_COPY = {
   SAMPLE_TICKET_CODE: 'TK-482910',
   SAMPLE_ITEM: 'Bike tune-up',
   SAMPLE_CURRENT_STATUS: 'Ready for pickup',
+  SAMPLE_PROGRESS_STATUS: 'In progress',
   SAMPLE_STAGES: [
     { customerLabel: 'Checked in', customerDescription: 'Your item is with the team.', category: StatusCategory.INITIAL },
     { customerLabel: 'In progress', customerDescription: 'Work is underway.', category: StatusCategory.IN_PROGRESS },
@@ -120,5 +121,6 @@ export const LANDING_COPY = {
   COPYRIGHT_SUFFIX: 'All rights reserved.',
   AUTH_PANEL_VALUE: 'Your team works. Customers know.',
   AUTH_PANEL_ATTRIBUTION: `A product by ${BRAND_NAME}`,
+  AUTH_PANEL_NOTE: 'Customers see this, not a phone call.',
 } as const;
 

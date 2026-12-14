@@ -14,6 +14,7 @@ import {
 import { Navbar } from '@/components/marketing/Navbar';
 import { Footer } from '@/components/marketing/Footer';
 import { TrackingPreview } from '@/components/marketing/TrackingPreview';
+import { RevealSection } from '@/components/marketing/RevealSection';
 import { buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { APP_NAME, ROUTES } from '@/constants/app.constants';
@@ -39,7 +40,7 @@ export default function Home() {
     <div className="min-h-screen overflow-x-hidden bg-background text-foreground">
       <Navbar />
       <main>
-        <section className="px-4 py-16 sm:px-6 md:py-24">
+        <RevealSection className="px-4 py-16 sm:px-6 md:py-24">
           <div className="mx-auto grid w-full max-w-[1200px] min-w-0 items-center gap-12 lg:grid-cols-2 lg:gap-16">
             <div className="min-w-0 space-y-7">
               <div className="space-y-5">
@@ -73,9 +74,9 @@ export default function Home() {
               <TrackingPreview />
             </div>
           </div>
-        </section>
+        </RevealSection>
 
-        <section className="bg-muted/60 px-4 py-16 sm:px-6 md:py-24">
+        <RevealSection className="bg-muted/60 px-4 py-16 sm:px-6 md:py-24">
           <div className="mx-auto w-full max-w-[1200px]">
             <h2 className="font-heading text-2xl font-semibold tracking-tight sm:text-3xl">
               {LANDING_COPY.PROBLEM_TITLE}
@@ -91,9 +92,9 @@ export default function Home() {
               ))}
             </div>
           </div>
-        </section>
+        </RevealSection>
 
-        <section
+        <RevealSection
           id="how-it-works"
           className="scroll-mt-24 px-4 py-16 sm:px-6 md:py-24"
         >
@@ -123,9 +124,9 @@ export default function Home() {
               })}
             </div>
           </div>
-        </section>
+        </RevealSection>
 
-        <section className="bg-muted/60 px-4 py-16 sm:px-6 md:py-24">
+        <RevealSection className="bg-muted/60 px-4 py-16 sm:px-6 md:py-24">
           <div className="mx-auto flex w-full max-w-[1200px] min-w-0 flex-col gap-6 md:flex-row md:items-center md:justify-between">
             <h2 className="font-heading text-2xl font-semibold tracking-tight sm:text-3xl">
               {LANDING_COPY.INDUSTRIES_TITLE}
@@ -141,9 +142,9 @@ export default function Home() {
               ))}
             </div>
           </div>
-        </section>
+        </RevealSection>
 
-        <section
+        <RevealSection
           id="features"
           className="scroll-mt-24 px-4 py-16 sm:px-6 md:py-24"
         >
@@ -168,9 +169,9 @@ export default function Home() {
               })}
             </div>
           </div>
-        </section>
+        </RevealSection>
 
-        <section
+        <RevealSection
           id="faq"
           className="scroll-mt-24 bg-muted/60 px-4 py-16 sm:px-6 md:py-24"
         >
@@ -191,9 +192,9 @@ export default function Home() {
               ))}
             </div>
           </div>
-        </section>
+        </RevealSection>
 
-        <section className="px-4 py-16 sm:px-6 md:py-24">
+        <RevealSection className="px-4 py-16 sm:px-6 md:py-24">
           <div className="mx-auto flex w-full max-w-[1200px] min-w-0 flex-col items-start gap-6 rounded-2xl bg-brand-gradient p-6 text-white sm:p-10 md:flex-row md:items-center md:justify-between md:p-12">
             <div className="max-w-2xl">
               <h2 className="font-heading text-2xl font-semibold tracking-tight sm:text-3xl">
@@ -213,7 +214,7 @@ export default function Home() {
               {MARKETING_NAV_COPY.BOOK_DEMO}
             </Link>
           </div>
-        </section>
+        </RevealSection>
       </main>
       <Footer />
     </div>

@@ -64,7 +64,7 @@ export function StatusBadge({
   return (
     <Badge
       variant={variant}
-      className={cn('rounded-full gap-1.5', toneClasses, className)}
+      className={cn('rounded-full gap-1.5 transition-colors duration-[var(--motion-base)] ease-[var(--motion-easing)]', toneClasses, className)}
     >
       <span
         aria-hidden="true"

@@ -28,6 +28,7 @@ export function DashboardShell({
   children,
 }: DashboardShellProps) {
   const [mobileOpen, setMobileOpen] = React.useState(false);
+  const [mobileDrawerMounted, setMobileDrawerMounted] = React.useState(false);
   const pathname = usePathname();
 
   // Adjust state during rendering when route changes (React recommended pattern)
@@ -50,6 +51,17 @@ export function DashboardShell({
     }
   }, [mobileOpen]);
 
+  React.useEffect(() => {
+    if (mobileOpen) return;
+    const timeout = window.setTimeout(() => setMobileDrawerMounted(false), 220);
+    return () => window.clearTimeout(timeout);
+  }, [mobileOpen]);
+
+  const openMobileDrawer = () => {
+    setMobileDrawerMounted(true);
+    setMobileOpen(true);
+  };
+
   // Lock body scroll when mobile drawer is open
   React.useEffect(() => {
     if (mobileOpen) {
@@ -70,7 +82,7 @@ export function DashboardShell({
               variant="ghost"
               size="icon"
               className="md:hidden -ml-2 size-10 text-muted-foreground hover:text-foreground"
-              onClick={() => setMobileOpen((prev) => !prev)}
+              onClick={() => mobileOpen ? setMobileOpen(false) : openMobileDrawer()}
               aria-label={mobileOpen ? DASHBOARD_COPY.CLOSE_MENU : DASHBOARD_COPY.TOGGLE_MENU}
               aria-expanded={mobileOpen}
             >
@@ -113,17 +125,17 @@ export function DashboardShell({
       </header>
 
       {/* Mobile Slide-Over Navigation Drawer */}
-      {mobileOpen && (
+      {mobileDrawerMounted && (
         <div className="fixed inset-0 z-50 md:hidden">
           {/* Backdrop overlay */}
           <div
-            className="fixed inset-0 bg-black/50 backdrop-blur-xs transition-opacity animate-in fade-in-0 duration-150"
+            className={`fixed inset-0 bg-black/50 backdrop-blur-xs transition-opacity duration-[var(--motion-fast)] ${mobileOpen ? 'animate-in fade-in-0 opacity-100' : 'pointer-events-none opacity-0'}`}
             onClick={() => setMobileOpen(false)}
             aria-hidden="true"
           />
 
           {/* Drawer content */}
-          <div className="fixed inset-y-0 left-0 w-72 max-w-[85vw] bg-card border-r border-border p-6 shadow-2xl flex flex-col justify-between animate-in slide-in-from-left duration-200">
+          <div className={`fixed inset-y-0 left-0 w-72 max-w-[85vw] bg-card border-r border-border p-6 shadow-2xl flex flex-col justify-between transition-[opacity,transform] duration-[var(--motion-base)] ease-[var(--motion-easing)] ${mobileOpen ? 'animate-in fade-in-0 zoom-in-95 opacity-100 scale-100' : 'pointer-events-none opacity-0 scale-[0.97]'}`}>
             <div className="space-y-6">
               <div className="flex items-center justify-between">
                 <div className="flex min-w-0 items-center gap-2">
@@ -187,7 +199,7 @@ export function DashboardShell({
           </div>
         </aside>
         <main className="flex-1 min-w-0">
-          {children}
+          <div key={pathname} className="page-enter-motion">{children}</div>
         </main>
       </div>
     </div>

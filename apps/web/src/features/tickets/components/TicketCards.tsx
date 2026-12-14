@@ -15,6 +15,7 @@ export interface TicketCardsProps {
 }
 
 export function TicketCards({ tickets }: TicketCardsProps) {
+  const [initialTicketIds] = React.useState(() => tickets.slice(0, 8).map((ticket) => ticket.id));
   if (tickets.length === 0) {
     return (
       <div className="rounded-lg border border-border bg-card p-12 text-center">
@@ -31,13 +32,14 @@ export function TicketCards({ tickets }: TicketCardsProps) {
   return (
     <div className="grid items-start gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {tickets.map((ticket) => {
-        return <TicketCard key={ticket.id} ticket={ticket} />;
+        const staggerIndex = initialTicketIds.indexOf(ticket.id);
+        return <TicketCard key={ticket.id} ticket={ticket} staggerIndex={staggerIndex} />;
       })}
     </div>
   );
 }
 
-function TicketCard({ ticket }: { ticket: Ticket }) {
+function TicketCard({ ticket, staggerIndex }: { ticket: Ticket; staggerIndex: number }) {
   // The ticket list response may omit workflow details; status controls load
   // the same workflow query, which provides a category for legacy tickets.
   const { data: workflow } = useWorkflow(ticket.workflowId);
@@ -53,7 +55,7 @@ function TicketCard({ ticket }: { ticket: Ticket }) {
     : '—';
 
   return (
-    <Card className="ticket-card-container flex flex-col">
+    <Card className={`ticket-card-container flex flex-col ${staggerIndex >= 0 ? 'stagger-enter' : ''}`} style={staggerIndex >= 0 ? ({ '--stagger-index': staggerIndex } as React.CSSProperties) : undefined}>
       <CardHeader className="space-y-3 p-4">
         <div className="flex items-start justify-between gap-3">
           <CardTitle className="font-mono text-base font-bold text-primary-text">

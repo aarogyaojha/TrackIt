@@ -25,6 +25,7 @@ export function OrganizationsTable({
   organizations,
   emptyMessage = SUPERADMIN_COPY.ORGANIZATIONS.EMPTY_STATES.ALL,
 }: OrganizationsTableProps) {
+  const [initialOrgIds] = React.useState(() => organizations.slice(0, 8).map((org) => org.id));
   const [selectedQrOrg, setSelectedQrOrg] =
     React.useState<SuperAdminOrganization | null>(null);
 
@@ -52,7 +53,8 @@ export function OrganizationsTable({
           return (
             <div
               key={org.id}
-              className="min-w-0 space-y-3 rounded-2xl border border-border bg-card p-4 shadow-none"
+              className={`min-w-0 space-y-3 rounded-2xl border border-border bg-card p-4 shadow-none ${initialOrgIds.includes(org.id) ? 'stagger-enter' : ''}`}
+              style={initialOrgIds.includes(org.id) ? ({ '--stagger-index': initialOrgIds.indexOf(org.id) } as React.CSSProperties) : undefined}
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">

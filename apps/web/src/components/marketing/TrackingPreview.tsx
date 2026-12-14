@@ -1,3 +1,6 @@
+ 'use client';
+
+import * as React from 'react';
 import { ArrowUpRight, Bike } from 'lucide-react';
 import { StatusCategory } from '@trackit/types';
 import { StatusBadge } from '@/features/tickets/components/StatusBadge';
@@ -5,6 +8,27 @@ import { TicketStatusStepper } from '@/features/public-tracking/components/Ticke
 import { LANDING_COPY } from '@/constants/marketing.constants';
 
 export function TrackingPreview() {
+  const [ready, setReady] = React.useState(true);
+
+  React.useEffect(() => {
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (preference.matches) return;
+    const interval = window.setInterval(() => setReady((value) => !value), 4500);
+    const stopForReducedMotion = (event: MediaQueryListEvent) => {
+      if (event.matches) window.clearInterval(interval);
+    };
+    preference.addEventListener('change', stopForReducedMotion);
+    return () => {
+      window.clearInterval(interval);
+      preference.removeEventListener('change', stopForReducedMotion);
+    };
+  }, []);
+
+  const status = ready ? 'bike_ready' : 'bike_in_progress';
+  const label = ready ? LANDING_COPY.SAMPLE_CURRENT_STATUS : LANDING_COPY.SAMPLE_PROGRESS_STATUS;
+  const category = ready ? StatusCategory.READY : StatusCategory.IN_PROGRESS;
+  const stages: Array<{ customerLabel: string; customerDescription?: string; category: StatusCategory }> = LANDING_COPY.SAMPLE_STAGES.map((stage) => ({ ...stage }));
+  if (!ready) stages[1] = { ...stages[1], customerLabel: LANDING_COPY.SAMPLE_PROGRESS_STATUS };
   return (
     <div className="mx-auto w-full max-w-[28rem] rounded-[2rem] border border-border bg-card p-3">
       <div className="rounded-[1.5rem] border border-border bg-background p-5 sm:p-6">
@@ -34,19 +58,15 @@ export function TrackingPreview() {
               {LANDING_COPY.SAMPLE_TICKET_CODE}
             </p>
           </div>
-          <StatusBadge
-            status="bike_ready"
-            category={StatusCategory.READY}
-            label={LANDING_COPY.SAMPLE_CURRENT_STATUS}
-          />
+          <div key={status} className="status-crossfade"><StatusBadge status={status} category={category} label={label} /></div>
         </div>
 
         <div className="min-w-0 overflow-hidden rounded-2xl border border-border bg-card px-3 py-2 sm:px-4">
           <TicketStatusStepper
-            status="bike_ready"
-            category={StatusCategory.READY}
-            customerLabel={LANDING_COPY.SAMPLE_CURRENT_STATUS}
-            stages={[...LANDING_COPY.SAMPLE_STAGES]}
+            status={status}
+            category={category}
+            customerLabel={label}
+            stages={stages}
           />
         </div>
       </div>

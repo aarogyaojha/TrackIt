@@ -146,7 +146,7 @@ function FormMessage({ className, ...props }: React.ComponentProps<"p">) {
     <p
       data-slot="form-message"
       id={formMessageId}
-      className={cn("flex items-center gap-1 text-xs text-destructive", className)}
+      className={cn("error-text-enter flex items-center gap-1 text-xs text-destructive", className)}
       {...props}
     >
       <AlertCircleIcon aria-hidden="true" className="size-3.5 shrink-0" />

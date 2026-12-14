@@ -26,6 +26,7 @@ interface TicketStatusStepperProps {
     category: StatusCategory;
   }>;
   workflow?: WorkflowDetail;
+  animateCurrentStage?: boolean;
 }
 
 const CATEGORY_ICONS: Record<
@@ -63,7 +64,13 @@ export function TicketStatusStepper({
   customerLabel,
   stages,
   workflow,
+  animateCurrentStage = true,
 }: TicketStatusStepperProps) {
+  const [pulseCurrent, setPulseCurrent] = React.useState(true);
+  React.useEffect(() => {
+    const timeout = window.setTimeout(() => setPulseCurrent(false), 360);
+    return () => window.clearTimeout(timeout);
+  }, []);
   // Normalize stages from either ticket.stages or workflow.statuses
   const rawSteps =
     stages && stages.length > 0
@@ -105,7 +112,7 @@ export function TicketStatusStepper({
 
   React.useEffect(() => {
     currentStepRef.current?.scrollIntoView({
-      behavior: 'smooth',
+      behavior: 'auto',
       block: 'nearest',
       inline: 'center',
     });
@@ -162,15 +169,13 @@ export function TicketStatusStepper({
                 {/* Connector line behind icon */}
                 {index < linearSteps.length - 1 && (
                   <div
-                    className={`absolute top-5 left-1/2 w-full h-1 z-0 transition-colors ${
-                      currentStepIndex > index ? 'bg-primary' : 'bg-muted'
-                    }`}
-                  />
+                    className="absolute top-5 left-1/2 z-0 h-1 w-full bg-muted"
+                  ><span className={`absolute inset-y-0 left-0 w-full origin-left bg-primary transition-transform duration-[var(--motion-base)] ease-[var(--motion-easing)] ${currentStepIndex > index ? 'scale-x-100' : 'scale-x-0'}`} /></div>
                 )}
 
                 {/* Step indicator circle */}
                 <div
-                  className={`relative z-10 flex h-10 w-10 items-center justify-center rounded-full transition-all duration-300 ${
+                  className={`relative z-10 flex h-10 w-10 items-center justify-center rounded-full transition-colors duration-[var(--motion-base)] ${!animateCurrentStage ? '!duration-0' : ''} ${isCurrent && pulseCurrent && animateCurrentStage ? 'stepper-current-pulse' : ''} ${
                     isCompleted
                       ? 'bg-accent text-primary-text'
                       : isCurrent
@@ -192,6 +197,7 @@ export function TicketStatusStepper({
                       status={step.key}
                       category={step.category}
                       label={step.customerLabel || step.name}
+                      className={!animateCurrentStage ? '!duration-0' : undefined}
                     />
                   ) : (
                     <p className="text-xs sm:text-sm font-medium text-muted-foreground">
@@ -254,15 +260,13 @@ export function TicketStatusStepper({
               {/* Connector line behind icon */}
               {index < PUBLIC_STEPPER_STATUSES.length - 1 && (
                 <div
-                  className={`absolute top-5 left-1/2 w-full h-1 z-0 transition-colors ${
-                    legacyStepIndex > index ? 'bg-primary' : 'bg-muted'
-                  }`}
-                />
+                  className="absolute top-5 left-1/2 z-0 h-1 w-full bg-muted"
+                ><span className={`absolute inset-y-0 left-0 w-full origin-left bg-primary transition-transform duration-[var(--motion-base)] ease-[var(--motion-easing)] ${legacyStepIndex > index ? 'scale-x-100' : 'scale-x-0'}`} /></div>
               )}
 
               {/* Step indicator circle */}
               <div
-                className={`relative z-10 flex h-10 w-10 items-center justify-center rounded-full transition-all duration-300 ${
+                className={`relative z-10 flex h-10 w-10 items-center justify-center rounded-full transition-colors duration-[var(--motion-base)] ${!animateCurrentStage ? '!duration-0' : ''} ${isCurrent && pulseCurrent && animateCurrentStage ? 'stepper-current-pulse' : ''} ${
                   isCompleted
                     ? 'bg-primary text-primary-foreground'
                     : isCurrent
@@ -280,7 +284,7 @@ export function TicketStatusStepper({
               {/* Step label */}
               <div className="mt-3 text-center">
                 {isCurrent ? (
-                  <StatusBadge status={stepStatus} />
+                  <StatusBadge status={stepStatus} className={!animateCurrentStage ? '!duration-0' : undefined} />
                 ) : (
                   <p className="text-xs sm:text-sm font-medium text-muted-foreground">
                     {TICKET_STATUS_LABELS[stepStatus]}

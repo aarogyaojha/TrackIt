@@ -22,6 +22,7 @@ interface RolesTableProps {
 }
 
 export function RolesTable({ roles, onEdit, onDelete }: RolesTableProps) {
+  const [initialRoleIds] = React.useState(() => roles.slice(0, 8).map((role) => role.id));
   if (roles.length === 0) {
     return (
       <div className="py-12 text-center text-muted-foreground">
@@ -36,7 +37,7 @@ export function RolesTable({ roles, onEdit, onDelete }: RolesTableProps) {
         {roles.map((role) => {
           const hasWildcard = role.permissions.includes(Permission.PLATFORM_ALL);
           return (
-            <div key={role.id} className="min-w-0 space-y-4 rounded-2xl border border-border bg-card p-4">
+              <div key={role.id} className={`min-w-0 space-y-4 rounded-2xl border border-border bg-card p-4 ${initialRoleIds.includes(role.id) ? 'stagger-enter' : ''}`} style={initialRoleIds.includes(role.id) ? ({ '--stagger-index': initialRoleIds.indexOf(role.id) } as React.CSSProperties) : undefined}>
               <div className="flex min-w-0 items-start justify-between gap-3">
                 <div className="min-w-0">
                   <h2 className="break-words text-base font-semibold text-foreground">{role.name}</h2>

@@ -36,14 +36,14 @@ export function PublicTicketView({ ticket }: PublicTicketViewProps) {
     ticket.customerLabel || ticket.status || PUBLIC_TRACKING_COPY.LIVE_UPDATE_BADGE;
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-5 px-4 py-8 sm:py-12">
+    <div className="customer-ticket-fade mx-auto w-full max-w-3xl space-y-5 px-4 py-8 sm:py-12">
       <Card className="text-center">
         <CardContent className="space-y-2 pt-6">
           <StatusBadge
             status={ticket.status || ''}
             category={ticket.category || ticket.statusCategory}
             label={currentStatusLabel}
-            className="px-4 py-2 text-base"
+            className="px-4 py-2 text-base !duration-0"
           />
           <p className="mx-auto max-w-lg text-sm text-muted-foreground">
             {ticket.customerDescription ||
@@ -61,6 +61,7 @@ export function PublicTicketView({ ticket }: PublicTicketViewProps) {
             customerLabel={ticket.customerLabel}
             stages={ticket.stages}
             workflow={ticket.workflow}
+            animateCurrentStage={false}
           />
         </CardContent>
       </Card>
@@ -192,6 +193,7 @@ export function PublicTicketView({ ticket }: PublicTicketViewProps) {
                     <StatusBadge
                       status={item.status || item.customerLabel || ''}
                       label={item.customerLabel}
+                      className="!duration-0"
                       category={
                         matchingWorkflowStatus?.category ||
                         matchingStage?.category

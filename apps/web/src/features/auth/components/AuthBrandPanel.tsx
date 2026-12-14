@@ -1,4 +1,3 @@
-import { SparklesIcon } from 'lucide-react';
 import { StatusCategory } from '@trackit/types';
 import { Logo } from '@/components/Logo';
 import { StatusBadge } from '@/features/tickets/components/StatusBadge';
@@ -12,7 +11,6 @@ export function AuthBrandPanel() {
       <div className="relative z-10 w-full max-w-lg space-y-10">
         <Logo
           name={APP_NAME}
-          mark={<SparklesIcon className="size-4 text-white" aria-hidden="true" />}
           className={cn(
             'text-xl text-white',
             '[&>span:first-child]:border-white/30 [&>span:first-child]:bg-white/15',
@@ -46,6 +44,7 @@ export function AuthBrandPanel() {
             {LANDING_COPY.SAMPLE_ITEM}
           </p>
         </div>
+        <p className="-mt-6 text-sm text-white/85">{LANDING_COPY.AUTH_PANEL_NOTE}</p>
       </div>
       <div aria-hidden="true" className="absolute -right-24 -top-24 size-80 rounded-full border border-white/10" />
       <div aria-hidden="true" className="absolute -bottom-40 -left-24 size-[28rem] rounded-full border border-white/10" />
