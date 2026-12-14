@@ -49,6 +49,14 @@ const LEGACY_STEP_ICONS: Record<
   [TicketStatus.DELIVERED]: PackageCheck,
 };
 
+const CATEGORY_STEP_TONES: Record<StatusCategory, string> = {
+  [StatusCategory.INITIAL]: 'bg-status-received-bg text-status-received-fg',
+  [StatusCategory.IN_PROGRESS]: 'bg-status-progress-bg text-status-progress-fg',
+  [StatusCategory.READY]: 'bg-status-ready-bg text-status-ready-fg',
+  [StatusCategory.COMPLETED]: 'bg-status-done-bg text-status-done-fg',
+  [StatusCategory.CANCELLED]: 'bg-status-cancelled-bg text-status-cancelled-fg',
+};
+
 export function TicketStatusStepper({
   status,
   category,
@@ -70,6 +78,38 @@ export function TicketStatusStepper({
       : workflow?.statuses && workflow.statuses.length > 0
         ? workflow.statuses
         : null;
+  const linearSteps = [...(rawSteps || [])]
+    .filter((s) => s.category !== StatusCategory.CANCELLED)
+    .sort((a, b) => a.order - b.order);
+  const resolvedStepIndex = linearSteps.findIndex((s) => {
+    if (customerLabel) {
+      return (
+        (s.customerLabel || '').toLowerCase().trim() ===
+        customerLabel.toLowerCase().trim()
+      );
+    }
+    if (status) {
+      return (
+        s.key.toLowerCase().trim() === (status as string).toLowerCase().trim()
+      );
+    }
+    return category ? s.category === category : false;
+  });
+  const currentStepIndex =
+    resolvedStepIndex >= 0
+      ? resolvedStepIndex
+      : category
+        ? linearSteps.findIndex((s) => s.category === category)
+        : -1;
+  const currentStepRef = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    currentStepRef.current?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'nearest',
+      inline: 'center',
+    });
+  }, [currentStepIndex]);
 
   if (rawSteps && rawSteps.length > 0) {
     const isCancelled =
@@ -96,29 +136,6 @@ export function TicketStatusStepper({
       );
     }
 
-    const linearSteps = [...rawSteps]
-      .filter((s) => s.category !== StatusCategory.CANCELLED)
-      .sort((a, b) => a.order - b.order);
-
-    const currentStepIndex = linearSteps.findIndex((s) => {
-      if (customerLabel) {
-        return (
-          (s.customerLabel || '').toLowerCase().trim() ===
-          customerLabel.toLowerCase().trim()
-        );
-      }
-      if (status) {
-        return (
-          s.key.toLowerCase().trim() ===
-          (status as string).toLowerCase().trim()
-        );
-      }
-      if (category) {
-        return s.category === category;
-      }
-      return false;
-    });
-
     return (
       <div className="w-full py-4 overflow-x-auto pb-6">
         <div
@@ -139,7 +156,8 @@ export function TicketStatusStepper({
             return (
               <div
                 key={step.key}
-                className="flex-1 flex flex-col items-center relative group min-w-[100px]"
+                ref={isCurrent ? currentStepRef : undefined}
+                className="flex-1 flex flex-col items-center relative group min-w-[100px] scroll-mx-3"
               >
                 {/* Connector line behind icon */}
                 {index < linearSteps.length - 1 && (
@@ -154,9 +172,9 @@ export function TicketStatusStepper({
                 <div
                   className={`relative z-10 flex h-10 w-10 items-center justify-center rounded-full transition-all duration-300 ${
                     isCompleted
-                      ? 'bg-primary text-primary-foreground shadow-sm'
+                      ? 'bg-accent text-primary-text'
                       : isCurrent
-                        ? 'bg-primary text-primary-foreground ring-4 ring-primary/20 shadow-md scale-110'
+                        ? `${CATEGORY_STEP_TONES[step.category]} ring-2 ring-ring ring-offset-2 ring-offset-background`
                         : 'bg-muted text-muted-foreground border border-border'
                   }`}
                 >
@@ -186,7 +204,7 @@ export function TicketStatusStepper({
                     </p>
                   )}
                   {isCurrent && (
-                    <span className="inline-block mt-1 text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-primary/10 text-primary-text">
+                      <span className="inline-block mt-1 text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded-full bg-accent text-primary-text">
                       Current
                     </span>
                   )}
@@ -216,7 +234,7 @@ export function TicketStatusStepper({
     );
   }
 
-  const currentStepIndex = PUBLIC_STEPPER_STATUSES.indexOf(
+  const legacyStepIndex = PUBLIC_STEPPER_STATUSES.indexOf(
     status as (typeof PUBLIC_STEPPER_STATUSES)[number],
   );
 
@@ -224,8 +242,8 @@ export function TicketStatusStepper({
     <div className="w-full py-4">
       <div className="grid grid-cols-4 gap-2 relative">
         {PUBLIC_STEPPER_STATUSES.map((stepStatus, index) => {
-          const isCompleted = currentStepIndex > index;
-          const isCurrent = currentStepIndex === index;
+          const isCompleted = legacyStepIndex > index;
+          const isCurrent = legacyStepIndex === index;
           const StepIcon = LEGACY_STEP_ICONS[stepStatus] || Clock;
 
           return (
@@ -237,7 +255,7 @@ export function TicketStatusStepper({
               {index < PUBLIC_STEPPER_STATUSES.length - 1 && (
                 <div
                   className={`absolute top-5 left-1/2 w-full h-1 z-0 transition-colors ${
-                    currentStepIndex > index ? 'bg-primary' : 'bg-muted'
+                    legacyStepIndex > index ? 'bg-primary' : 'bg-muted'
                   }`}
                 />
               )}
@@ -246,9 +264,9 @@ export function TicketStatusStepper({
               <div
                 className={`relative z-10 flex h-10 w-10 items-center justify-center rounded-full transition-all duration-300 ${
                   isCompleted
-                    ? 'bg-primary text-primary-foreground shadow-sm'
+                    ? 'bg-primary text-primary-foreground'
                     : isCurrent
-                      ? 'bg-primary text-primary-foreground ring-4 ring-primary/20 shadow-md scale-110'
+                      ? 'bg-primary text-primary-foreground ring-2 ring-ring ring-offset-2 ring-offset-background'
                       : 'bg-muted text-muted-foreground border border-border'
                 }`}
               >

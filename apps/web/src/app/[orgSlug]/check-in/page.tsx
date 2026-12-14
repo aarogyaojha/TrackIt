@@ -14,7 +14,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { PublicCheckInSkeleton } from '@/components/skeletons/PublicCheckInSkeleton';
-import { ROUTES } from '@/constants/app.constants';
+import { BRAND_NAME, ROUTES } from '@/constants/app.constants';
 import { usePublicIntake } from '@/features/public-intake/api/usePublicIntake';
 import { PublicCheckInView } from '@/features/public-intake/components/PublicCheckInView';
 import { PUBLIC_INTAKE_COPY } from '@/features/public-intake/public-intake.constants';
@@ -28,13 +28,14 @@ export default function PublicCheckInPage() {
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
       {/* Top utility bar */}
+      <div aria-hidden="true" className="h-1.5 w-full bg-brand-gradient" />
       <header className="w-full border-b border-border/40 px-4 py-3 sm:px-6">
         <div className="max-w-3xl mx-auto flex items-center justify-between">
           <Link
             href={ROUTES.HOME}
             className="text-sm font-semibold tracking-tight text-foreground hover:opacity-80 transition-opacity"
           >
-            {PUBLIC_INTAKE_COPY.FOOTER_ATTRIBUTION_BRAND}
+            {intake?.organizationName || BRAND_NAME}
           </Link>
           <ThemeToggle />
         </div>
@@ -56,9 +57,9 @@ export default function PublicCheckInPage() {
 
               if (isRateLimited) {
                 return (
-                  <Card className="shadow-sm border-amber-500/30 bg-amber-500/5 text-center">
+                  <Card className="border-warning/30 bg-warning/5 text-center">
                     <CardHeader className="flex flex-col items-center space-y-2 pb-2">
-                      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-400">
+                      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-warning/10 text-warning">
                         <ClockAlert className="h-6 w-6" />
                       </div>
                       <CardTitle className="text-lg">
@@ -82,7 +83,7 @@ export default function PublicCheckInPage() {
               }
 
               return (
-                <Card className="shadow-sm text-center">
+                <Card className="text-center">
                   <CardHeader className="flex flex-col items-center space-y-2 pb-2">
                     <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
                       <AlertCircle className="h-6 w-6" />

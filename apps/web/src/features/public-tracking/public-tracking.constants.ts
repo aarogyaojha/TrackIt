@@ -1,4 +1,5 @@
 import { TicketStatus } from '@trackit/types';
+import { BRAND_NAME } from '@/constants/app.constants';
 import { TICKET_STATUS_LABELS } from '@/features/tickets/tickets.constants';
 
 export { TICKET_STATUS_LABELS };
@@ -14,6 +15,7 @@ export const PUBLIC_TRACKING_COPY = {
   PAGE_TITLE_SUFFIX: 'Ticket Status Tracker',
   PAGE_TITLE_FORMAT: (orgName: string) => `${orgName} | Ticket Status`,
   TICKET_CODE_LABEL: 'Ticket Code',
+  LAST_UPDATED_LABEL: 'Last updated',
   CUSTOMER_LABEL: 'Customer',
   ITEM_LABEL: 'Item Description',
   CREATED_LABEL: 'Created',
@@ -26,8 +28,10 @@ export const PUBLIC_TRACKING_COPY = {
   STATUS_TIMELINE_TITLE: 'Status History',
   TIMELINE_EMPTY: 'No history records available.',
   FOOTER_ATTRIBUTION_PREFIX: 'Powered by',
-  FOOTER_ATTRIBUTION_BRAND: 'TrackIt',
-  FOOTER_ATTRIBUTION: 'Powered by TrackIt',
+  FOOTER_ATTRIBUTION_BRAND: BRAND_NAME,
+  FOOTER_ATTRIBUTION: `Powered by ${BRAND_NAME}`,
+  CURRENT_STATUS_SENTENCE: (label: string) => `Your item is currently ${label}.`,
+  HISTORY_TOGGLE: 'View status history',
   CANCELLED_TITLE: 'Ticket Cancelled',
   CANCELLED_DESCRIPTION:
     'This service ticket has been marked as cancelled. Please contact the business directly if you have questions or require further assistance.',

@@ -21,39 +21,39 @@ export function PublicTicketView({ ticket }: PublicTicketViewProps) {
         timeStyle: 'short',
       })
     : null;
+  const lastUpdatedAt = ticket.statusHistory.reduce<Date | undefined>(
+    (latest, item) => {
+      const changedAt = new Date(item.changedAt);
+      return !latest || changedAt > latest ? changedAt : latest;
+    },
+    undefined,
+  );
+  const lastUpdatedFormatted = lastUpdatedAt?.toLocaleString(undefined, {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  });
+  const currentStatusLabel =
+    ticket.customerLabel || ticket.status || PUBLIC_TRACKING_COPY.LIVE_UPDATE_BADGE;
 
   return (
-    <div className="w-full max-w-3xl mx-auto px-4 py-8 sm:py-12 space-y-6">
-      {/* Header section */}
-      <div className="space-y-2 text-center sm:text-left sm:flex sm:items-center sm:justify-between sm:space-y-0">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-            {ticket.organizationName}
-          </h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            {PUBLIC_TRACKING_COPY.TICKET_CODE_LABEL}:{' '}
-            <span className="font-mono font-semibold text-foreground">
-              {ticket.code}
-            </span>
+    <div className="mx-auto w-full max-w-3xl space-y-5 px-4 py-8 sm:py-12">
+      <Card className="text-center">
+        <CardContent className="space-y-2 pt-6">
+          <StatusBadge
+            status={ticket.status || ''}
+            category={ticket.category || ticket.statusCategory}
+            label={currentStatusLabel}
+            className="px-4 py-2 text-base"
+          />
+          <p className="mx-auto max-w-lg text-sm text-muted-foreground">
+            {ticket.customerDescription ||
+              PUBLIC_TRACKING_COPY.CURRENT_STATUS_SENTENCE(currentStatusLabel)}
           </p>
-        </div>
-
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary-text text-xs font-medium border border-primary/20">
-          <span className="relative flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-primary" />
-          </span>
-          {PUBLIC_TRACKING_COPY.LIVE_UPDATE_BADGE}
-        </div>
-      </div>
+        </CardContent>
+      </Card>
 
       {/* Stepper Card */}
-      <Card className="shadow-sm">
-        <CardHeader className="pb-2">
-          <CardTitle className="text-base font-semibold">
-            {ticket.organizationName} — {PUBLIC_TRACKING_COPY.PAGE_TITLE_SUFFIX}
-          </CardTitle>
-        </CardHeader>
+      <Card>
         <CardContent>
           <TicketStatusStepper
             status={ticket.status}
@@ -65,8 +65,22 @@ export function PublicTicketView({ ticket }: PublicTicketViewProps) {
         </CardContent>
       </Card>
 
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-4 text-sm">
+        <p className="text-muted-foreground">
+          {PUBLIC_TRACKING_COPY.TICKET_CODE_LABEL}:{' '}
+          <span className="font-mono font-semibold text-foreground">
+            {ticket.code}
+          </span>
+        </p>
+        {lastUpdatedFormatted && (
+          <p className="text-xs text-muted-foreground">
+            {PUBLIC_TRACKING_COPY.LAST_UPDATED_LABEL}: {lastUpdatedFormatted}
+          </p>
+        )}
+      </div>
+
       {/* Ticket Details Grid */}
-      <Card className="shadow-sm">
+      <Card>
         <CardHeader className="pb-2">
           <CardTitle className="text-base font-semibold">
             {PUBLIC_TRACKING_COPY.DETAILS_TITLE}
@@ -145,16 +159,16 @@ export function PublicTicketView({ ticket }: PublicTicketViewProps) {
         </CardContent>
       </Card>
 
-      {/* Status History Timeline */}
-      <Card className="shadow-sm">
-        <CardHeader className="pb-2">
-          <CardTitle className="text-base font-semibold">
+      <details className="rounded-2xl border border-border bg-card p-4">
+        <summary className="cursor-pointer list-none font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          {PUBLIC_TRACKING_COPY.HISTORY_TOGGLE}
+        </summary>
+        <div className="pt-4">
+          <h2 className="mb-3 text-sm font-medium text-muted-foreground">
             {PUBLIC_TRACKING_COPY.STATUS_TIMELINE_TITLE}
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
+          </h2>
           {ticket.statusHistory && ticket.statusHistory.length > 0 ? (
-            <div className="relative pl-6 space-y-4 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-border">
+            <div className="space-y-3">
               {ticket.statusHistory.map((item, index) => {
                 const historyLabel = (item.customerLabel || '').trim().toLowerCase();
                 const matchingWorkflowStatus = ticket.workflow?.statuses.find(
@@ -174,23 +188,18 @@ export function PublicTicketView({ ticket }: PublicTicketViewProps) {
                 );
 
                 return (
-                  <div key={index} className="relative">
-                    <div className="absolute -left-6 top-1.5 size-2.5 rounded-full bg-primary ring-4 ring-background" />
-                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
-                      <div className="flex items-center gap-2">
-                        <StatusBadge
-                          status={item.status || item.customerLabel || ''}
-                          label={item.customerLabel}
-                          category={
-                            matchingWorkflowStatus?.category ||
-                            matchingStage?.category
-                          }
-                        />
-                      </div>
-                      <span className="text-xs text-muted-foreground">
-                        {timeString}
-                      </span>
-                    </div>
+                  <div key={index} className="flex flex-wrap items-center justify-between gap-2">
+                    <StatusBadge
+                      status={item.status || item.customerLabel || ''}
+                      label={item.customerLabel}
+                      category={
+                        matchingWorkflowStatus?.category ||
+                        matchingStage?.category
+                      }
+                    />
+                    <span className="text-xs text-muted-foreground">
+                      {timeString}
+                    </span>
                   </div>
                 );
               })}
@@ -200,8 +209,8 @@ export function PublicTicketView({ ticket }: PublicTicketViewProps) {
               {PUBLIC_TRACKING_COPY.TIMELINE_EMPTY}
             </p>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </details>
 
       {/* Footer attribution */}
       <div className="text-center pt-4 pb-2">

@@ -9,11 +9,9 @@ import {
   ExternalLinkIcon,
   Loader2Icon,
   SearchIcon,
-  SparklesIcon,
   XIcon,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -26,6 +24,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ROUTES } from '@/constants/app.constants';
 import { publicApi } from '@/lib/api/public-client';
+import { StatusBadge } from '@/features/tickets/components/StatusBadge';
 import { PublicTicketData } from '../api/usePublicTicket';
 import {
   ORG_PORTAL_COPY,
@@ -34,11 +33,10 @@ import {
 import { TicketStatusStepper } from './TicketStatusStepper';
 
 export interface OrgPortalViewProps {
-  orgName: string;
   orgSlug: string;
 }
 
-export function OrgPortalView({ orgName, orgSlug }: OrgPortalViewProps) {
+export function OrgPortalView({ orgSlug }: OrgPortalViewProps) {
   const [query, setQuery] = React.useState('');
   const [isSearching, setIsSearching] = React.useState(false);
   const [tickets, setTickets] = React.useState<PublicTicketData[] | null>(null);
@@ -95,25 +93,20 @@ export function OrgPortalView({ orgName, orgSlug }: OrgPortalViewProps) {
   return (
     <div className="w-full max-w-3xl mx-auto px-4 py-8 sm:py-12 space-y-6">
       {/* Organization Header */}
-      <Card className="shadow-sm border-primary/20 bg-card">
-        <CardHeader className="text-center pb-5">
-          <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary-text mb-2">
-            <SparklesIcon className="h-5 w-5" />
-          </div>
-          <span className="text-xs font-semibold uppercase tracking-wider text-primary-text">
-            {ORG_PORTAL_COPY.BADGE}
-          </span>
-          <CardTitle className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-            {orgName}
-          </CardTitle>
-          <CardDescription className="text-sm text-muted-foreground max-w-md mx-auto">
-            {ORG_PORTAL_COPY.SUBHEADING}
-          </CardDescription>
-        </CardHeader>
-      </Card>
+      <div className="space-y-1 text-center">
+        <p className="text-sm font-medium text-primary-text">
+          {ORG_PORTAL_COPY.BADGE}
+        </p>
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+          {ORG_PORTAL_COPY.BADGE}
+        </h1>
+        <p className="mx-auto max-w-md text-sm text-muted-foreground">
+          {ORG_PORTAL_COPY.SUBHEADING}
+        </p>
+      </div>
 
       {/* Ticket Lookup Card */}
-      <Card className="shadow-md">
+      <Card>
         <CardHeader className="pb-3">
           <CardTitle className="text-lg font-semibold">
             {ORG_PORTAL_COPY.SEARCH_CARD_TITLE}
@@ -196,7 +189,7 @@ export function OrgPortalView({ orgName, orgSlug }: OrgPortalViewProps) {
 
       {/* Multiple Results List */}
       {tickets && tickets.length > 1 && !selectedTicket && (
-        <Card className="shadow-sm">
+        <Card>
           <CardHeader>
             <CardTitle className="text-base font-semibold">
               {ORG_PORTAL_COPY.MULTIPLE_RESULTS_TITLE}
@@ -217,11 +210,11 @@ export function OrgPortalView({ orgName, orgSlug }: OrgPortalViewProps) {
                     <span className="font-mono text-sm font-bold text-foreground">
                       {t.code}
                     </span>
-                    {t.customerLabel && (
-                      <Badge variant="outline" className="text-xs">
-                        {t.customerLabel}
-                      </Badge>
-                    )}
+                    <StatusBadge
+                      status={t.status || ''}
+                      category={t.category || t.statusCategory}
+                      label={t.customerLabel}
+                    />
                   </div>
                   <p className="text-xs text-muted-foreground line-clamp-1">
                     {t.itemDescription}
@@ -254,15 +247,20 @@ export function OrgPortalView({ orgName, orgSlug }: OrgPortalViewProps) {
           )}
 
           {/* Stepper Card */}
-          <Card className="shadow-sm">
+          <Card>
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <div>
                 <span className="text-xs text-muted-foreground font-mono">
                   {PUBLIC_TRACKING_COPY.TICKET_CODE_LABEL}: {selectedTicket.code}
                 </span>
-                <CardTitle className="text-lg font-bold text-foreground mt-0.5">
-                  {selectedTicket.customerLabel || selectedTicket.status}
-                </CardTitle>
+                <div className="mt-1">
+                  <StatusBadge
+                    status={selectedTicket.status || ''}
+                    category={selectedTicket.category || selectedTicket.statusCategory}
+                    label={selectedTicket.customerLabel}
+                    className="px-3 py-1 text-sm"
+                  />
+                </div>
               </div>
               <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary/10 text-primary-text text-xs font-medium border border-primary/20">
                 <span className="relative flex h-2 w-2">
@@ -284,7 +282,7 @@ export function OrgPortalView({ orgName, orgSlug }: OrgPortalViewProps) {
           </Card>
 
           {/* Ticket Details & History */}
-          <Card className="shadow-sm">
+          <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-base font-semibold">
                 {PUBLIC_TRACKING_COPY.DETAILS_TITLE}
@@ -362,7 +360,7 @@ export function OrgPortalView({ orgName, orgSlug }: OrgPortalViewProps) {
                 >
                   {copiedLink ? (
                     <>
-                      <CheckIcon className="h-3.5 w-3.5 text-emerald-500" />
+                      <CheckIcon className="h-3.5 w-3.5 text-success" />
                       <span>Copied</span>
                     </>
                   ) : (

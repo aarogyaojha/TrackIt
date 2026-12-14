@@ -1,3 +1,5 @@
+import { BRAND_NAME } from '@/constants/app.constants';
+
 export const PUBLIC_INTAKE_COPY = {
   PAGE_TITLE_SUFFIX: 'Customer Check-in',
   PAGE_TITLE_FORMAT: (orgName: string) => `${orgName} | Customer Check-in`,
@@ -22,7 +24,7 @@ export const PUBLIC_INTAKE_COPY = {
   SUCCESS_TOAST_DESC:
     'Your service ticket has been created. Redirecting to your live tracking page...',
   FOOTER_ATTRIBUTION_PREFIX: 'Powered by',
-  FOOTER_ATTRIBUTION_BRAND: 'TrackIt',
+  FOOTER_ATTRIBUTION_BRAND: BRAND_NAME,
   NOT_FOUND_TITLE: 'Business Check-in Unavailable',
   NOT_FOUND_DESCRIPTION:
     'We could not find an active check-in portal for this business. Please verify the URL or contact the business directly for assistance.',
