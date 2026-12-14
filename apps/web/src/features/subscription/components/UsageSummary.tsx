@@ -86,7 +86,7 @@ export function UsageSummary() {
   };
 
   return (
-    <Card className="shadow-xs h-full flex flex-col justify-between">
+    <Card className="shadow-xs">
       <CardHeader className="p-6 pb-5 border-b">
         <div className="flex items-center justify-between">
           <CardTitle className="text-xl font-semibold">
@@ -105,7 +105,7 @@ export function UsageSummary() {
           {SUBSCRIPTION_COPY.SECTION_DESCRIPTION}
         </CardDescription>
       </CardHeader>
-      <CardContent className="p-6 pt-6 flex-1 flex flex-col justify-between space-y-6">
+      <CardContent className="space-y-4 p-6 pt-5">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {metrics.map((metric) => {
             const hasLimit = typeof metric.limit === 'number' && metric.limit > 0;

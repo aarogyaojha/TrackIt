@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { StatusCategory, TicketStatus } from '@trackit/types';
-import { ArrowRightIcon, BanIcon } from 'lucide-react';
+import { ArrowRightIcon, BanIcon, InfoIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   AlertDialog,
@@ -186,7 +186,8 @@ export function StatusUpdateControl({
 
   if (!nextOption && !cancelOption) {
     return (
-      <div className="rounded-lg border border-border bg-muted/40 p-4 text-sm text-muted-foreground">
+      <div className="flex items-start gap-2 text-sm leading-5 text-muted-foreground">
+        <InfoIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
         {TICKET_DETAIL_COPY.FINAL_STATUS_NOTICE}
       </div>
     );

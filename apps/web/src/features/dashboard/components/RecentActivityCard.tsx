@@ -62,9 +62,9 @@ export function RecentActivityCard({
         </div>
       </CardHeader>
 
-      <CardContent className="p-6 pt-5 flex-1 flex flex-col justify-between">
+      <CardContent className="space-y-4 p-6 pt-5">
         {recentActivity.length === 0 ? (
-          <p className="text-sm text-muted-foreground text-center py-12">
+          <p className="py-8 text-center text-sm text-muted-foreground">
             {DASHBOARD_ACTIVITY_COPY.EMPTY}
           </p>
         ) : (
@@ -107,7 +107,7 @@ export function RecentActivityCard({
           </div>
         )}
 
-        <div className="pt-5 border-t mt-5">
+        <div className="border-t pt-4">
           <Button
             variant="ghost"
             size="sm"

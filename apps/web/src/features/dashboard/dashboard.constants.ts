@@ -31,7 +31,6 @@ export const DASHBOARD_WORKFLOW_COPY = {
   TOTAL_WORKFLOW_TICKETS: 'tickets in workflow',
   NO_WORKFLOWS: 'No active workflows configured for this organization.',
   NO_TICKETS: 'No tickets currently assigned to this workflow.',
-  STAGE_PERCENTAGE: 'of workflow tickets',
 } as const;
 
 export const DASHBOARD_TEAM_COPY = {
