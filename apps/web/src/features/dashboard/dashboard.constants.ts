@@ -1,7 +1,9 @@
+import { APP_NAME } from '@/constants/app.constants';
+
 export const DASHBOARD_COPY = {
   BADGE: 'Dashboard',
   LOGOUT_BUTTON: 'Log out',
-  WELCOME_TITLE: 'Welcome to TrackIt',
+  WELCOME_TITLE: `Welcome to ${APP_NAME}`,
   LOGGED_IN_AS: 'Logged in as',
   DEFAULT_USER_NAME: 'User',
   TOGGLE_MENU: 'Toggle navigation menu',

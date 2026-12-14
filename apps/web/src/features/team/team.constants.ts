@@ -1,3 +1,5 @@
+import { APP_NAME } from '@/constants/app.constants';
+
 export const TEAM_COPY = {
   PAGE_TITLE: 'Team & Staff',
   PAGE_DESCRIPTION:
@@ -41,7 +43,7 @@ export const TEAM_COPY = {
     STATUS_LABEL: 'Account Status',
     ACTIVE_TOGGLE_LABEL: 'Active Account',
     ACTIVE_TOGGLE_HELP:
-      'Inactive accounts cannot log in to TrackIt or perform organization actions.',
+      `Inactive accounts cannot log in to ${APP_NAME} or perform organization actions.`,
     SUBMIT: 'Save Changes',
     CANCEL: 'Cancel',
   },

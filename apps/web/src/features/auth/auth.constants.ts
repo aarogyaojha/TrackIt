@@ -1,5 +1,7 @@
+import { APP_NAME } from '@/constants/app.constants';
+
 export const LOGIN_COPY = {
-  TITLE: 'Log in to TrackIt',
+  TITLE: `Log in to ${APP_NAME}`,
   DESCRIPTION: 'Enter your email and password to access your dashboard',
   PENDING_APPROVAL_TITLE: 'Organization Pending Approval',
   EMAIL_NOT_VERIFIED_TITLE: 'Email Not Verified',

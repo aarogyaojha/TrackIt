@@ -107,7 +107,7 @@ export function LoginForm() {
   return (
     <Card className="w-full max-w-md mx-auto">
       <CardHeader>
-        <CardTitle>{LOGIN_COPY.TITLE}</CardTitle>
+        <CardTitle className="font-heading text-xl leading-tight sm:text-2xl">{LOGIN_COPY.TITLE}</CardTitle>
         <CardDescription>{LOGIN_COPY.DESCRIPTION}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -217,11 +217,11 @@ export function LoginForm() {
           </form>
         </Form>
       </CardContent>
-      <CardFooter className="flex justify-center text-sm text-muted-foreground">
+      <CardFooter className="flex flex-wrap justify-center gap-x-1 text-center text-sm text-muted-foreground">
         <span>{LOGIN_COPY.FOOTER_PROMPT}</span>
         <Link
           href={ROUTES.REGISTER}
-          className="ml-1 text-primary-text underline-offset-4 hover:underline font-medium"
+          className="text-primary-text underline-offset-4 hover:underline font-medium"
         >
           {LOGIN_COPY.FOOTER_LINK}
         </Link>

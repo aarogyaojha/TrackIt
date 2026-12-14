@@ -99,7 +99,7 @@ export function VerifyEmailForm() {
     return (
       <Card className="w-full max-w-md mx-auto">
         <CardHeader>
-          <CardTitle>{VERIFY_EMAIL_COPY.SUCCESS_TITLE}</CardTitle>
+          <CardTitle className="font-heading text-xl leading-tight sm:text-2xl">{VERIFY_EMAIL_COPY.SUCCESS_TITLE}</CardTitle>
           <CardDescription>
             {VERIFY_EMAIL_COPY.SUCCESS_DESCRIPTION}
           </CardDescription>
@@ -135,7 +135,7 @@ export function VerifyEmailForm() {
   return (
     <Card className="w-full max-w-md mx-auto">
       <CardHeader>
-        <CardTitle>{VERIFY_EMAIL_COPY.TITLE}</CardTitle>
+        <CardTitle className="font-heading text-xl leading-tight sm:text-2xl">{VERIFY_EMAIL_COPY.TITLE}</CardTitle>
         <CardDescription>{VERIFY_EMAIL_COPY.DESCRIPTION}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -215,8 +215,8 @@ export function VerifyEmailForm() {
           </form>
         </Form>
       </CardContent>
-      <CardFooter className="flex flex-col gap-2 text-sm text-muted-foreground items-center">
-        <div className="flex items-center gap-1">
+      <CardFooter className="flex flex-col items-center gap-2 text-center text-sm text-muted-foreground">
+        <div className="flex flex-wrap items-center justify-center gap-1">
           <span>{VERIFY_EMAIL_COPY.FOOTER_PROMPT}</span>
           <button
             type="button"

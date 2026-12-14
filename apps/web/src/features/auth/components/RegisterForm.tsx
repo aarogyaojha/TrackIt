@@ -75,7 +75,7 @@ export function RegisterForm() {
   return (
     <Card className="w-full max-w-md mx-auto">
       <CardHeader>
-        <CardTitle>{REGISTER_COPY.TITLE}</CardTitle>
+        <CardTitle className="font-heading text-xl leading-tight sm:text-2xl">{REGISTER_COPY.TITLE}</CardTitle>
         <CardDescription>{REGISTER_COPY.DESCRIPTION}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -193,11 +193,11 @@ export function RegisterForm() {
           </form>
         </Form>
       </CardContent>
-      <CardFooter className="flex justify-center text-sm text-muted-foreground">
+      <CardFooter className="flex flex-wrap justify-center gap-x-1 text-center text-sm text-muted-foreground">
         <span>{REGISTER_COPY.FOOTER_PROMPT}</span>
         <Link
           href={ROUTES.LOGIN}
-          className="ml-1 text-primary-text underline-offset-4 hover:underline font-medium"
+          className="text-primary-text underline-offset-4 hover:underline font-medium"
         >
           {REGISTER_COPY.FOOTER_LINK}
         </Link>
