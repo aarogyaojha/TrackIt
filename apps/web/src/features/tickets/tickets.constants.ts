@@ -73,6 +73,9 @@ export const TICKETS_LIST_COPY = {
   PAGINATION_NEXT: 'Next',
   PAGINATION_PAGE_INFO: 'Page',
   PAGINATION_OF: 'of',
+  LOAD_MORE: 'Load more tickets',
+  SHOWING_TICKETS: 'Showing',
+  OF_TICKETS: 'of',
 } as const;
 
 export const CREATE_TICKET_COPY = {
@@ -121,9 +124,11 @@ export const TICKET_DETAIL_COPY = {
   TIMELINE_EMPTY: 'No status changes recorded yet.',
   TIMELINE_CHANGED_BY: 'Changed by',
   UPDATE_STATUS_TITLE: 'Update Ticket Status',
-  UPDATE_STATUS_PLACEHOLDER: 'Select new status...',
-  UPDATE_STATUS_BUTTON: 'Update Status',
   UPDATE_STATUS_PENDING: 'Updating...',
+  ADVANCE_TO_STATUS: 'Advance to {status}',
+  CANCEL_TICKET: 'Cancel',
+  STATUS_UPDATED_TO: 'Status updated to {status}.',
+  UPDATE_STATUS_FAILED_DESCRIPTION: 'Failed to update status. Please try again.',
   UPDATE_STATUS_SUCCESS_TITLE: 'Status Updated',
   UPDATE_STATUS_SUCCESS_DESCRIPTION: 'Ticket status has been successfully updated.',
   UPDATE_STATUS_ERROR_TITLE: 'Status Update Failed',
@@ -149,6 +154,8 @@ export const TICKET_PAYMENT_COPY = {
   HALF_HINT: 'Auto-fills 50% of price (editable)',
   SAVE_BUTTON: 'Save Payment',
   SAVE_PENDING: 'Saving...',
+  SAVE_PRICE_BUTTON: 'Save price',
+  SAVE_PRICE_PENDING: 'Saving...',
   SUCCESS_TITLE: 'Payment Updated',
   SUCCESS_DESCRIPTION: 'Ticket pricing and payment status saved.',
   ERROR_TITLE: 'Payment Update Failed',

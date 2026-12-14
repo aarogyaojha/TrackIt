@@ -1,0 +1,90 @@
+import * as React from 'react';
+import Link from 'next/link';
+import { CalendarDaysIcon, UserRoundIcon, WrenchIcon } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Ticket } from '../api/types';
+import { TICKETS_LIST_COPY } from '../tickets.constants';
+import { PaymentStatusBadge } from './PaymentStatusBadge';
+import { StatusBadge } from './StatusBadge';
+import { StatusUpdateControl } from './StatusUpdateControl';
+import { TicketPaymentControl } from './TicketPaymentControl';
+
+export interface TicketCardsProps {
+  tickets: Ticket[];
+}
+
+export function TicketCards({ tickets }: TicketCardsProps) {
+  if (tickets.length === 0) {
+    return (
+      <div className="rounded-lg border border-border bg-card p-12 text-center">
+        <h3 className="text-base font-semibold text-foreground">
+          {TICKETS_LIST_COPY.EMPTY_STATE_TITLE}
+        </h3>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {TICKETS_LIST_COPY.EMPTY_STATE_DESCRIPTION}
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      {tickets.map((ticket) => {
+        const formattedDate = ticket.createdAt
+          ? new Date(ticket.createdAt).toLocaleDateString(undefined, {
+              year: 'numeric', month: 'short', day: 'numeric',
+            })
+          : '—';
+
+        return (
+          <Card key={ticket.id} className="flex h-full flex-col">
+            <CardHeader className="space-y-3 pb-3">
+              <div className="flex items-start justify-between gap-3">
+                <CardTitle className="font-mono text-base font-bold text-primary">
+                  {ticket.code}
+                </CardTitle>
+                <StatusBadge status={ticket.status} />
+              </div>
+              <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                <UserRoundIcon className="size-4 shrink-0 text-muted-foreground" />
+                <span className="truncate">{ticket.customerName}</span>
+              </div>
+              <p className="pl-6 text-xs text-muted-foreground">{ticket.customerPhone}</p>
+            </CardHeader>
+            <CardContent className="flex flex-1 flex-col gap-4">
+              <div className="flex items-start gap-2 text-sm text-muted-foreground">
+                <WrenchIcon className="mt-0.5 size-4 shrink-0" />
+                <span className="line-clamp-2">{ticket.itemDescription}</span>
+              </div>
+              <div className="flex items-end justify-between gap-3 border-t border-border pt-3">
+                <div className="flex min-w-0 flex-1 flex-col gap-2">
+                  <TicketPaymentControl ticket={ticket} compact />
+                  <PaymentStatusBadge status={ticket.paymentStatus} className="w-fit text-[11px]" />
+                </div>
+                <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <CalendarDaysIcon className="size-3.5" />
+                  {formattedDate}
+                </div>
+              </div>
+              <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
+                <StatusUpdateControl
+                  ticketId={ticket.id}
+                  currentStatus={ticket.status}
+                  workflowId={ticket.workflowId}
+                  price={ticket.price}
+                  compact
+                />
+                <Button variant="ghost" size="sm" asChild className="h-9 px-3 font-medium">
+                  <Link href={`/dashboard/tickets/${ticket.id}`}>
+                    {TICKETS_LIST_COPY.VIEW_DETAILS_BUTTON}
+                  </Link>
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        );
+      })}
+    </div>
+  );
+}

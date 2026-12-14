@@ -1,15 +1,16 @@
-import { useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery } from '@tanstack/react-query';
 import { apiClient } from '@/lib/api/client';
 import { ticketKeys } from './ticket-keys';
 import { PaginatedTicketsResponse, TicketListParams } from './types';
 
 export function useTickets(params: TicketListParams = {}) {
-  return useQuery<PaginatedTicketsResponse>({
+  return useInfiniteQuery<PaginatedTicketsResponse>({
     queryKey: ticketKeys.list(params),
-    queryFn: async () => {
+    initialPageParam: 1,
+    queryFn: async ({ pageParam }) => {
       const response = await apiClient.get('/tickets', {
         params: {
-          page: params.page,
+          page: pageParam,
           limit: params.limit,
           status: params.status || undefined,
           search: params.search?.trim() ? params.search.trim() : undefined,
@@ -19,5 +20,9 @@ export function useTickets(params: TicketListParams = {}) {
       // API envelope returns { success: true, data: Ticket[], meta: { total, page, limit, totalPages } }
       return response.data;
     },
+    getNextPageParam: (lastPage) =>
+      lastPage.meta.page < lastPage.meta.totalPages
+        ? lastPage.meta.page + 1
+        : undefined,
   });
 }

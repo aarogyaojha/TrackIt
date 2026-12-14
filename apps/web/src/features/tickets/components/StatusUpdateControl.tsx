@@ -2,15 +2,9 @@
 
 import * as React from 'react';
 import { StatusCategory, TicketStatus } from '@trackit/types';
+import { ArrowRightIcon, BanIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { ErrorCode } from '@/constants/error-codes';
 import { ErrorMessages } from '@/constants/error-messages';
 import { useWorkflow } from '@/features/workflows/api/useWorkflow';
@@ -29,6 +23,12 @@ export interface StatusUpdateControlProps {
   compact?: boolean;
 }
 
+interface StatusOption {
+  value: string;
+  label: string;
+  isCompleted: boolean;
+}
+
 export function StatusUpdateControl({
   ticketId,
   currentStatus,
@@ -36,107 +36,100 @@ export function StatusUpdateControl({
   price,
   compact = false,
 }: StatusUpdateControlProps) {
-  const [selectedStatus, setSelectedStatus] = React.useState<string | null>(
-    null,
-  );
   const { mutate: updateStatus, isPending } = useUpdateTicketStatus();
   const { data: workflow } = useWorkflow(workflowId);
 
-  // Compute allowed transitions
-  const allowedOptions: Array<{
-    value: string;
-    label: string;
-    isCompleted?: boolean;
-  }> = React.useMemo(() => {
+  const { nextOption, cancelOption } = React.useMemo(() => {
     if (workflow?.statuses && workflow.statuses.length > 0) {
       const sorted = [...workflow.statuses].sort((a, b) => a.order - b.order);
       const currentItem = sorted.find(
-        (s) => s.key.toLowerCase() === (currentStatus as string).toLowerCase(),
+        (status) => status.key.toLowerCase() === currentStatus.toLowerCase(),
+      );
+      const cancelStatus = sorted.find(
+        (status) => status.category === StatusCategory.CANCELLED,
       );
 
       if (!currentItem) {
-        // If current status not in workflow, allow moving to first step
-        return sorted.slice(0, 1).map((s) => ({
-          value: s.key,
-          label: s.name,
-          isCompleted: s.category === StatusCategory.COMPLETED,
-        }));
+        const first = sorted[0];
+        return {
+          nextOption: {
+            value: first.key,
+            label: first.name,
+            isCompleted: first.category === StatusCategory.COMPLETED,
+          },
+          cancelOption: cancelStatus
+            ? { value: cancelStatus.key, label: cancelStatus.name, isCompleted: false }
+            : undefined,
+        };
       }
 
-      // Terminal states cannot transition further
       if (
         currentItem.category === StatusCategory.COMPLETED ||
         currentItem.category === StatusCategory.CANCELLED
       ) {
-        return [];
+        return { nextOption: undefined, cancelOption: undefined };
       }
 
-      const currentIdx = sorted.findIndex(
-        (s) => s.key.toLowerCase() === currentItem.key.toLowerCase(),
-      );
-      const nextStep =
-        currentIdx >= 0 && currentIdx < sorted.length - 1
-          ? sorted[currentIdx + 1]
-          : null;
-      const cancelledStep = sorted.find(
-        (s) => s.category === StatusCategory.CANCELLED,
-      );
+      const currentIndex = sorted.findIndex((status) => status.key === currentItem.key);
+      const nextCandidate = currentIndex >= 0 ? sorted[currentIndex + 1] : undefined;
+      const next = nextCandidate?.category === StatusCategory.CANCELLED
+        ? undefined
+        : nextCandidate;
 
-      const options: Array<{
-        value: string;
-        label: string;
-        isCompleted?: boolean;
-      }> = [];
-      if (nextStep) {
-        options.push({
-          value: nextStep.key,
-          label: nextStep.name,
-          isCompleted: nextStep.category === StatusCategory.COMPLETED,
-        });
-      }
-      if (cancelledStep && cancelledStep.key !== nextStep?.key) {
-        options.push({
-          value: cancelledStep.key,
-          label: cancelledStep.name,
-          isCompleted: false,
-        });
-      }
-      return options;
+      return {
+        nextOption: next
+          ? {
+              value: next.key,
+              label: next.name,
+              isCompleted: next.category === StatusCategory.COMPLETED,
+            }
+          : undefined,
+        cancelOption: cancelStatus && cancelStatus.key !== next?.key
+          ? { value: cancelStatus.key, label: cancelStatus.name, isCompleted: false }
+          : undefined,
+      };
     }
 
-    // Legacy fallback
-    const legacyAllowed =
-      TICKET_STATUS_TRANSITIONS[currentStatus as TicketStatus] || [];
-    return legacyAllowed.map((st) => ({
-      value: st,
-      label: TICKET_STATUS_LABELS[st] || st,
-      isCompleted: st === TicketStatus.DELIVERED,
-    }));
+    const fallbackTransitions = TICKET_STATUS_TRANSITIONS[currentStatus as TicketStatus] || [];
+    const nextStatus = fallbackTransitions.find((status) => status !== TicketStatus.CANCELLED);
+    const canCancel = fallbackTransitions.includes(TicketStatus.CANCELLED);
+
+    return {
+      nextOption: nextStatus
+        ? {
+            value: nextStatus,
+            label: TICKET_STATUS_LABELS[nextStatus] || nextStatus,
+            isCompleted: nextStatus === TicketStatus.DELIVERED,
+          }
+        : undefined,
+      cancelOption: canCancel
+        ? {
+            value: TicketStatus.CANCELLED,
+            label: TICKET_STATUS_LABELS[TicketStatus.CANCELLED],
+            isCompleted: false,
+          }
+        : undefined,
+    };
   }, [workflow, currentStatus]);
 
-  const selectedOption = allowedOptions.find((o) => o.value === selectedStatus);
   const missingPriceForDelivery =
-    Boolean(selectedOption?.isCompleted) &&
-    (price === undefined || price === null);
+    Boolean(nextOption?.isCompleted) && (price === undefined || price === null);
 
-  const handleUpdate = () => {
-    if (!selectedStatus) return;
-
+  const handleUpdate = (option: StatusOption) => {
     updateStatus(
-      { id: ticketId, status: selectedStatus },
+      { id: ticketId, status: option.value },
       {
         onSuccess: (updated) => {
           const updatedName =
             workflow?.statuses?.find(
-              (s) => s.key.toLowerCase() === updated.status.toLowerCase(),
+              (status) => status.key.toLowerCase() === updated.status.toLowerCase(),
             )?.name ||
             TICKET_STATUS_LABELS[updated.status as TicketStatus] ||
             updated.status;
 
           toast.success(TICKET_DETAIL_COPY.UPDATE_STATUS_SUCCESS_TITLE, {
-            description: `Status updated to ${updatedName}.`,
+            description: TICKET_DETAIL_COPY.STATUS_UPDATED_TO.replace('{status}', updatedName),
           });
-          setSelectedStatus(null);
         },
         onError: (error) => {
           const errorCode = error.response?.data?.error?.code;
@@ -152,7 +145,7 @@ export function StatusUpdateControl({
             toast.error(TICKET_DETAIL_COPY.UPDATE_STATUS_ERROR_TITLE, {
               description:
                 error.response?.data?.error?.message ||
-                'Failed to update status. Please try again.',
+                TICKET_DETAIL_COPY.UPDATE_STATUS_FAILED_DESCRIPTION,
             });
           }
         },
@@ -160,7 +153,7 @@ export function StatusUpdateControl({
     );
   };
 
-  if (allowedOptions.length === 0) {
+  if (!nextOption && !cancelOption) {
     return (
       <div className="rounded-lg border border-border bg-muted/40 p-4 text-sm text-muted-foreground">
         {TICKET_DETAIL_COPY.FINAL_STATUS_NOTICE}
@@ -170,43 +163,32 @@ export function StatusUpdateControl({
 
   return (
     <div className={compact ? 'space-y-1' : 'space-y-2.5'}>
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-        <div className={compact ? 'w-full min-w-[150px]' : 'w-full sm:w-56'}>
-          <Select
-            value={selectedStatus}
-            onValueChange={(val) => setSelectedStatus(val)}
+      <div className="flex flex-wrap items-center gap-2">
+        {nextOption && (
+          <Button
+            type="button"
+            onClick={() => handleUpdate(nextOption)}
+            disabled={missingPriceForDelivery || isPending}
+            size={compact ? 'sm' : 'default'}
           >
-            <SelectTrigger className="w-full">
-              <SelectValue
-                placeholder={TICKET_DETAIL_COPY.UPDATE_STATUS_PLACEHOLDER}
-              >
-                {(val: string | null) => {
-                  if (!val) return TICKET_DETAIL_COPY.UPDATE_STATUS_PLACEHOLDER;
-                  const opt = allowedOptions.find((o) => o.value === val);
-                  return opt ? opt.label : val;
-                }}
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              {allowedOptions.map((opt) => (
-                <SelectItem key={opt.value} value={opt.value}>
-                  {opt.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-
-        <Button
-          type="button"
-          onClick={handleUpdate}
-          disabled={!selectedStatus || missingPriceForDelivery || isPending}
-          size={compact ? 'sm' : 'default'}
-        >
-          {isPending
-            ? TICKET_DETAIL_COPY.UPDATE_STATUS_PENDING
-            : TICKET_DETAIL_COPY.UPDATE_STATUS_BUTTON}
-        </Button>
+            <ArrowRightIcon className="mr-1.5 size-4" />
+            {isPending
+              ? TICKET_DETAIL_COPY.UPDATE_STATUS_PENDING
+              : TICKET_DETAIL_COPY.ADVANCE_TO_STATUS.replace('{status}', nextOption.label)}
+          </Button>
+        )}
+        {cancelOption && (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => handleUpdate(cancelOption)}
+            disabled={isPending}
+            size={compact ? 'sm' : 'default'}
+          >
+            <BanIcon className="mr-1.5 size-4" />
+            {TICKET_DETAIL_COPY.CANCEL_TICKET}
+          </Button>
+        )}
       </div>
 
       {missingPriceForDelivery && (
@@ -217,4 +199,3 @@ export function StatusUpdateControl({
     </div>
   );
 }
-

@@ -19,6 +19,7 @@ import { PaymentStatusBadge } from './PaymentStatusBadge';
 
 export interface TicketPaymentControlProps {
   ticket: Ticket;
+  compact?: boolean;
 }
 
 const PAYMENT_OPTIONS: PaymentStatus[] = [
@@ -31,7 +32,7 @@ function roundTwoDecimals(value: number): number {
   return Math.round(value * 100) / 100;
 }
 
-export function TicketPaymentControl({ ticket }: TicketPaymentControlProps) {
+export function TicketPaymentControl({ ticket, compact = false }: TicketPaymentControlProps) {
   const { canManageTicketPayment } = usePermissions();
   const { mutate: updatePayment, isPending } = useUpdateTicketPayment();
 
@@ -157,6 +158,90 @@ export function TicketPaymentControl({ ticket }: TicketPaymentControlProps) {
     ticket.price !== null && ticket.price !== undefined
       ? Math.max(0, roundTwoDecimals(ticket.price - (ticket.paidAmount ?? 0)))
       : null;
+
+  if (compact) {
+    return canManageTicketPayment ? (
+      <form onSubmit={handleSave} className="min-w-0 flex-1 space-y-2">
+        <div className="space-y-1.5">
+          <Label htmlFor={`ticket-price-${ticket.id}`} className="text-xs font-medium">
+            {TICKET_PAYMENT_COPY.PRICE_LABEL}
+          </Label>
+          <div className="flex items-center gap-2">
+            <Input
+              id={`ticket-price-${ticket.id}`}
+              type="number"
+              min="0"
+              step="0.01"
+              placeholder={TICKET_PAYMENT_COPY.PRICE_PLACEHOLDER}
+              value={priceInput}
+              onChange={(event) => handlePriceChange(event.target.value)}
+              disabled={isPending}
+              className="h-9 min-w-0"
+            />
+            <Button type="submit" size="sm" disabled={!isValidPrice || isPending}>
+              {isPending
+                ? TICKET_PAYMENT_COPY.SAVE_PRICE_PENDING
+                : TICKET_PAYMENT_COPY.SAVE_PRICE_BUTTON}
+            </Button>
+          </div>
+        </div>
+
+        <div className="space-y-1.5">
+          <span className="block text-xs font-medium text-foreground">
+            {TICKET_PAYMENT_COPY.PAYMENT_STATUS_LABEL}
+          </span>
+          <div className="inline-flex flex-wrap gap-1.5">
+            {PAYMENT_OPTIONS.map((option) => (
+              <Button
+                key={option}
+                type="button"
+                size="sm"
+                variant={paymentStatus === option ? 'default' : 'outline'}
+                disabled={isPending}
+                onClick={() => handleStatusSelect(option)}
+              >
+                {PAYMENT_STATUS_LABELS[option]}
+              </Button>
+            ))}
+          </div>
+        </div>
+
+        {paymentStatus === PaymentStatus.PARTIAL && (
+          <div className="space-y-1.5">
+            <Label
+              htmlFor={`ticket-paid-amount-${ticket.id}`}
+              className="text-xs font-medium"
+            >
+              {TICKET_PAYMENT_COPY.PAID_AMOUNT_LABEL}
+            </Label>
+            <Input
+              id={`ticket-paid-amount-${ticket.id}`}
+              type="number"
+              min="0"
+              step="0.01"
+              placeholder={TICKET_PAYMENT_COPY.PAID_AMOUNT_PLACEHOLDER}
+              value={paidAmountInput}
+              onChange={(event) => handlePaidAmountChange(event.target.value)}
+              disabled={isPending}
+              className="h-9"
+            />
+            <p className="text-[11px] text-muted-foreground">
+              {TICKET_PAYMENT_COPY.HALF_HINT}
+            </p>
+          </div>
+        )}
+      </form>
+    ) : (
+      <div className="min-w-0 flex-1">
+        <p className="text-xs text-muted-foreground">{TICKET_PAYMENT_COPY.PRICE_LABEL}</p>
+        <p className="text-sm font-semibold tabular-nums text-foreground">
+          {ticket.price !== null && ticket.price !== undefined
+            ? formatCurrency(ticket.price)
+            : TICKET_PAYMENT_COPY.UNPRICED_LABEL}
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4">

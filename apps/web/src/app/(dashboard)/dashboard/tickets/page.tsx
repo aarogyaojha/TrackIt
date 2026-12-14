@@ -2,14 +2,15 @@
 
 import * as React from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { PlusIcon, ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
+import { PlusIcon } from 'lucide-react';
 import { TicketStatus } from '@trackit/types';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTickets } from '@/features/tickets/api/useTickets';
 import { CreateTicketDialog } from '@/features/tickets/components/CreateTicketDialog';
 import { TicketFiltersBar } from '@/features/tickets/components/TicketFiltersBar';
-import { TicketTable } from '@/features/tickets/components/TicketTable';
+import { TicketCards } from '@/features/tickets/components/TicketCards';
+import { TicketCardsSkeleton } from '@/features/tickets/components/TicketCardsSkeleton';
 import { TICKETS_LIST_COPY } from '@/features/tickets/tickets.constants';
 
 export default function TicketsPage() {
@@ -26,12 +27,32 @@ export default function TicketsPage() {
     : undefined;
   const search = searchParams.get('search') || '';
 
-  const { data, isPending, isError, error } = useTickets({
-    page,
+  const { data, isPending, isError, error, fetchNextPage, hasNextPage, isFetchingNextPage } = useTickets({
     limit: 10,
     status,
     search,
   });
+
+  const loadedPages = data?.pages.length ?? 0;
+  const observerTarget = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    if (loadedPages < page && hasNextPage && !isFetchingNextPage) {
+      void fetchNextPage();
+    }
+  }, [loadedPages, page, hasNextPage, isFetchingNextPage, fetchNextPage]);
+
+  React.useEffect(() => {
+    const target = observerTarget.current;
+    if (!target || !hasNextPage || isFetchingNextPage) return;
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) void fetchNextPage();
+    }, { rootMargin: '300px' });
+
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
 
   const updateUrl = React.useCallback(
     (newParams: {
@@ -67,10 +88,16 @@ export default function TicketsPage() {
       }
 
       const queryString = params.toString();
-      router.replace(queryString ? `${pathname}?${queryString}` : pathname);
+      router.replace(queryString ? `${pathname}?${queryString}` : pathname, {
+        scroll: false,
+      });
     },
     [searchParams, router, pathname],
   );
+
+  React.useEffect(() => {
+    if (loadedPages > page) updateUrl({ page: loadedPages });
+  }, [loadedPages, page, updateUrl]);
 
   const handleSearchChange = (newSearch: string) => {
     updateUrl({ search: newSearch, page: 1 });
@@ -80,17 +107,8 @@ export default function TicketsPage() {
     updateUrl({ status: newStatus, page: 1 });
   };
 
-  const handlePageChange = (newPage: number) => {
-    updateUrl({ page: newPage });
-  };
-
-  const tickets = data?.data || [];
-  const meta = data?.meta || {
-    total: 0,
-    page: 1,
-    limit: 10,
-    totalPages: 1,
-  };
+  const tickets = data?.pages.flatMap((result) => result.data) || [];
+  const meta = data?.pages[0]?.meta;
 
   return (
     <div className="space-y-8">
@@ -130,37 +148,25 @@ export default function TicketsPage() {
         </div>
       ) : (
         <div className="space-y-4">
-          <TicketTable tickets={tickets} />
+          <TicketCards tickets={tickets} />
 
-          {meta.totalPages > 1 && (
-            <div className="flex items-center justify-between pt-2">
-              <span className="text-xs text-muted-foreground">
-                {TICKETS_LIST_COPY.PAGINATION_PAGE_INFO} {meta.page}{' '}
-                {TICKETS_LIST_COPY.PAGINATION_OF} {meta.totalPages} (
-                {meta.total} total)
-              </span>
-
-              <div className="flex items-center gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => handlePageChange(meta.page - 1)}
-                  disabled={meta.page <= 1}
-                >
-                  <ChevronLeftIcon className="mr-1 size-4" />
-                  {TICKETS_LIST_COPY.PAGINATION_PREVIOUS}
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => handlePageChange(meta.page + 1)}
-                  disabled={meta.page >= meta.totalPages}
-                >
-                  {TICKETS_LIST_COPY.PAGINATION_NEXT}
-                  <ChevronRightIcon className="ml-1 size-4" />
-                </Button>
-              </div>
+          {hasNextPage && (
+            <div ref={observerTarget} className="space-y-4 py-2">
+              {isFetchingNextPage ? (
+                <TicketCardsSkeleton />
+              ) : (
+                <div className="flex justify-center">
+                  <Button variant="outline" onClick={() => void fetchNextPage()}>
+                    {TICKETS_LIST_COPY.LOAD_MORE}
+                  </Button>
+                </div>
+              )}
             </div>
+          )}
+          {meta && (
+            <p className="text-center text-xs text-muted-foreground">
+              {TICKETS_LIST_COPY.SHOWING_TICKETS} {tickets.length} {TICKETS_LIST_COPY.OF_TICKETS} {meta.total}
+            </p>
           )}
         </div>
       )}
