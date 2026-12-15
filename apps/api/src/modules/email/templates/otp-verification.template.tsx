@@ -3,6 +3,7 @@ import { Heading, Section, Text } from '@react-email/components';
 import {
   APP_NAME,
   EMAIL_FONT_STACK,
+  EMAIL_MONO_FONT_STACK,
   EMAIL_THEME,
 } from '../email.theme';
 import { EmailLayout } from './email-layout.template';
@@ -74,7 +75,7 @@ export const OtpVerificationTemplate: React.FC<OtpVerificationTemplateProps> = (
         className="email-heading"
         style={{
           color: EMAIL_THEME.light.text,
-          fontFamily: EMAIL_FONT_STACK,
+          fontFamily: EMAIL_MONO_FONT_STACK,
           fontSize: '32px',
           fontWeight: 700,
           letterSpacing: '6px',

@@ -6,6 +6,8 @@ export const EMAIL_SUPPORT_CONTACT_TODO =
 
 export const EMAIL_FONT_STACK =
   '"Plus Jakarta Sans", Inter, Arial, Helvetica, sans-serif';
+export const EMAIL_MONO_FONT_STACK =
+  'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace';
 
 export const EMAIL_THEME = {
   light: {
