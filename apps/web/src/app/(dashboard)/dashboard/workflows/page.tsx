@@ -60,7 +60,7 @@ export default function WorkflowsPage() {
           <Skeleton className="h-64 w-full" />
         </div>
       ) : isError ? (
-        <div className="rounded-lg border border-destructive/20 bg-destructive/10 p-6 text-center text-sm text-destructive">
+        <div className="rounded-2xl border border-destructive/20 bg-destructive/10 p-6 text-center text-sm text-destructive">
           {WORKFLOWS_PAGE_COPY.ERROR_MESSAGE}
         </div>
       ) : (

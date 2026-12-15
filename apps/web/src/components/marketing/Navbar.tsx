@@ -81,7 +81,7 @@ export function Navbar() {
           </DialogTrigger>
           <DialogContent
             showCloseButton={false}
-            className="fixed inset-y-0 right-0 left-auto top-0 h-dvh max-h-dvh w-[calc(100vw-2rem)] max-w-80 translate-x-0 translate-y-0 rounded-none rounded-l-2xl p-5 lg:hidden"
+            className="fixed inset-y-0 right-0 left-auto top-0 h-dvh max-h-dvh w-[calc(100vw-2rem)] max-w-80 translate-x-0 translate-y-0 rounded-2xl p-5 lg:hidden"
           >
             <div className="flex items-center justify-between gap-3 border-b border-border pb-4">
               {logo}
@@ -104,7 +104,7 @@ export function Navbar() {
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-xl px-3 py-3 text-base font-medium text-foreground hover:bg-muted"
+                  className="rounded-full px-3 py-3 text-base font-medium text-foreground hover:bg-muted"
                 >
                   {item.label}
                 </a>

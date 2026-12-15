@@ -49,7 +49,7 @@ function TooltipContent({
         <TooltipPrimitive.Popup
           data-slot="tooltip-content"
           className={cn(
-            "z-50 inline-flex w-fit max-w-xs origin-(--transform-origin) items-center gap-1.5 rounded-md bg-foreground px-3 py-1.5 text-xs text-background has-data-[slot=kbd]:pr-1.5 opacity-0 scale-[0.97] transition-[opacity,transform] duration-[var(--motion-fast)] ease-[var(--motion-easing)] **:data-[slot=kbd]:relative **:data-[slot=kbd]:isolate **:data-[slot=kbd]:z-50 **:data-[slot=kbd]:rounded-sm data-[state=delayed-open]:opacity-100 data-[state=delayed-open]:scale-100 data-open:opacity-100 data-open:scale-100 data-closed:opacity-0 data-closed:scale-[0.97]",
+            "z-50 inline-flex w-fit max-w-xs origin-(--transform-origin) items-center gap-1.5 rounded-2xl bg-foreground px-3 py-1.5 text-xs text-background has-data-[slot=kbd]:pr-1.5 opacity-0 scale-[0.97] transition-[opacity,transform] duration-[var(--motion-fast)] ease-[var(--motion-easing)] **:data-[slot=kbd]:relative **:data-[slot=kbd]:isolate **:data-[slot=kbd]:z-50 **:data-[slot=kbd]:rounded-sm data-[state=delayed-open]:opacity-100 data-[state=delayed-open]:scale-100 data-open:opacity-100 data-open:scale-100 data-closed:opacity-0 data-closed:scale-[0.97]",
             className
           )}
           {...props}

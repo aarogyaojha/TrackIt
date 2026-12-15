@@ -67,7 +67,7 @@ export function WorkflowStagesCard({
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="h-6 bg-muted rounded-sm animate-pulse" />
-          <div className="h-20 bg-muted/50 rounded-lg animate-pulse" />
+          <div className="h-20 bg-muted/50 rounded-2xl animate-pulse" />
         </CardContent>
       </Card>
     );
@@ -182,7 +182,7 @@ export function WorkflowStagesCard({
               return (
                 <div
                   key={stage.key}
-                  className="grid h-full grid-rows-[auto_auto_1fr] gap-3 rounded-xl border bg-card p-4 shadow-none transition-colors hover:border-foreground/30"
+                  className="grid h-full grid-rows-[auto_auto_1fr] gap-3 rounded-2xl border bg-card p-4 shadow-none transition-colors hover:border-foreground/30"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <h4 className="min-w-0 break-words font-semibold text-base leading-tight text-foreground">

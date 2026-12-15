@@ -100,7 +100,7 @@ export function CounterQrCard() {
         <CardContent className="p-6 pt-6 flex-1 flex flex-col justify-between">
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
             {/* QR Code Container */}
-            <div className="p-3 bg-qr-background rounded-xl shadow-xs border border-border/50 shrink-0">
+            <div className="p-3 bg-qr-background rounded-2xl shadow-xs border border-border/50 shrink-0">
               <Image
                 src={qrData.qrCodeDataUrl}
                 alt={`${qrData.organizationName} Tracking QR Code`}

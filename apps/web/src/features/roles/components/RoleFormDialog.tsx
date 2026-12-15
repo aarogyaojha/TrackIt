@@ -234,7 +234,7 @@ function RoleFormInner({
                     return (
                       <label
                         key={perm.key}
-                        className="flex min-w-0 items-start gap-3 rounded-xl border border-border bg-card p-2.5 transition-colors hover:bg-accent/50"
+                        className="flex min-w-0 items-start gap-3 rounded-2xl border border-border bg-card p-2.5 transition-colors hover:bg-accent/50"
                       >
                         <input
                           type="checkbox"

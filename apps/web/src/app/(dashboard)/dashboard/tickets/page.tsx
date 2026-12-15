@@ -143,7 +143,7 @@ export default function TicketsPage() {
           <Skeleton className="h-16 w-full" />
         </div>
       ) : isError ? (
-        <div className="rounded-lg border border-destructive/20 bg-destructive/10 p-6 text-center text-sm text-destructive">
+        <div className="rounded-2xl border border-destructive/20 bg-destructive/10 p-6 text-center text-sm text-destructive">
           {error?.message || 'Failed to load tickets.'}
         </div>
       ) : (

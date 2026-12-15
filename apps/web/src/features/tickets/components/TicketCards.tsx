@@ -18,7 +18,7 @@ export function TicketCards({ tickets }: TicketCardsProps) {
   const [initialTicketIds] = React.useState(() => tickets.slice(0, 8).map((ticket) => ticket.id));
   if (tickets.length === 0) {
     return (
-      <div className="rounded-lg border border-border bg-card p-12 text-center">
+      <div className="rounded-2xl border border-border bg-card p-12 text-center">
         <h3 className="text-base font-semibold text-foreground">
           {TICKETS_LIST_COPY.EMPTY_STATE_TITLE}
         </h3>

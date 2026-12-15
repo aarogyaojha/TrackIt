@@ -121,7 +121,7 @@ export function UsageSummary() {
             return (
               <div
                 key={metric.id}
-                className="rounded-xl border border-border bg-muted/20 p-5 space-y-4 min-w-0 min-h-[110px] flex flex-col justify-between"
+                className="rounded-2xl border border-border bg-muted/20 p-5 space-y-4 min-w-0 min-h-[110px] flex flex-col justify-between"
               >
                 <Progress
                   value={percentage}
@@ -151,7 +151,7 @@ export function UsageSummary() {
           })}
         </div>
 
-        <div className="rounded-md bg-muted/50 p-3 text-xs text-muted-foreground flex items-center justify-between">
+        <div className="rounded-2xl bg-muted/50 p-3 text-xs text-muted-foreground flex items-center justify-between">
           <span>{SUBSCRIPTION_COPY.UPGRADE_PROMPT}</span>
         </div>
       </CardContent>

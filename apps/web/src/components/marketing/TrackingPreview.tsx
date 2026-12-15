@@ -30,8 +30,8 @@ export function TrackingPreview() {
   const stages: Array<{ customerLabel: string; customerDescription?: string; category: StatusCategory }> = LANDING_COPY.SAMPLE_STAGES.map((stage) => ({ ...stage }));
   if (!ready) stages[1] = { ...stages[1], customerLabel: LANDING_COPY.SAMPLE_PROGRESS_STATUS };
   return (
-    <div className="mx-auto w-full max-w-[28rem] rounded-[2rem] border border-border bg-card p-3">
-      <div className="rounded-[1.5rem] border border-border bg-background p-5 sm:p-6">
+    <div className="mx-auto w-full max-w-[28rem] rounded-2xl border border-border bg-card p-3">
+      <div className="rounded-2xl border border-border bg-background p-5 sm:p-6">
         <div className="mb-5 flex items-center justify-between gap-3 border-b border-border pb-4">
           <div className="flex min-w-0 items-center gap-3">
             <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent text-primary-text">

@@ -132,7 +132,7 @@ export function TicketStatusStepper({
 
     if (isCancelled) {
       return (
-        <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-6 text-center space-y-2">
+        <div className="rounded-2xl border border-destructive/30 bg-destructive/10 p-6 text-center space-y-2">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-destructive/20 text-destructive">
             <XCircle className="h-6 w-6" />
           </div>
@@ -229,7 +229,7 @@ export function TicketStatusStepper({
   // Legacy fallback without custom workflow
   if (status === TicketStatus.CANCELLED) {
     return (
-      <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-6 text-center space-y-2">
+      <div className="rounded-2xl border border-destructive/30 bg-destructive/10 p-6 text-center space-y-2">
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-destructive/20 text-destructive">
           <XCircle className="h-6 w-6" />
         </div>

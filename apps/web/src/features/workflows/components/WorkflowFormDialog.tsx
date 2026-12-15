@@ -285,7 +285,7 @@ function WorkflowFormInner({
           />
         </div>
 
-        <div className="flex min-w-0 items-center justify-between gap-3 rounded-xl border bg-muted/20 p-4 sm:col-span-2">
+        <div className="flex min-w-0 items-center justify-between gap-3 rounded-2xl border bg-muted/20 p-4 sm:col-span-2">
           <div className="min-w-0 space-y-0.5">
             <Label
               htmlFor="wf-default"
@@ -332,7 +332,7 @@ function WorkflowFormInner({
           {statuses.map((status, index) => (
             <div
               key={index}
-              className="min-w-0 rounded-xl border bg-card/60 p-4 space-y-3.5 shadow-xs transition-colors hover:border-foreground/20"
+              className="min-w-0 rounded-2xl border bg-card/60 p-4 space-y-3.5 shadow-xs transition-colors hover:border-foreground/20"
             >
               {/* Stage Card Header */}
               <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 border-b border-border/50 pb-2 sm:flex sm:justify-between">

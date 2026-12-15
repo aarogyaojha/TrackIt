@@ -81,7 +81,7 @@ export function WorkflowList({
   }
 
   return (
-    <Card className="rounded-xl border border-border shadow-xs overflow-hidden">
+    <Card className="rounded-2xl border border-border shadow-xs overflow-hidden">
       <CardContent className="p-0">
         <Table>
           <TableHeader>

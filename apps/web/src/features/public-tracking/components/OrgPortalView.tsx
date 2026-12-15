@@ -203,7 +203,7 @@ export function OrgPortalView({ orgSlug }: OrgPortalViewProps) {
               <div
                 key={t.code}
                 onClick={() => setSelectedTicket(t)}
-                className="flex items-center justify-between p-3.5 rounded-xl border border-border/60 hover:border-primary/40 bg-card cursor-pointer transition-colors"
+                className="flex items-center justify-between p-3.5 rounded-2xl border border-border/60 hover:border-primary/40 bg-card cursor-pointer transition-colors"
               >
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
@@ -333,7 +333,7 @@ export function OrgPortalView({ orgSlug }: OrgPortalViewProps) {
                     {selectedTicket.statusHistory.map((h, idx) => (
                       <div
                         key={idx}
-                        className="flex items-center justify-between text-xs py-1 px-2 rounded-md bg-muted/30"
+                        className="flex items-center justify-between text-xs py-1 px-2 rounded-full bg-muted/30"
                       >
                         <span className="font-medium text-foreground">
                           {h.customerLabel || h.status}

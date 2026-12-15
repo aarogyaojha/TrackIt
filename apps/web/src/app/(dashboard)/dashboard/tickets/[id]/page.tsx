@@ -50,7 +50,7 @@ export default function TicketDetailPage() {
     }
 
     return (
-      <div className="rounded-lg border border-destructive/20 bg-destructive/10 p-6 text-center text-sm text-destructive">
+      <div className="rounded-2xl border border-destructive/20 bg-destructive/10 p-6 text-center text-sm text-destructive">
         {error?.message || 'An error occurred while loading ticket details.'}
       </div>
     );

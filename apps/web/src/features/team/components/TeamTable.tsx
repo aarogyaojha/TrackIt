@@ -40,7 +40,7 @@ export function TeamTable({
   }
 
   return (
-    <div className="rounded-xl border border-border bg-card shadow-xs overflow-hidden">
+    <div className="rounded-2xl border border-border bg-card shadow-xs overflow-hidden">
       <Table>
         <TableHeader>
           <TableRow className="h-12 border-b bg-muted/20">

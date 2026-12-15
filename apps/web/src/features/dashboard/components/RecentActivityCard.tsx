@@ -39,7 +39,7 @@ export function RecentActivityCard({
         </CardHeader>
         <CardContent className="space-y-3">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="h-12 bg-muted rounded-md animate-pulse" />
+            <div key={i} className="h-12 bg-muted rounded-2xl animate-pulse" />
           ))}
         </CardContent>
       </Card>
@@ -78,7 +78,7 @@ export function RecentActivityCard({
                 <Link
                   key={ticket.id}
                   href={`${ROUTES.TICKETS}/${ticket.id}`}
-                  className="flex items-center justify-between p-3.5 rounded-xl border bg-muted/20 hover:bg-muted/40 transition-colors group"
+                  className="flex items-center justify-between p-3.5 rounded-2xl border bg-muted/20 hover:bg-muted/40 transition-colors group"
                 >
                   <div className="min-w-0 pr-2">
                     <div className="flex items-center gap-2">
