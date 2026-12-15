@@ -77,7 +77,7 @@ export function CounterQrCard() {
 
   return (
     <>
-      <Card className="shadow-xs h-full flex flex-col justify-between">
+      <Card className="shadow-xs">
         <CardHeader className="p-6 pb-5 border-b">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -97,7 +97,7 @@ export function CounterQrCard() {
           </CardDescription>
         </CardHeader>
 
-        <CardContent className="p-6 pt-6 flex-1 flex flex-col justify-between">
+        <CardContent className="p-6 pt-6">
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
             {/* QR Code Container */}
             <div className="p-3 bg-qr-background rounded-2xl shadow-xs border border-border/50 shrink-0">

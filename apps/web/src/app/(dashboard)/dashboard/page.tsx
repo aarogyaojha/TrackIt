@@ -74,7 +74,7 @@ export default function DashboardPage() {
 
       {/* Workflow Stage Pipeline & Recent Activity (Gated by canViewTickets) */}
       {permissions.canViewTickets && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
           <div className="lg:col-span-8 flex flex-col">
             <WorkflowStagesCard
               workflows={stats?.workflows}
@@ -100,9 +100,9 @@ export default function DashboardPage() {
       )}
 
       {/* Operational Cards: Customer Counter QR & Plan Usage (Gated by canViewQr / canViewSubscription) */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-stretch">
-        {permissions.canViewQr && <div className="flex flex-col"><CounterQrCard /></div>}
-        {permissions.canViewSubscription && <div className="flex flex-col"><UsageSummary /></div>}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-start">
+        {permissions.canViewQr && <CounterQrCard />}
+        {permissions.canViewSubscription && <UsageSummary />}
       </div>
 
       {permissions.canCreateTickets && (

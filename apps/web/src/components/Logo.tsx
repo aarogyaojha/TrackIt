@@ -14,7 +14,7 @@ export function Logo({ className, mark, name = APP_NAME }: LogoProps) {
         aria-hidden="true"
         className="inline-flex size-7 items-center justify-center overflow-hidden rounded-lg border border-primary/20 bg-primary/10"
       >
-        {mark}
+        {mark ?? <span className="size-2.5 rounded-sm bg-primary" />}
       </span>
       <span>{name}</span>
     </span>

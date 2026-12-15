@@ -57,7 +57,7 @@ export function TicketMetricsCards({
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
       {/* Total Tickets */}
-      <Card className="border-l-4 border-l-status-received-fg p-6 min-h-[148px] flex flex-col justify-between">
+      <Card className="border-status-received-fg p-6 min-h-[148px] flex flex-col justify-between">
         <CardHeader className="flex flex-row items-center justify-between p-0 pb-3">
           <CardTitle className="text-sm font-medium text-muted-foreground">
             {DASHBOARD_METRICS_COPY.TOTAL_TITLE}
@@ -82,7 +82,7 @@ export function TicketMetricsCards({
       </Card>
 
       {/* Active in Progress */}
-      <Card className="border-l-4 border-l-status-progress-fg p-6 min-h-[148px] flex flex-col justify-between">
+      <Card className="border-status-progress-fg p-6 min-h-[148px] flex flex-col justify-between">
         <CardHeader className="flex flex-row items-center justify-between p-0 pb-3">
           <CardTitle className="text-sm font-medium text-muted-foreground">
             {DASHBOARD_METRICS_COPY.ACTIVE_TITLE}
@@ -102,7 +102,7 @@ export function TicketMetricsCards({
       </Card>
 
       {/* Completed Tickets */}
-      <Card className="border-l-4 border-l-status-ready-fg p-6 min-h-[148px] flex flex-col justify-between">
+      <Card className="border-status-ready-fg p-6 min-h-[148px] flex flex-col justify-between">
         <CardHeader className="flex flex-row items-center justify-between p-0 pb-3">
           <CardTitle className="text-sm font-medium text-muted-foreground">
             {DASHBOARD_METRICS_COPY.COMPLETED_TITLE}
@@ -122,7 +122,7 @@ export function TicketMetricsCards({
       </Card>
 
       {/* Cancelled Tickets */}
-      <Card className="border-l-4 border-l-destructive p-6 min-h-[148px] flex flex-col justify-between">
+      <Card className="border-destructive p-6 min-h-[148px] flex flex-col justify-between">
         <CardHeader className="flex flex-row items-center justify-between p-0 pb-3">
           <CardTitle className="text-sm font-medium text-muted-foreground">
             {DASHBOARD_METRICS_COPY.CANCELLED_TITLE}
