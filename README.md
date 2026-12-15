@@ -168,4 +168,14 @@ Follow these steps to get a local instance of TrackIt up and running:
 
 ## License
 
+## Email Configuration (Resend & Gmail SMTP)
+
+Set `EMAIL_PROVIDER=resend` (default) or `EMAIL_PROVIDER=smtp` in `apps/api/.env`.
+
+- **Gmail SMTP (development and pilots only):**
+  1. Enable **2-Step Verification** on the Google account.
+  2. Go to **Google Account → Security → App passwords** and generate a 16-character App Password for Mail.
+  3. Set `EMAIL_PROVIDER=smtp`, `SMTP_USER`, `SMTP_PASS` (the App Password), and `EMAIL_FROM="TrackIt <your-account@gmail.com>"` (plus optional `EMAIL_REPLY_TO`).
+  4. **Sending limits:** Gmail enforces **500 recipients/day** for personal `@gmail.com` accounts and **2,000 recipients/day** for Google Workspace accounts. Use Resend (or a dedicated transactional provider) for production scale.
+
 Copyright (c) 2026 Aarogya Ojha. All Rights Reserved. See [LICENSE](LICENSE) for details.
