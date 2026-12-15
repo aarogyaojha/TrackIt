@@ -40,7 +40,7 @@ export function TeamTable({
   }
 
   return (
-    <div className="rounded-xl border border-border bg-card shadow-xs overflow-hidden">
+    <div className="rounded-2xl border border-border bg-card shadow-xs overflow-hidden">
       <Table>
         <TableHeader>
           <TableRow className="h-12 border-b bg-muted/20">
@@ -107,6 +107,7 @@ export function TeamTable({
                       variant="ghost"
                       size="icon"
                       className="size-8"
+                      aria-label={TEAM_COPY.EDIT_MEMBER_BUTTON}
                       onClick={() => onEdit(member)}
                       title={TEAM_COPY.EDIT_MEMBER_BUTTON}
                     >
@@ -120,6 +121,7 @@ export function TeamTable({
                         variant="ghost"
                         size="icon"
                         className="size-8 text-destructive hover:text-destructive"
+                        aria-label={TEAM_COPY.DELETE_MEMBER_BUTTON}
                         onClick={() => onDelete(member)}
                         title={TEAM_COPY.DELETE_MEMBER_BUTTON}
                       >

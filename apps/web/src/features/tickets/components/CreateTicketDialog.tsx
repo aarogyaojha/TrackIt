@@ -144,7 +144,7 @@ export function CreateTicketDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="min-w-0 sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{CREATE_TICKET_COPY.DIALOG_TITLE}</DialogTitle>
           <DialogDescription>
@@ -153,7 +153,7 @@ export function CreateTicketDialog({
         </DialogHeader>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="w-full min-w-0 space-y-4">
             <FormField
               control={form.control}
               name="code"
@@ -236,17 +236,29 @@ export function CreateTicketDialog({
                 name="workflowId"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>{CREATE_TICKET_COPY.WORKFLOW_LABEL}</FormLabel>
+                    <FormLabel>
+                      {CREATE_TICKET_COPY.WORKFLOW_LABEL}{' '}
+                      <span className="text-xs font-normal text-muted-foreground">
+                        {CREATE_TICKET_COPY.OPTIONAL_LABEL}
+                      </span>
+                    </FormLabel>
                     <Select
                       value={field.value || ''}
                       onValueChange={field.onChange}
                     >
                       <FormControl>
-                        <SelectTrigger>
+                        <SelectTrigger className="w-full min-w-0">
                           <SelectValue
                             placeholder={CREATE_TICKET_COPY.WORKFLOW_PLACEHOLDER}
                           >
                             {(val: string | null) => {
+                              if (!val) {
+                                return (
+                                  <span className="text-placeholder">
+                                    {CREATE_TICKET_COPY.WORKFLOW_PLACEHOLDER}
+                                  </span>
+                                );
+                              }
                               const wf = workflows.find((w) => w.id === val);
                               if (!wf) return null;
                               return `${wf.name}${
@@ -276,37 +288,48 @@ export function CreateTicketDialog({
             )}
 
             {canManageTicketPayment && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <div className="grid min-w-0 grid-cols-1 gap-4 pt-1">
                 <FormField
                   control={form.control}
                   name="price"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{CREATE_TICKET_COPY.PRICE_LABEL}</FormLabel>
-                      <FormControl>
-                        <Input
-                          type="number"
-                          min="0"
-                          step="0.01"
-                          placeholder={CREATE_TICKET_COPY.PRICE_PLACEHOLDER}
-                          disabled={isPending}
-                          {...field}
-                          onChange={(e) => {
-                            field.onChange(e);
-                            const num = Number(e.target.value);
-                            if (
-                              !Number.isNaN(num) &&
-                              num > 0 &&
-                              form.getValues('paymentStatus') === PaymentStatus.PARTIAL
-                            ) {
-                              form.setValue(
-                                'paidAmount',
-                                String(Math.round((num / 2) * 100) / 100),
-                              );
-                            }
-                          }}
-                        />
-                      </FormControl>
+                      <FormLabel>
+                        {CREATE_TICKET_COPY.PRICE_LABEL}{' '}
+                        <span className="text-xs font-normal text-muted-foreground">
+                          {CREATE_TICKET_COPY.OPTIONAL_LABEL}
+                        </span>
+                      </FormLabel>
+                      <div className="relative w-full min-w-0">
+                        <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-xs text-muted-foreground">
+                          {CREATE_TICKET_COPY.CURRENCY_PREFIX}
+                        </span>
+                        <FormControl>
+                          <Input
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            placeholder={CREATE_TICKET_COPY.PRICE_PLACEHOLDER}
+                            disabled={isPending}
+                            className="pl-12 text-right tabular-nums"
+                            {...field}
+                            onChange={(e) => {
+                              field.onChange(e);
+                              const num = Number(e.target.value);
+                              if (
+                                !Number.isNaN(num) &&
+                                num > 0 &&
+                                form.getValues('paymentStatus') === PaymentStatus.PARTIAL
+                              ) {
+                                form.setValue(
+                                  'paidAmount',
+                                  String(Math.round((num / 2) * 100) / 100),
+                                );
+                              }
+                            }}
+                          />
+                        </FormControl>
+                      </div>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -338,7 +361,7 @@ export function CreateTicketDialog({
                           }}
                         >
                           <FormControl>
-                            <SelectTrigger>
+                            <SelectTrigger className="w-full min-w-0">
                               <SelectValue>
                                 {(val: string | null) =>
                                   val
@@ -367,20 +390,26 @@ export function CreateTicketDialog({
                     control={form.control}
                     name="paidAmount"
                     render={({ field }) => (
-                      <FormItem className="sm:col-span-2">
+                      <FormItem className="min-w-0">
                         <FormLabel>
                           {CREATE_TICKET_COPY.PAID_AMOUNT_LABEL}
                         </FormLabel>
-                        <FormControl>
-                          <Input
-                            type="number"
-                            min="0"
-                            step="0.01"
-                            placeholder={CREATE_TICKET_COPY.PRICE_PLACEHOLDER}
-                            disabled={isPending}
-                            {...field}
-                          />
-                        </FormControl>
+                        <div className="relative w-full min-w-0">
+                          <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-xs text-muted-foreground">
+                            {CREATE_TICKET_COPY.CURRENCY_PREFIX}
+                          </span>
+                          <FormControl>
+                            <Input
+                              type="number"
+                              min="0"
+                              step="0.01"
+                              placeholder={CREATE_TICKET_COPY.PRICE_PLACEHOLDER}
+                              disabled={isPending}
+                              className="pl-12 text-right tabular-nums"
+                              {...field}
+                            />
+                          </FormControl>
+                        </div>
                         <FormMessage />
                       </FormItem>
                     )}

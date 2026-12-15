@@ -223,7 +223,7 @@ function RoleFormInner({
             {PERMISSION_GROUPS.map((group) => (
               <div
                 key={group.category}
-                className="rounded-lg border p-4 bg-muted/20 space-y-3"
+                className="min-w-0 space-y-3 rounded-2xl border border-border bg-muted/20 p-4"
               >
                 <h4 className="font-medium text-sm text-foreground">
                   {group.category}
@@ -234,16 +234,16 @@ function RoleFormInner({
                     return (
                       <label
                         key={perm.key}
-                        className="flex items-start gap-3 p-2.5 rounded-md border bg-card hover:bg-accent/50 cursor-pointer transition-colors"
+                        className="flex min-w-0 items-start gap-3 rounded-2xl border border-border bg-card p-2.5 transition-colors hover:bg-accent/50"
                       >
                         <input
                           type="checkbox"
                           checked={isChecked}
                           onChange={() => togglePermission(perm.key)}
                           disabled={isSaving}
-                          className="mt-1 h-4 w-4 rounded border-input text-primary focus:ring-primary"
+                          className="mt-1 h-4 w-4 rounded border-input text-primary-text focus:ring-primary"
                         />
-                        <div className="space-y-0.5">
+                        <div className="min-w-0 space-y-0.5">
                           <p className="text-sm font-medium leading-none">
                             {perm.label}
                           </p>
@@ -292,7 +292,7 @@ export function RoleFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-full sm:max-w-3xl lg:max-w-4xl max-h-[88vh] flex flex-col p-6 overflow-hidden gap-0">
+      <DialogContent className="w-[calc(100vw-2rem)] min-w-0 sm:max-w-3xl lg:max-w-4xl max-h-[90dvh] flex flex-col p-4 sm:p-6 overflow-hidden gap-0">
         <DialogHeader className="pb-4 shrink-0">
           <DialogTitle>
             {isEditing

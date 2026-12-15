@@ -27,27 +27,18 @@ export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
 
 export const PAYMENT_STATUS_BADGE_VARIANT: Record<
   PaymentStatus,
-  'outline' | 'warning' | 'success'
+  'secondary' | 'warning' | 'success'
 > = {
-  [PaymentStatus.UNPAID]: 'outline',
+  [PaymentStatus.UNPAID]: 'secondary',
   [PaymentStatus.PARTIAL]: 'warning',
   [PaymentStatus.PAID]: 'success',
 };
 
-// Mirrors the backend's authoritative transition map for UX purposes only (limits which next-statuses are offered in the dropdown) — the API enforces the real rule regardless of what this shows. Keep in sync manually; drift here is a UX annoyance, never a safety issue, since the backend is the source of truth.
+// Mirrors the backend's authoritative transition map for UX purposes only; the API enforces the real rule. Keep in sync manually.
 export const TICKET_STATUS_TRANSITIONS: Record<TicketStatus, TicketStatus[]> = {
-  [TicketStatus.RECEIVED]: [
-    TicketStatus.IN_PROGRESS,
-    TicketStatus.CANCELLED,
-  ],
-  [TicketStatus.IN_PROGRESS]: [
-    TicketStatus.READY,
-    TicketStatus.CANCELLED,
-  ],
-  [TicketStatus.READY]: [
-    TicketStatus.DELIVERED,
-    TicketStatus.CANCELLED,
-  ],
+  [TicketStatus.RECEIVED]: [TicketStatus.IN_PROGRESS, TicketStatus.CANCELLED],
+  [TicketStatus.IN_PROGRESS]: [TicketStatus.READY, TicketStatus.CANCELLED],
+  [TicketStatus.READY]: [TicketStatus.DELIVERED, TicketStatus.CANCELLED],
   [TicketStatus.DELIVERED]: [],
   [TicketStatus.CANCELLED]: [],
 };
@@ -57,22 +48,13 @@ export const TICKETS_LIST_COPY = {
   DESCRIPTION: 'Manage and track customer service items and status tickets.',
   CREATE_BUTTON: 'Create Ticket',
   SEARCH_PLACEHOLDER: 'Search by code or customer name...',
+  SEARCH_CLEAR_LABEL: 'Clear search',
   STATUS_FILTER_ALL: 'All Statuses',
   STATUS_FILTER_LABEL: 'Filter by status',
-  TABLE_HEADER_CODE: 'Code',
-  TABLE_HEADER_CUSTOMER: 'Customer',
-  TABLE_HEADER_ITEM: 'Item Description',
-  TABLE_HEADER_STATUS: 'Status',
-  TABLE_HEADER_PRICE: 'Price & Payment',
-  TABLE_HEADER_CREATED: 'Created',
-  TABLE_HEADER_ACTIONS: 'Actions',
   VIEW_DETAILS_BUTTON: 'View Details',
   EMPTY_STATE_TITLE: 'No tickets found',
-  EMPTY_STATE_DESCRIPTION: 'No tickets match your filter criteria. Create a new ticket to get started.',
-  PAGINATION_PREVIOUS: 'Previous',
-  PAGINATION_NEXT: 'Next',
-  PAGINATION_PAGE_INFO: 'Page',
-  PAGINATION_OF: 'of',
+  EMPTY_STATE_DESCRIPTION:
+    'No tickets match your filter criteria. Create a new ticket to get started.',
   LOAD_MORE: 'Load more tickets',
   SHOWING_TICKETS: 'Showing',
   OF_TICKETS: 'of',
@@ -80,20 +62,23 @@ export const TICKETS_LIST_COPY = {
 
 export const CREATE_TICKET_COPY = {
   DIALOG_TITLE: 'Create New Ticket',
-  DIALOG_DESCRIPTION: 'Enter customer and item details to generate a tracked service ticket.',
+  DIALOG_DESCRIPTION:
+    'Enter customer and item details to generate a tracked service ticket.',
   CODE_LABEL: 'Ticket Code',
-  CODE_PLACEHOLDER: 'TIK-1001',
+  CODE_PLACEHOLDER: 'TK-XXXXXX',
   CUSTOMER_NAME_LABEL: 'Customer Name',
-  CUSTOMER_NAME_PLACEHOLDER: 'Jane Smith',
+  CUSTOMER_NAME_PLACEHOLDER: 'Enter full name',
   CUSTOMER_PHONE_LABEL: 'Customer Phone',
-  CUSTOMER_PHONE_PLACEHOLDER: '+1 555-0199',
+  CUSTOMER_PHONE_PLACEHOLDER: '98XXXXXXXX',
   ITEM_DESCRIPTION_LABEL: 'Item Description',
-  ITEM_DESCRIPTION_PLACEHOLDER: 'e.g. 2021 Mountain Bike - Tune up brakes',
-  WORKFLOW_LABEL: 'Workflow (Optional)',
-  WORKFLOW_PLACEHOLDER: 'Default Workflow',
+  ITEM_DESCRIPTION_PLACEHOLDER: 'e.g. Item type, model, and service needed',
+  WORKFLOW_LABEL: 'Workflow',
+  WORKFLOW_PLACEHOLDER: 'Default workflow',
   DEFAULT_WORKFLOW_SUFFIX: '(Default)',
-  PRICE_LABEL: 'Price (NPR, Optional)',
+  PRICE_LABEL: 'Price (NPR)',
+  OPTIONAL_LABEL: 'Optional',
   PRICE_PLACEHOLDER: '0.00',
+  CURRENCY_PREFIX: 'NPR',
   PAYMENT_STATUS_LABEL: 'Initial Payment Status',
   PAID_AMOUNT_LABEL: 'Amount Paid (NPR)',
   SUBMIT_BUTTON: 'Create Ticket',
@@ -115,7 +100,8 @@ export const TICKET_DETAIL_COPY = {
   ITEM_SECTION_TITLE: 'Item Details',
   ITEM_DESCRIPTION_LABEL: 'Description',
   PUBLIC_TRACKING_TITLE: 'Public Tracking & QR Code',
-  PUBLIC_TRACKING_DESCRIPTION: 'Share this link or QR code with your customer for real-time status tracking without logging in.',
+  PUBLIC_TRACKING_DESCRIPTION:
+    'Share this link or QR code with your customer for real-time status tracking without logging in.',
   PUBLIC_URL_LABEL: 'Public Tracking URL',
   COPY_LINK_BUTTON: 'Copy Link',
   LINK_COPIED_TOOLTIP: 'Copied!',
@@ -127,16 +113,23 @@ export const TICKET_DETAIL_COPY = {
   UPDATE_STATUS_PENDING: 'Updating...',
   ADVANCE_TO_STATUS: 'Advance to {status}',
   CANCEL_TICKET: 'Cancel',
+  CANCEL_TICKET_DIALOG_TITLE: 'Cancel this ticket?',
+  CANCEL_TICKET_DIALOG_DESCRIPTION:
+    'This moves the ticket to a cancelled status and cannot be undone from this card.',
+  CONFIRM_CANCEL_TICKET: 'Cancel ticket',
+  KEEP_TICKET: 'Keep ticket',
   STATUS_UPDATED_TO: 'Status updated to {status}.',
-  UPDATE_STATUS_FAILED_DESCRIPTION: 'Failed to update status. Please try again.',
+  UPDATE_STATUS_FAILED_DESCRIPTION:
+    'Failed to update status. Please try again.',
   UPDATE_STATUS_SUCCESS_TITLE: 'Status Updated',
-  UPDATE_STATUS_SUCCESS_DESCRIPTION: 'Ticket status has been successfully updated.',
   UPDATE_STATUS_ERROR_TITLE: 'Status Update Failed',
-  FINAL_STATUS_NOTICE: 'This ticket is in a terminal status and cannot be transitioned further.',
+  FINAL_STATUS_NOTICE:
+    'This ticket is in a terminal status and cannot be transitioned further.',
   PRICE_REQUIRED_FOR_DELIVERY_NOTICE:
     'Set the ticket price in the Billing & Payment section before marking this ticket as delivered.',
   NOT_FOUND_TITLE: 'Ticket Not Found',
-  NOT_FOUND_DESCRIPTION: 'The ticket you are looking for does not exist or has been removed.',
+  NOT_FOUND_DESCRIPTION:
+    'The ticket you are looking for does not exist or has been removed.',
   NOT_FOUND_BUTTON: 'Return to Tickets',
 } as const;
 
@@ -144,23 +137,29 @@ export const TICKET_PAYMENT_COPY = {
   SECTION_TITLE: 'Pricing & Payment',
   SECTION_DESCRIPTION:
     'Add or update the service price and record customer payment status at any stage.',
-  PRICE_LABEL: 'Service Price (NPR)',
-  PRICE_PLACEHOLDER: '0.00',
+  PRICE_LABEL: 'Service Price',
   UNPRICED_LABEL: 'Price not set',
   PAYMENT_STATUS_LABEL: 'Payment Status',
-  PAID_AMOUNT_LABEL: 'Amount Paid (NPR)',
-  PAID_AMOUNT_PLACEHOLDER: '0.00',
-  BALANCE_DUE_LABEL: 'Balance Due (NPR)',
-  HALF_HINT: 'Auto-fills 50% of price (editable)',
-  SAVE_BUTTON: 'Save Payment',
+  PAID_AMOUNT_LABEL: 'Amount Paid',
   SAVE_PENDING: 'Saving...',
-  SAVE_PRICE_BUTTON: 'Save price',
-  SAVE_PRICE_PENDING: 'Saving...',
-  SUCCESS_TITLE: 'Payment Updated',
-  SUCCESS_DESCRIPTION: 'Ticket pricing and payment status saved.',
+  SUCCESS_TITLE: 'Payment saved',
   ERROR_TITLE: 'Payment Update Failed',
+  ERROR_DESCRIPTION: 'Failed to save payment. Please try again.',
   READ_ONLY_NOTICE:
     'You have view-only access to ticket pricing and payment details.',
-  PRICE_REQUIRED_BEFORE_DELIVERY_HINT:
-    'Price must be added before this ticket can be marked as delivered.',
+} as const;
+
+export const MAX_TICKET_PRICE = 10_000_000;
+
+export const PAYMENT_FORM_COPY = {
+  INVALID_PRICE: `Enter a valid amount from 0 to NPR ${MAX_TICKET_PRICE.toLocaleString('en-US')} with up to 2 decimals.`,
+  INVALID_PAID_AMOUNT: `Enter a valid amount from 0 to NPR ${MAX_TICKET_PRICE.toLocaleString('en-US')} with up to 2 decimals.`,
+  PAID_EXCEEDS_PRICE: 'Amount paid cannot be greater than the service price.',
+  BALANCE: 'Balance',
+  UNSAVED_CHANGES: 'Unsaved changes',
+  SAVE: 'Save',
+  RESET: 'Reset',
+  CURRENCY_PREFIX: 'NPR',
+  PRICE_ARIA_LABEL: 'Service price in Nepalese rupees',
+  PAID_AMOUNT_ARIA_LABEL: 'Amount paid in Nepalese rupees',
 } as const;

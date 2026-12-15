@@ -1,4 +1,4 @@
-import { OrgStatus } from '@trackit/types';
+import { OrgStatus, StatusCategory } from '@trackit/types';
 
 export const ORG_STATUS_LABELS: Record<OrgStatus, string> = {
   [OrgStatus.PENDING]: 'Pending',
@@ -7,14 +7,11 @@ export const ORG_STATUS_LABELS: Record<OrgStatus, string> = {
   [OrgStatus.REJECTED]: 'Rejected',
 } as const;
 
-export const ORG_STATUS_BADGE_VARIANT: Record<
-  OrgStatus,
-  'warning' | 'success' | 'destructive' | 'outline'
-> = {
-  [OrgStatus.PENDING]: 'warning',
-  [OrgStatus.ACTIVE]: 'success',
-  [OrgStatus.SUSPENDED]: 'destructive',
-  [OrgStatus.REJECTED]: 'outline',
+export const ORG_STATUS_CATEGORY: Partial<Record<OrgStatus, StatusCategory>> = {
+  [OrgStatus.ACTIVE]: StatusCategory.READY,
+  [OrgStatus.PENDING]: StatusCategory.IN_PROGRESS,
+  [OrgStatus.SUSPENDED]: StatusCategory.CANCELLED,
+  [OrgStatus.REJECTED]: StatusCategory.CANCELLED,
 } as const;
 
 /**

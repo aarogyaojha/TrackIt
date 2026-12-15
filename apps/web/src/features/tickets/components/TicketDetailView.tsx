@@ -65,14 +65,20 @@ export function TicketDetailView({ ticket }: TicketDetailViewProps) {
           <span className="text-xs text-muted-foreground">
             Created: {formattedCreated}
           </span>
-          <StatusBadge status={ticket.status} />
+          <StatusBadge
+            status={ticket.status}
+            category={ticket.statusCategory}
+            label={ticket.workflow?.statuses.find(
+              (status) => status.key.toLowerCase() === ticket.status.toLowerCase(),
+            )?.customerLabel}
+          />
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
         {/* Left 2 columns: Details & History */}
         <div className="lg:col-span-2 space-y-6 lg:space-y-8">
-          <Card className="rounded-xl border border-border bg-card shadow-xs">
+          <Card className="rounded-2xl border border-border bg-card shadow-xs">
             <CardHeader className="p-6 pb-5 border-b border-border/40">
               <div className="flex items-center justify-between">
                 <div>
@@ -83,12 +89,18 @@ export function TicketDetailView({ ticket }: TicketDetailViewProps) {
                     {ticket.code}
                   </CardTitle>
                 </div>
-                <StatusBadge status={ticket.status} />
+                <StatusBadge
+                  status={ticket.status}
+                  category={ticket.statusCategory}
+                  label={ticket.workflow?.statuses.find(
+                    (status) => status.key.toLowerCase() === ticket.status.toLowerCase(),
+                  )?.customerLabel}
+                />
               </div>
             </CardHeader>
             <CardContent className="p-6 pt-5 space-y-6">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="rounded-xl border border-border bg-muted/20 p-5">
+                <div className="rounded-2xl border border-border bg-muted/20 p-5">
                   <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
                     {TICKET_DETAIL_COPY.CUSTOMER_SECTION_TITLE}
                   </h4>
@@ -100,7 +112,7 @@ export function TicketDetailView({ ticket }: TicketDetailViewProps) {
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-border bg-muted/20 p-5">
+                <div className="rounded-2xl border border-border bg-muted/20 p-5">
                   <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
                     {TICKET_DETAIL_COPY.ITEM_SECTION_TITLE}
                   </h4>
@@ -131,7 +143,7 @@ export function TicketDetailView({ ticket }: TicketDetailViewProps) {
           </Card>
 
           {/* Status History Timeline */}
-          <Card className="rounded-xl border border-border bg-card shadow-xs">
+          <Card className="rounded-2xl border border-border bg-card shadow-xs">
             <CardHeader className="p-6 pb-5 border-b border-border/40">
               <CardTitle className="text-lg font-semibold">
                 {TICKET_DETAIL_COPY.TIMELINE_TITLE}
@@ -164,10 +176,15 @@ export function TicketDetailView({ ticket }: TicketDetailViewProps) {
                         <div className="absolute -left-6 top-1.5 size-2.5 rounded-full bg-primary ring-4 ring-background" />
                         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
                           <div className="flex items-center gap-2">
-                            <StatusBadge status={item.status} />
-                            <span className="text-sm font-medium text-foreground">
-                              {statusLabel}
-                            </span>
+                            <StatusBadge
+                              status={item.status}
+                              category={ticket.workflow?.statuses.find(
+                                (status) => status.key.toLowerCase() === item.status.toLowerCase(),
+                              )?.category}
+                              label={ticket.workflow?.statuses.find(
+                                (status) => status.key.toLowerCase() === item.status.toLowerCase(),
+                              )?.customerLabel || statusLabel}
+                            />
                           </div>
                           <span className="text-xs text-muted-foreground">
                             {timeString}
@@ -188,7 +205,7 @@ export function TicketDetailView({ ticket }: TicketDetailViewProps) {
 
         {/* Right column: QR Code & Public URL */}
         <div className="space-y-6 lg:space-y-8">
-          <Card className="rounded-xl border border-border bg-card shadow-xs">
+          <Card className="rounded-2xl border border-border bg-card shadow-xs">
             <CardHeader className="p-6 pb-5 border-b border-border/40">
               <div className="flex items-center gap-2">
                 <QrCodeIcon className="size-5 text-muted-foreground" />
@@ -202,7 +219,7 @@ export function TicketDetailView({ ticket }: TicketDetailViewProps) {
             </CardHeader>
             <CardContent className="p-6 pt-5 flex flex-col items-center text-center space-y-5">
               {ticket.qrCodeDataUrl ? (
-                <div className="rounded-xl border border-border bg-white p-4 shadow-xs">
+                <div className="rounded-2xl border border-border bg-qr-background p-4 shadow-xs">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={ticket.qrCodeDataUrl}
@@ -221,7 +238,7 @@ export function TicketDetailView({ ticket }: TicketDetailViewProps) {
                     type="text"
                     readOnly
                     value={ticket.publicUrl}
-                    className="flex-1 min-w-0 rounded-md border border-input bg-muted/40 px-3.5 py-2 h-10 text-xs text-foreground font-mono focus:outline-hidden"
+                    className="flex-1 min-w-0 rounded-[10px] border border-input bg-muted/40 px-3.5 py-2 h-10 text-xs text-foreground font-mono focus:outline-hidden"
                   />
                   <Tooltip open={copied} onOpenChange={setCopied}>
                     <TooltipTrigger

@@ -1,7 +1,11 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { ThemeToggle } from '@/components/ThemeToggle';
-import { APP_NAME, ROUTES } from '@/constants/app.constants';
+import { Logo } from '@/components/Logo';
+import { AuthBrandPanel } from '@/features/auth/components/AuthBrandPanel';
+import { ROUTES } from '@/constants/app.constants';
+import { MARKETING_NAV_COPY } from '@/constants/marketing.constants';
+import { AuthRouteTransition } from '@/features/auth/components/AuthRouteTransition';
 
 export default function AuthLayout({
   children,
@@ -9,19 +13,20 @@ export default function AuthLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen relative flex items-center justify-center p-4 sm:p-6 lg:p-8 bg-muted/40">
-      <div className="absolute top-4 left-4 sm:top-6 sm:left-6">
-        <Link
-          href={ROUTES.HOME}
-          className="text-lg font-bold tracking-tight text-foreground hover:opacity-80 transition-opacity"
-        >
-          {APP_NAME}
-        </Link>
-      </div>
-      <div className="absolute top-4 right-4 sm:top-6 sm:right-6">
-        <ThemeToggle />
-      </div>
-      <div className="w-full max-w-md">{children}</div>
-    </div>
+    <main className="min-h-screen overflow-x-hidden bg-background lg:grid lg:grid-cols-2">
+      <AuthBrandPanel />
+      <section className="flex min-h-screen min-w-0 flex-col px-4 py-5 sm:px-8 lg:px-12 lg:py-8">
+        <div className="flex items-center justify-between gap-3">
+          <Link href={ROUTES.HOME} aria-label={MARKETING_NAV_COPY.HOME_LABEL} className="inline-flex lg:hidden">
+            <Logo />
+          </Link>
+          <span className="lg:hidden" aria-hidden="true" />
+          <ThemeToggle />
+        </div>
+        <div className="mx-auto flex w-full max-w-md flex-1 items-center py-8">
+          <AuthRouteTransition>{children}</AuthRouteTransition>
+        </div>
+      </section>
+    </main>
   );
 }

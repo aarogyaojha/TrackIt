@@ -42,10 +42,10 @@ export default function SuperAdminRolesPage() {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="min-w-0 space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
+          <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
             {ROLES_COPY.PAGE_TITLE}
           </h1>
           <p className="text-muted-foreground text-sm mt-1.5">

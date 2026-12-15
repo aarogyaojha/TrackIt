@@ -1,17 +1,13 @@
 'use client';
 
 import * as React from 'react';
+import { AlertCircleIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
-import {
-  ArrowRightIcon,
-  CheckCircle2Icon,
-  Loader2Icon,
-  SparklesIcon,
-} from 'lucide-react';
+import { ArrowRightIcon, CheckCircle2Icon, Loader2Icon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -91,16 +87,13 @@ export function PublicCheckInView({ intake }: PublicCheckInViewProps) {
   return (
     <div className="w-full max-w-xl mx-auto px-4 py-8 space-y-6">
       {/* Business Header Card */}
-      <Card className="shadow-sm border-primary/20 bg-card">
+      <Card className="border-primary/20 bg-card">
         <CardHeader className="text-center pb-4">
-          <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary mb-2">
-            <SparklesIcon className="h-5 w-5" />
-          </div>
-          <span className="text-xs font-semibold uppercase tracking-wider text-primary">
+          <span className="text-xs font-semibold uppercase tracking-wider text-primary-text">
             {PUBLIC_INTAKE_COPY.BADGE}
           </span>
           <CardTitle className="text-2xl font-bold tracking-tight text-foreground">
-            {intake.organizationName}
+            {PUBLIC_INTAKE_COPY.HEADING}
           </CardTitle>
           <CardDescription className="text-sm text-muted-foreground max-w-md mx-auto">
             {PUBLIC_INTAKE_COPY.SUBHEADING}
@@ -109,24 +102,24 @@ export function PublicCheckInView({ intake }: PublicCheckInViewProps) {
       </Card>
 
       {/* Check-in Form Card */}
-      <Card className="shadow-md">
+      <Card>
         <CardContent className="pt-6">
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
             {/* Customer Name */}
             <div className="space-y-1.5">
               <Label htmlFor="customerName" className="text-sm font-medium">
-                {PUBLIC_INTAKE_COPY.CUSTOMER_NAME_LABEL}{' '}
-                <span className="text-destructive">*</span>
+                {PUBLIC_INTAKE_COPY.CUSTOMER_NAME_LABEL}
               </Label>
               <Input
                 id="customerName"
                 placeholder={PUBLIC_INTAKE_COPY.CUSTOMER_NAME_PLACEHOLDER}
                 disabled={isPending}
                 {...register('customerName')}
-                className="h-10 text-base sm:text-sm"
+                className="h-10 max-w-72 text-base sm:text-sm"
               />
               {errors.customerName && (
-                <p className="text-xs font-medium text-destructive">
+                <p className="flex items-center gap-1 text-xs text-destructive">
+                  <AlertCircleIcon aria-hidden="true" className="size-3.5 shrink-0" />
                   {errors.customerName.message}
                 </p>
               )}
@@ -135,8 +128,7 @@ export function PublicCheckInView({ intake }: PublicCheckInViewProps) {
             {/* Customer Phone */}
             <div className="space-y-1.5">
               <Label htmlFor="customerPhone" className="text-sm font-medium">
-                {PUBLIC_INTAKE_COPY.CUSTOMER_PHONE_LABEL}{' '}
-                <span className="text-destructive">*</span>
+                {PUBLIC_INTAKE_COPY.CUSTOMER_PHONE_LABEL}
               </Label>
               <Input
                 id="customerPhone"
@@ -144,13 +136,14 @@ export function PublicCheckInView({ intake }: PublicCheckInViewProps) {
                 placeholder={PUBLIC_INTAKE_COPY.CUSTOMER_PHONE_PLACEHOLDER}
                 disabled={isPending}
                 {...register('customerPhone')}
-                className="h-10 text-base sm:text-sm"
+                className="h-10 max-w-72 text-base sm:text-sm"
               />
               <p className="text-[11px] text-muted-foreground">
                 {PUBLIC_INTAKE_COPY.CUSTOMER_PHONE_HINT}
               </p>
               {errors.customerPhone && (
-                <p className="text-xs font-medium text-destructive">
+                <p className="flex items-center gap-1 text-xs text-destructive">
+                  <AlertCircleIcon aria-hidden="true" className="size-3.5 shrink-0" />
                   {errors.customerPhone.message}
                 </p>
               )}
@@ -160,7 +153,10 @@ export function PublicCheckInView({ intake }: PublicCheckInViewProps) {
             {hasMultipleWorkflows && (
               <div className="space-y-1.5">
                 <Label htmlFor="workflowId" className="text-sm font-medium">
-                  {PUBLIC_INTAKE_COPY.SERVICE_TYPE_LABEL}
+                  {PUBLIC_INTAKE_COPY.SERVICE_TYPE_LABEL}{' '}
+                  <span className="text-xs font-normal text-muted-foreground">
+                    {PUBLIC_INTAKE_COPY.OPTIONAL_LABEL}
+                  </span>
                 </Label>
                 <Controller
                   control={control}
@@ -171,7 +167,7 @@ export function PublicCheckInView({ intake }: PublicCheckInViewProps) {
                       onValueChange={field.onChange}
                       disabled={isPending}
                     >
-                      <SelectTrigger className="h-10 text-sm">
+                      <SelectTrigger className="h-10 w-full min-w-0 text-sm">
                         <SelectValue
                           placeholder={
                             PUBLIC_INTAKE_COPY.SERVICE_TYPE_PLACEHOLDER
@@ -212,8 +208,7 @@ export function PublicCheckInView({ intake }: PublicCheckInViewProps) {
             {/* Item & Service Description */}
             <div className="space-y-1.5">
               <Label htmlFor="itemDescription" className="text-sm font-medium">
-                {PUBLIC_INTAKE_COPY.ITEM_LABEL}{' '}
-                <span className="text-destructive">*</span>
+                {PUBLIC_INTAKE_COPY.ITEM_LABEL}
               </Label>
               <Textarea
                 id="itemDescription"
@@ -224,7 +219,8 @@ export function PublicCheckInView({ intake }: PublicCheckInViewProps) {
                 className="text-base sm:text-sm leading-relaxed"
               />
               {errors.itemDescription && (
-                <p className="text-xs font-medium text-destructive">
+                <p className="flex items-center gap-1 text-xs text-destructive">
+                  <AlertCircleIcon aria-hidden="true" className="size-3.5 shrink-0" />
                   {errors.itemDescription.message}
                 </p>
               )}
@@ -236,7 +232,7 @@ export function PublicCheckInView({ intake }: PublicCheckInViewProps) {
                 type="submit"
                 size="lg"
                 disabled={isPending}
-                className="w-full gap-2 text-base font-semibold shadow-sm"
+                className="w-full gap-2 text-base font-semibold"
               >
                 {isPending ? (
                   <>

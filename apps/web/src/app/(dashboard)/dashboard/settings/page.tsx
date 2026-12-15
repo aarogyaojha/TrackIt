@@ -68,7 +68,7 @@ export default function SettingsPage() {
           </CardContent>
         </Card>
       ) : isError ? (
-        <div className="rounded-xl border border-destructive/20 bg-destructive/10 p-6 text-center text-sm text-destructive">
+        <div className="rounded-2xl border border-destructive/20 bg-destructive/10 p-6 text-center text-sm text-destructive">
           {error?.message || 'Failed to load organization settings.'}
         </div>
       ) : (
@@ -121,7 +121,7 @@ export default function SettingsPage() {
                   type="text"
                   readOnly
                   value={org?.slug || ''}
-                  className="flex-1 min-w-0 rounded-lg border border-input bg-muted/40 px-3.5 h-10 text-sm text-foreground font-mono focus:outline-hidden"
+                  className="flex-1 min-w-0 rounded-[10px] border border-input bg-muted/40 px-3.5 h-10 text-sm text-foreground font-mono focus:outline-hidden"
                 />
                 <Tooltip open={copiedSlug} onOpenChange={setCopiedSlug}>
                   <TooltipTrigger

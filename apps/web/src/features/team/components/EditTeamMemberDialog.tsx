@@ -136,7 +136,7 @@ function EditTeamMemberInner({
       </div>
 
       {!isSelf && (
-        <div className="flex items-center justify-between p-3 rounded-lg border bg-muted/20">
+        <div className="flex items-center justify-between p-3 rounded-2xl border bg-muted/20">
           <div className="space-y-0.5">
             <Label htmlFor="edit-staff-status" className="font-medium">
               {TEAM_COPY.EDIT_DIALOG.ACTIVE_TOGGLE_LABEL}
@@ -181,7 +181,7 @@ export function EditTeamMemberDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-full sm:max-w-md">
+      <DialogContent className="w-[calc(100vw-2rem)] sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{TEAM_COPY.EDIT_DIALOG.TITLE}</DialogTitle>
           <DialogDescription>

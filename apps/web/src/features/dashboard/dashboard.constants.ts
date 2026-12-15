@@ -1,14 +1,15 @@
+import { APP_NAME } from '@/constants/app.constants';
+
 export const DASHBOARD_COPY = {
   BADGE: 'Dashboard',
   LOGOUT_BUTTON: 'Log out',
-  WELCOME_TITLE: 'Welcome to TrackIt',
+  WELCOME_TITLE: `Welcome to ${APP_NAME}`,
   LOGGED_IN_AS: 'Logged in as',
   DEFAULT_USER_NAME: 'User',
   TOGGLE_MENU: 'Toggle navigation menu',
   CLOSE_MENU: 'Close menu',
   NAVIGATION_TITLE: 'Navigation',
 } as const;
-
 export const DASHBOARD_METRICS_COPY = {
   TOTAL_TITLE: 'Total Tickets',
   TOTAL_DESC: 'All tickets logged in organization',
@@ -30,7 +31,6 @@ export const DASHBOARD_WORKFLOW_COPY = {
   TOTAL_WORKFLOW_TICKETS: 'tickets in workflow',
   NO_WORKFLOWS: 'No active workflows configured for this organization.',
   NO_TICKETS: 'No tickets currently assigned to this workflow.',
-  STAGE_PERCENTAGE: 'of workflow tickets',
 } as const;
 
 export const DASHBOARD_TEAM_COPY = {
@@ -76,9 +76,9 @@ export const COUNTER_QR_COPY = {
     'Print this sign and place it on your service counter for customers to track their items.',
   PRINT_BUTTON: 'Print Signage',
   CLOSE_BUTTON: 'Close',
-  INSTRUCTIONS: 'Scan to Track Your Item',
+  INSTRUCTIONS: 'Scan to track your order',
   SUB_INSTRUCTIONS: 'Enter your ticket code or phone number to view live status and service progress.',
-  FOOTER_BRAND: 'Powered by TrackIt',
+  FOOTER_BRAND_PREFIX: 'Powered by',
 } as const;
 
 export const DASHBOARD_REVENUE_COPY = {

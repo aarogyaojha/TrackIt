@@ -9,6 +9,7 @@ export const SUBSCRIPTION_COPY = {
   UNLIMITED: 'Unlimited',
   LIMIT_WARNING: 'Approaching limit',
   LIMIT_EXCEEDED: 'Limit reached',
+  OVER_LIMIT_BY: 'Over limit by',
   UPGRADE_PROMPT: 'Need higher limits? Contact platform support to upgrade your tier.',
 } as const;
 

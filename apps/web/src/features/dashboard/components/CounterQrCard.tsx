@@ -77,11 +77,11 @@ export function CounterQrCard() {
 
   return (
     <>
-      <Card className="shadow-xs h-full flex flex-col justify-between">
+      <Card className="shadow-xs">
         <CardHeader className="p-6 pb-5 border-b">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <div className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <div className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary-text">
                 <QrCodeIcon className="size-5" />
               </div>
               <CardTitle className="text-xl font-semibold">
@@ -97,10 +97,10 @@ export function CounterQrCard() {
           </CardDescription>
         </CardHeader>
 
-        <CardContent className="p-6 pt-6 flex-1 flex flex-col justify-between">
+        <CardContent className="p-6 pt-6">
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
             {/* QR Code Container */}
-            <div className="p-3 bg-white rounded-xl shadow-xs border border-border/50 shrink-0">
+            <div className="p-3 bg-qr-background rounded-2xl shadow-xs border border-border/50 shrink-0">
               <Image
                 src={qrData.qrCodeDataUrl}
                 alt={`${qrData.organizationName} Tracking QR Code`}
@@ -131,7 +131,7 @@ export function CounterQrCard() {
                   >
                     {copied ? (
                       <>
-                        <CheckIcon className="size-3.5 text-emerald-500" />
+                        <CheckIcon className="size-3.5 text-success" />
                         <span>{COUNTER_QR_COPY.COPIED_BUTTON}</span>
                       </>
                     ) : (

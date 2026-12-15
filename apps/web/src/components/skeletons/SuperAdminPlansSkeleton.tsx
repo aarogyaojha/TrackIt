@@ -7,10 +7,10 @@ export function SuperAdminPlansSkeleton() {
     <div className="space-y-6">
       <div className="space-y-1">
         <Skeleton className="h-8 w-64" />
-        <Skeleton className="h-4 w-96" />
+        <Skeleton className="h-4 w-full max-w-96" />
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-3">
         {[1, 2, 3].map((i) => (
           <Card key={i}>
             <CardHeader className="space-y-2">

@@ -1,4 +1,5 @@
 export const APP_NAME = 'TrackIt';
+export const BRAND_NAME = 'Qevyra';
 
 export const APP_TAGLINE =
   'Multi-tenant ticketing and status-tracking SaaS for service businesses';

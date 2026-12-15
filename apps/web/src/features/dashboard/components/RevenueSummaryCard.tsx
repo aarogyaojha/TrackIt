@@ -54,7 +54,7 @@ export function RevenueSummaryCard({
       <Card className="shadow-xs">
         <CardHeader className="p-6 pb-5 border-b border-border/40">
           <div className="flex items-center gap-2">
-            <WalletIcon className="size-5 text-primary" />
+            <WalletIcon className="size-5 text-primary-text" />
             <CardTitle className="text-xl">
               {DASHBOARD_REVENUE_COPY.OWN_TITLE}
             </CardTitle>
@@ -65,7 +65,7 @@ export function RevenueSummaryCard({
         </CardHeader>
         <CardContent className="p-6 pt-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="rounded-xl border border-border bg-muted/20 p-5 flex items-center justify-between">
+            <div className="rounded-2xl border border-border bg-muted/20 p-5 flex items-center justify-between">
               <div>
                 <p className="text-xs font-medium text-muted-foreground">
                   {DASHBOARD_REVENUE_COPY.OWN_COLLECTED_LABEL}
@@ -74,12 +74,12 @@ export function RevenueSummaryCard({
                   {formatCurrency(revenue.myCollectedAmount)}
                 </p>
               </div>
-              <div className="p-2.5 rounded-xl bg-primary/10 text-primary">
+              <div className="p-2.5 rounded-xl bg-primary/10 text-primary-text">
                 <BanknoteIcon className="size-5" />
               </div>
             </div>
 
-            <div className="rounded-xl border border-border bg-muted/20 p-5 flex items-center justify-between">
+            <div className="rounded-2xl border border-border bg-muted/20 p-5 flex items-center justify-between">
               <div>
                 <p className="text-xs font-medium text-muted-foreground">
                   {DASHBOARD_REVENUE_COPY.OWN_PAYMENTS_COUNT_LABEL}
@@ -103,7 +103,7 @@ export function RevenueSummaryCard({
       <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-6 pb-5 border-b border-border/40">
         <div>
           <div className="flex items-center gap-2">
-            <WalletIcon className="size-5 text-primary" />
+            <WalletIcon className="size-5 text-primary-text" />
             <CardTitle className="text-xl">
               {DASHBOARD_REVENUE_COPY.ALL_TITLE}
             </CardTitle>
@@ -130,12 +130,12 @@ export function RevenueSummaryCard({
 
       <CardContent className="p-6 pt-5">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 lg:gap-6">
-          <div className="rounded-xl border border-border border-l-4 border-l-primary bg-muted/20 p-5 flex flex-col justify-between">
+          <div className="rounded-2xl border border-primary bg-muted/20 p-5 flex flex-col justify-between">
             <div className="flex items-center justify-between">
               <span className="text-sm font-medium text-muted-foreground">
                 {DASHBOARD_REVENUE_COPY.TOTAL_BILLED_TITLE}
               </span>
-              <div className="p-2 rounded-lg bg-primary/10 text-primary">
+              <div className="p-2 rounded-lg bg-primary/10 text-primary-text">
                 <BanknoteIcon className="size-4" />
               </div>
             </div>
@@ -149,7 +149,7 @@ export function RevenueSummaryCard({
             </div>
           </div>
 
-          <div className="rounded-xl border border-border border-l-4 border-l-success bg-muted/20 p-5 flex flex-col justify-between">
+          <div className="rounded-2xl border border-success bg-muted/20 p-5 flex flex-col justify-between">
             <div className="flex items-center justify-between">
               <span className="text-sm font-medium text-muted-foreground">
                 {DASHBOARD_REVENUE_COPY.TOTAL_COLLECTED_TITLE}
@@ -168,7 +168,7 @@ export function RevenueSummaryCard({
             </div>
           </div>
 
-          <div className="rounded-xl border border-border border-l-4 border-l-warning bg-muted/20 p-5 flex flex-col justify-between">
+          <div className="rounded-2xl border border-warning bg-muted/20 p-5 flex flex-col justify-between">
             <div className="flex items-center justify-between">
               <span className="text-sm font-medium text-muted-foreground">
                 {DASHBOARD_REVENUE_COPY.TOTAL_PENDING_TITLE}

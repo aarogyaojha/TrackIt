@@ -1,5 +1,5 @@
 import { HttpStatus, Injectable, Logger } from '@nestjs/common';
-import { render } from '@react-email/render';
+import { render, toPlainText } from '@react-email/render';
 import * as React from 'react';
 import { Resend } from 'resend';
 import { AppException } from '../../common/exceptions/app.exception';
@@ -33,6 +33,7 @@ export class EmailService {
       }
 
       const html = await render(template);
+      const text = toPlainText(html);
       const from = `${this.configService.emailFromName} <${this.configService.emailFromAddress}>`;
 
       const response = await this.resend.emails.send({
@@ -40,6 +41,7 @@ export class EmailService {
         to,
         subject,
         html,
+        text,
       });
 
       if (response.error) {

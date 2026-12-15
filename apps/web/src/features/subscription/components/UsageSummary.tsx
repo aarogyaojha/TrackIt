@@ -86,7 +86,7 @@ export function UsageSummary() {
   };
 
   return (
-    <Card className="shadow-xs h-full flex flex-col justify-between">
+    <Card className="shadow-xs">
       <CardHeader className="p-6 pb-5 border-b">
         <div className="flex items-center justify-between">
           <CardTitle className="text-xl font-semibold">
@@ -105,14 +105,24 @@ export function UsageSummary() {
           {SUBSCRIPTION_COPY.SECTION_DESCRIPTION}
         </CardDescription>
       </CardHeader>
-      <CardContent className="p-6 pt-6 flex-1 flex flex-col justify-between space-y-6">
+      <CardContent className="space-y-4 p-6 pt-5">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {metrics.map((metric) => {
             const hasLimit = typeof metric.limit === 'number' && metric.limit > 0;
             const percentage = hasLimit
-              ? Math.min(100, Math.round((metric.usage / metric.limit) * 100))
+              ? Math.round((metric.usage / metric.limit) * 100)
               : 0;
-            const isNearLimit = hasLimit && percentage >= 90;
+            const barPercentage = Math.min(100, percentage);
+            const isApproachingLimit = hasLimit && percentage >= 80 && percentage < 100;
+            const isLimitReached = hasLimit && percentage === 100;
+            const isOverLimit = hasLimit && percentage > 100;
+            const warningText = isApproachingLimit
+              ? SUBSCRIPTION_COPY.LIMIT_WARNING
+              : isLimitReached
+                ? SUBSCRIPTION_COPY.LIMIT_EXCEEDED
+                : isOverLimit
+                  ? `${SUBSCRIPTION_COPY.OVER_LIMIT_BY} ${metric.usage - metric.limit}`
+                  : null;
 
             const valueText = hasLimit
               ? `${metric.usage} / ${metric.limit}`
@@ -121,14 +131,16 @@ export function UsageSummary() {
             return (
               <div
                 key={metric.id}
-                className="rounded-xl border border-border bg-muted/20 p-5 space-y-4 min-w-0 min-h-[110px] flex flex-col justify-between"
+                className="rounded-2xl border border-border bg-muted/20 p-5 space-y-4 min-w-0"
               >
                 <Progress
-                  value={percentage}
+                  value={barPercentage}
                   className={
-                    isNearLimit
-                      ? '[&_[data-slot=progress-indicator]]:bg-warning'
-                      : ''
+                    isOverLimit
+                      ? '[&_[data-slot=progress-indicator]]:bg-destructive'
+                      : isApproachingLimit || isLimitReached
+                        ? '[&_[data-slot=progress-indicator]]:bg-warning'
+                        : ''
                   }
                 >
                   <div className="flex items-center justify-between gap-2 w-full min-w-0">
@@ -141,9 +153,9 @@ export function UsageSummary() {
                   </div>
                 </Progress>
 
-                {isNearLimit && (
-                  <p className="text-xs text-warning font-medium">
-                    {SUBSCRIPTION_COPY.LIMIT_WARNING} ({percentage}%)
+                {warningText && (
+                  <p className={`text-xs font-medium ${isOverLimit ? 'text-destructive' : 'text-warning'}`}>
+                    {warningText}
                   </p>
                 )}
               </div>
@@ -151,7 +163,7 @@ export function UsageSummary() {
           })}
         </div>
 
-        <div className="rounded-md bg-muted/50 p-3 text-xs text-muted-foreground flex items-center justify-between">
+        <div className="rounded-2xl bg-muted/50 p-3 text-xs text-muted-foreground flex items-center justify-between">
           <span>{SUBSCRIPTION_COPY.UPGRADE_PROMPT}</span>
         </div>
       </CardContent>

@@ -5,7 +5,6 @@ import { ArrowDownIcon, ArrowUpIcon, PlusIcon, Trash2Icon } from 'lucide-react';
 import { toast } from 'sonner';
 import { StatusCategory } from '@trackit/types';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import {
   Dialog,
   DialogContent,
@@ -29,10 +28,10 @@ import { useCreateWorkflow } from '../api/useCreateWorkflow';
 import { useUpdateWorkflow } from '../api/useUpdateWorkflow';
 import { useWorkflow } from '../api/useWorkflow';
 import {
-  STATUS_CATEGORY_BADGE_VARIANTS,
   STATUS_CATEGORY_LABELS,
   WORKFLOW_FORM_COPY,
 } from '../workflows.constants';
+import { StatusBadge } from '@/features/tickets/components/StatusBadge';
 
 export interface WorkflowFormDialogProps {
   open: boolean;
@@ -252,9 +251,10 @@ function WorkflowFormInner({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6 pt-2">
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-1.5 sm:col-span-2">
+    <form onSubmit={handleSubmit} className="flex min-h-0 min-w-0 flex-1 flex-col">
+      <div className="min-h-0 min-w-0 flex-1 space-y-6 overflow-y-auto overflow-x-hidden py-2 pr-1">
+      <div className="grid min-w-0 gap-4 sm:grid-cols-2">
+        <div className="min-w-0 space-y-1.5 sm:col-span-2">
           <Label htmlFor="wf-name" className="text-sm font-medium">
             {WORKFLOW_FORM_COPY.NAME_LABEL}{' '}
             <span className="text-destructive">*</span>
@@ -265,25 +265,28 @@ function WorkflowFormInner({
             value={name}
             onChange={(e) => setName(e.target.value)}
             required
-            className="h-9"
+            className="h-9 w-full min-w-0"
           />
         </div>
 
-        <div className="space-y-1.5 sm:col-span-2">
+        <div className="min-w-0 space-y-1.5 sm:col-span-2">
           <Label htmlFor="wf-desc" className="text-sm font-medium">
-            {WORKFLOW_FORM_COPY.DESCRIPTION_LABEL}
+            {WORKFLOW_FORM_COPY.DESCRIPTION_LABEL}{' '}
+            <span className="text-xs font-normal text-muted-foreground">
+              {WORKFLOW_FORM_COPY.OPTIONAL_LABEL}
+            </span>
           </Label>
           <Input
             id="wf-desc"
             placeholder={WORKFLOW_FORM_COPY.DESCRIPTION_PLACEHOLDER}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="h-9"
+            className="h-9 w-full min-w-0"
           />
         </div>
 
-        <div className="flex items-center justify-between rounded-xl border bg-muted/20 p-4 sm:col-span-2">
-          <div className="space-y-0.5">
+        <div className="flex min-w-0 items-center justify-between gap-3 rounded-2xl border bg-muted/20 p-4 sm:col-span-2">
+          <div className="min-w-0 space-y-0.5">
             <Label
               htmlFor="wf-default"
               className="text-sm font-medium cursor-pointer"
@@ -298,13 +301,14 @@ function WorkflowFormInner({
             id="wf-default"
             checked={isDefault}
             onCheckedChange={setIsDefault}
+            className="shrink-0"
           />
         </div>
       </div>
 
-      <div className="space-y-3.5">
-        <div className="flex items-center justify-between pb-1">
-          <div>
+      <div className="min-w-0 space-y-3.5">
+        <div className="flex min-w-0 flex-col items-stretch gap-3 pb-1 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
             <h4 className="text-sm font-semibold text-foreground">
               {WORKFLOW_FORM_COPY.STAGES_HEADING}
             </h4>
@@ -317,43 +321,41 @@ function WorkflowFormInner({
             variant="outline"
             size="sm"
             onClick={handleAddStage}
-            className="gap-1.5 shrink-0"
+            className="w-full min-w-0 shrink-0 gap-1.5 sm:w-auto"
           >
             <PlusIcon className="h-3.5 w-3.5" />
             {WORKFLOW_FORM_COPY.ADD_STAGE_BUTTON}
           </Button>
         </div>
 
-        <div className="space-y-3.5">
+        <div className="min-w-0 space-y-3.5">
           {statuses.map((status, index) => (
             <div
               key={index}
-              className="rounded-xl border bg-card/60 p-4 space-y-3.5 shadow-xs transition-colors hover:border-foreground/20"
+              className="min-w-0 rounded-2xl border bg-card/60 p-4 space-y-3.5 shadow-xs transition-colors hover:border-foreground/20"
             >
               {/* Stage Card Header */}
-              <div className="flex items-center justify-between pb-2 border-b border-border/50">
-                <div className="flex items-center gap-2.5">
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary text-xs font-semibold">
-                    {index + 1}
-                  </span>
-                  <span className="text-sm font-semibold text-foreground">
-                    {status.name.trim() ||
-                      `${WORKFLOW_FORM_COPY.UNTITLED_STAGE} ${index + 1}`}
-                  </span>
-                  <Badge
-                    variant={STATUS_CATEGORY_BADGE_VARIANTS[status.category]}
-                    className="text-[10px] px-2 py-0.5 font-medium"
-                  >
-                    {STATUS_CATEGORY_LABELS[status.category]}
-                  </Badge>
-                </div>
+              <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 border-b border-border/50 pb-2 sm:flex sm:justify-between">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary-text text-xs font-semibold">
+                  {index + 1}
+                </span>
+                <span className="min-w-0 break-words text-sm font-semibold text-foreground">
+                  {status.name.trim() ||
+                    `${WORKFLOW_FORM_COPY.UNTITLED_STAGE} ${index + 1}`}
+                </span>
+                <StatusBadge
+                  status={status.key}
+                  category={status.category}
+                  label={STATUS_CATEGORY_LABELS[status.category]}
+                />
 
-                <div className="flex items-center gap-1">
+                <div className="col-span-3 flex items-center justify-end gap-1 sm:col-span-1">
                   <Button
                     type="button"
                     variant="ghost"
                     size="icon"
                     className="h-7 w-7 text-muted-foreground hover:text-foreground"
+                    aria-label={WORKFLOW_FORM_COPY.MOVE_UP}
                     onClick={() => handleMoveStage(index, 'up')}
                     disabled={index === 0}
                     title={WORKFLOW_FORM_COPY.MOVE_UP}
@@ -365,6 +367,7 @@ function WorkflowFormInner({
                     variant="ghost"
                     size="icon"
                     className="h-7 w-7 text-muted-foreground hover:text-foreground"
+                    aria-label={WORKFLOW_FORM_COPY.MOVE_DOWN}
                     onClick={() => handleMoveStage(index, 'down')}
                     disabled={index === statuses.length - 1}
                     title={WORKFLOW_FORM_COPY.MOVE_DOWN}
@@ -376,6 +379,7 @@ function WorkflowFormInner({
                     variant="ghost"
                     size="icon"
                     className="h-7 w-7 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                    aria-label={WORKFLOW_FORM_COPY.REMOVE_STAGE}
                     onClick={() => handleRemoveStage(index)}
                     title={WORKFLOW_FORM_COPY.REMOVE_STAGE}
                   >
@@ -385,8 +389,8 @@ function WorkflowFormInner({
               </div>
 
               {/* Internal / Lifecycle Configuration */}
-              <div className="grid gap-3 sm:grid-cols-3">
-                <div className="space-y-1">
+              <div className="grid min-w-0 gap-3 sm:grid-cols-3">
+                <div className="min-w-0 space-y-1">
                   <Label className="text-xs font-medium text-muted-foreground">
                     {WORKFLOW_FORM_COPY.STAGE_NAME_LABEL}{' '}
                     <span className="text-destructive">*</span>
@@ -397,12 +401,12 @@ function WorkflowFormInner({
                     onChange={(e) =>
                       handleUpdateStatusField(index, 'name', e.target.value)
                     }
-                    className="h-9 text-sm"
+                    className="h-9 w-full min-w-0 text-sm"
                     required
                   />
                 </div>
 
-                <div className="space-y-1">
+                <div className="min-w-0 space-y-1">
                   <Label className="text-xs font-medium text-muted-foreground">
                     {WORKFLOW_FORM_COPY.STAGE_KEY_LABEL}{' '}
                     <span className="text-destructive">*</span>
@@ -413,12 +417,12 @@ function WorkflowFormInner({
                     onChange={(e) =>
                       handleUpdateStatusField(index, 'key', e.target.value)
                     }
-                    className="h-9 text-sm font-mono"
+                    className="h-9 w-full min-w-0 text-sm font-mono"
                     required
                   />
                 </div>
 
-                <div className="space-y-1">
+                <div className="min-w-0 space-y-1">
                   <Label className="text-xs font-medium text-muted-foreground">
                     {WORKFLOW_FORM_COPY.STAGE_CATEGORY_LABEL}
                   </Label>
@@ -432,7 +436,7 @@ function WorkflowFormInner({
                       )
                     }
                   >
-                    <SelectTrigger className="h-9 text-xs">
+                    <SelectTrigger className="h-9 w-full min-w-0 text-xs">
                       <SelectValue>
                         {(val: string | null) =>
                           val
@@ -454,8 +458,8 @@ function WorkflowFormInner({
               </div>
 
               {/* Customer Portal Display */}
-              <div className="grid gap-3 sm:grid-cols-2 pt-1 border-t border-border/30">
-                <div className="space-y-1">
+              <div className="grid min-w-0 gap-3 pt-1 border-t border-border/30 sm:grid-cols-2">
+                <div className="min-w-0 space-y-1">
                   <Label className="text-xs font-medium text-muted-foreground">
                     {WORKFLOW_FORM_COPY.STAGE_CUSTOMER_LABEL}
                   </Label>
@@ -471,11 +475,11 @@ function WorkflowFormInner({
                         e.target.value,
                       )
                     }
-                    className="h-8 text-xs"
+                    className="h-8 w-full min-w-0 text-xs"
                   />
                 </div>
 
-                <div className="space-y-1">
+                <div className="min-w-0 space-y-1">
                   <Label className="text-xs font-medium text-muted-foreground">
                     {WORKFLOW_FORM_COPY.STAGE_CUSTOMER_DESC}
                   </Label>
@@ -491,7 +495,7 @@ function WorkflowFormInner({
                         e.target.value,
                       )
                     }
-                    className="h-8 text-xs"
+                    className="h-8 w-full min-w-0 text-xs"
                   />
                 </div>
               </div>
@@ -510,17 +514,19 @@ function WorkflowFormInner({
           </Button>
         </div>
       </div>
+      </div>
 
-      <DialogFooter className="pt-4 border-t border-border/40 gap-2 sm:gap-0">
+      <DialogFooter className="grid shrink-0 grid-cols-2 gap-2 border-t border-border/40 pt-4 sm:flex sm:justify-end sm:gap-2">
         <Button
           type="button"
           variant="outline"
           onClick={onCancel}
           disabled={isSubmitting}
+          className="w-full sm:w-auto"
         >
           {WORKFLOW_FORM_COPY.CANCEL}
         </Button>
-        <Button type="submit" disabled={isSubmitting}>
+        <Button type="submit" disabled={isSubmitting} className="w-full sm:w-auto">
           {isSubmitting
             ? WORKFLOW_FORM_COPY.SUBMIT_SAVING
             : isEditing
@@ -543,7 +549,7 @@ export function WorkflowFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-full sm:max-w-3xl lg:max-w-4xl max-h-[88vh] overflow-y-auto p-6">
+      <DialogContent className="min-h-0 min-w-0 max-h-[90dvh] gap-0 overflow-hidden p-4 sm:max-w-3xl sm:p-6 lg:max-w-4xl">
         <DialogHeader>
           <DialogTitle>
             {isEditing

@@ -71,10 +71,10 @@ export function OrgQrDialog({
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="w-full sm:max-w-md p-6">
+        <DialogContent className="w-[calc(100vw-2rem)] sm:max-w-md p-6">
           <DialogHeader>
             <div className="flex items-center gap-2">
-              <div className="flex size-7 items-center justify-center rounded-md bg-primary/10 text-primary">
+              <div className="flex size-7 items-center justify-center rounded-md bg-primary/10 text-primary-text">
                 <QrCodeIcon className="size-4" />
               </div>
               <DialogTitle className="text-lg font-bold">
@@ -88,7 +88,7 @@ export function OrgQrDialog({
 
           {isLoading ? (
             <div className="flex flex-col items-center py-6 space-y-4">
-              <Skeleton className="size-48 rounded-xl" />
+              <Skeleton className="size-48 rounded-2xl" />
               <Skeleton className="h-9 w-full" />
             </div>
           ) : isError || !qrData ? (
@@ -103,7 +103,7 @@ export function OrgQrDialog({
           ) : (
             <div className="flex flex-col items-center py-2 space-y-4">
               {/* QR Image */}
-              <div className="p-3 bg-white rounded-xl shadow-xs border border-border/50">
+              <div className="rounded-2xl border border-border bg-qr-background p-3">
                 <Image
                   src={qrData.qrCodeDataUrl}
                   alt={`${orgName} Tracking QR`}
@@ -133,7 +133,7 @@ export function OrgQrDialog({
                   >
                     {copied ? (
                       <>
-                        <CheckIcon className="size-3.5 text-emerald-500" />
+                        <CheckIcon className="size-3.5 text-success" />
                         <span>{SUPERADMIN_COPY.ORGANIZATIONS.QR.COPIED_URL}</span>
                       </>
                     ) : (

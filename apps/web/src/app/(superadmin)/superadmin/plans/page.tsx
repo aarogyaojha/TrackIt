@@ -16,7 +16,7 @@ export default function SuperAdminPlansPage() {
 
   if (isError) {
     return (
-      <div className="rounded-lg border border-destructive/20 bg-destructive/10 p-6 text-center text-sm text-destructive">
+      <div className="rounded-2xl border border-destructive/20 bg-destructive/10 p-6 text-center text-sm text-destructive">
         {error?.message || 'Failed to load plans.'}
       </div>
     );
@@ -29,9 +29,9 @@ export default function SuperAdminPlansPage() {
   );
 
   return (
-    <div className="space-y-8">
+    <div className="min-w-0 space-y-8">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
+        <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
           {SUPERADMIN_COPY.PLANS.TITLE}
         </h1>
         <p className="text-sm text-muted-foreground mt-1.5">
@@ -39,7 +39,7 @@ export default function SuperAdminPlansPage() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-3">
         {sortedPlans.map((plan) => (
           <PlanLimitsCard key={plan.tier} plan={plan} />
         ))}

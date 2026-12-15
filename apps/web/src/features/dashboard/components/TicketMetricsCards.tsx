@@ -57,12 +57,12 @@ export function TicketMetricsCards({
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
       {/* Total Tickets */}
-      <Card className="border-l-4 border-l-primary shadow-xs p-6 min-h-[148px] flex flex-col justify-between">
+      <Card className="border-status-received-fg p-6 min-h-[148px] flex flex-col justify-between">
         <CardHeader className="flex flex-row items-center justify-between p-0 pb-3">
           <CardTitle className="text-sm font-medium text-muted-foreground">
             {DASHBOARD_METRICS_COPY.TOTAL_TITLE}
           </CardTitle>
-          <div className="p-2.5 rounded-xl bg-primary/10 text-primary">
+          <div className="p-2.5 rounded-xl bg-status-received-bg text-status-received-fg">
             <TicketIcon className="size-5" />
           </div>
         </CardHeader>
@@ -82,12 +82,12 @@ export function TicketMetricsCards({
       </Card>
 
       {/* Active in Progress */}
-      <Card className="border-l-4 border-l-amber-500 shadow-xs p-6 min-h-[148px] flex flex-col justify-between">
+      <Card className="border-status-progress-fg p-6 min-h-[148px] flex flex-col justify-between">
         <CardHeader className="flex flex-row items-center justify-between p-0 pb-3">
           <CardTitle className="text-sm font-medium text-muted-foreground">
             {DASHBOARD_METRICS_COPY.ACTIVE_TITLE}
           </CardTitle>
-          <div className="p-2.5 rounded-xl bg-amber-500/10 text-amber-500">
+          <div className="p-2.5 rounded-xl bg-status-progress-bg text-status-progress-fg">
             <ClockIcon className="size-5" />
           </div>
         </CardHeader>
@@ -102,12 +102,12 @@ export function TicketMetricsCards({
       </Card>
 
       {/* Completed Tickets */}
-      <Card className="border-l-4 border-l-emerald-500 shadow-xs p-6 min-h-[148px] flex flex-col justify-between">
+      <Card className="border-status-ready-fg p-6 min-h-[148px] flex flex-col justify-between">
         <CardHeader className="flex flex-row items-center justify-between p-0 pb-3">
           <CardTitle className="text-sm font-medium text-muted-foreground">
             {DASHBOARD_METRICS_COPY.COMPLETED_TITLE}
           </CardTitle>
-          <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-500">
+          <div className="p-2.5 rounded-xl bg-status-ready-bg text-status-ready-fg">
             <CheckCircle2Icon className="size-5" />
           </div>
         </CardHeader>
@@ -122,12 +122,12 @@ export function TicketMetricsCards({
       </Card>
 
       {/* Cancelled Tickets */}
-      <Card className="border-l-4 border-l-rose-500 shadow-xs p-6 min-h-[148px] flex flex-col justify-between">
+      <Card className="border-destructive p-6 min-h-[148px] flex flex-col justify-between">
         <CardHeader className="flex flex-row items-center justify-between p-0 pb-3">
           <CardTitle className="text-sm font-medium text-muted-foreground">
             {DASHBOARD_METRICS_COPY.CANCELLED_TITLE}
           </CardTitle>
-          <div className="p-2.5 rounded-xl bg-rose-500/10 text-rose-500">
+          <div className="p-2.5 rounded-xl bg-status-cancelled-bg text-status-cancelled-fg">
             <XCircleIcon className="size-5" />
           </div>
         </CardHeader>

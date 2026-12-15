@@ -18,7 +18,7 @@ export function OrgStatusTabs({
 }: OrgStatusTabsProps) {
   return (
     <Tabs value={value} onValueChange={onChange} className={className}>
-      <TabsList className="grid w-full grid-cols-5 md:w-auto md:inline-grid">
+      <TabsList className="grid w-full max-w-full grid-cols-5 xl:inline-grid xl:w-auto">
         <TabsTrigger value="ALL">
           {SUPERADMIN_COPY.ORGANIZATIONS.TABS.ALL}
         </TabsTrigger>
