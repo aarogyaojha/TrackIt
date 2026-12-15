@@ -23,6 +23,7 @@
     "seed:superadmin": "ts-node src/scripts/seed-superadmin.ts",
     "seed:users": "ts-node src/scripts/seed-users.ts",
     "seed:tickets": "ts-node src/scripts/seed-tickets.ts",
+    "seed:analytics": "ts-node src/scripts/seed-analytics.ts",
     "backfill:workflows": "ts-node src/scripts/backfill-workflows.ts"
   },
   "dependencies": {
