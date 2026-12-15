@@ -19,7 +19,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { UsersIcon } from 'lucide-react';
-import { DASHBOARD_TEAM_COPY } from '../dashboard.constants';
+import { DASHBOARD_ANALYTICS_COPY, DASHBOARD_TEAM_COPY } from '../dashboard.constants';
 import { formatCurrency, formatRoleName } from '@/lib/utils';
 
 interface TeamPerformanceCardProps {
@@ -61,6 +61,9 @@ export function TeamPerformanceCard({
             <CardTitle className="text-xl">
               {DASHBOARD_TEAM_COPY.TITLE}
             </CardTitle>
+            <Badge variant="outline" className="text-xs">
+              {DASHBOARD_ANALYTICS_COPY.SCOPE_BADGE_ALL_TIME}
+            </Badge>
           </div>
           <CardDescription className="mt-1 text-sm">
             {DASHBOARD_TEAM_COPY.DESCRIPTION}

@@ -50,9 +50,10 @@ import {
   AnalyticsRangePreset,
   formatAnalyticsBucketLabel,
   formatAnalyticsDelta,
-  parseAnalyticsRangePreset,
-  resolveAnalyticsQueryFromPreset,
+  ResolvedDateRange,
+  resolveDateRangeFromUrl,
 } from '../utils/analytics.utils';
+import { DateRangeFilter } from './DateRangeFilter';
 
 const VOLUME_CHART_CONFIG: ChartConfig = {
   created: {
@@ -73,8 +74,9 @@ const COLLECTIONS_CHART_CONFIG: ChartConfig = {
 };
 
 interface DashboardAnalyticsViewProps {
-  preset: AnalyticsRangePreset;
-  onPresetChange: (preset: AnalyticsRangePreset) => void;
+  resolvedRange: ResolvedDateRange;
+  onSelectPreset: (preset: Exclude<AnalyticsRangePreset, 'custom'>) => void;
+  onApplyCustomRange: (from: string, to: string) => void;
   data?: TicketAnalyticsResponse;
   isLoading: boolean;
   isError: boolean;
@@ -83,8 +85,9 @@ interface DashboardAnalyticsViewProps {
 }
 
 export function DashboardAnalyticsView({
-  preset,
-  onPresetChange,
+  resolvedRange,
+  onSelectPreset,
+  onApplyCustomRange,
   data,
   isLoading,
   isError,
@@ -96,7 +99,7 @@ export function DashboardAnalyticsView({
   const [volumeTableMode, setVolumeTableMode] = React.useState(false);
   const [collectionsTableMode, setCollectionsTableMode] = React.useState(false);
 
-  const bucket = data?.range.bucket ?? (preset === '90d' ? 'week' : 'day');
+  const bucket = data?.range.bucket ?? resolvedRange.bucket;
   const series = React.useMemo(
     () =>
       (data?.series ?? []).map((point) => ({
@@ -181,28 +184,11 @@ export function DashboardAnalyticsView({
           </p>
         </div>
 
-        <div
-          role="group"
-          aria-label={DASHBOARD_ANALYTICS_COPY.RANGE_GROUP_LABEL}
-          className="flex flex-wrap items-center gap-2"
-        >
-          {DASHBOARD_ANALYTICS_COPY.PRESETS.map((item) => {
-            const isActive = preset === item.value;
-            return (
-              <Button
-                key={item.value}
-                type="button"
-                variant={isActive ? 'default' : 'outline'}
-                size="sm"
-                aria-pressed={isActive}
-                onClick={() => onPresetChange(item.value)}
-                className="min-h-11 px-4"
-              >
-                {item.label}
-              </Button>
-            );
-          })}
-        </div>
+        <DateRangeFilter
+          resolvedRange={resolvedRange}
+          onSelectPreset={onSelectPreset}
+          onApplyCustomRange={onApplyCustomRange}
+        />
       </div>
 
       {/* Period-over-period KPI cards */}
@@ -568,21 +554,44 @@ export function DashboardAnalyticsSection() {
   const searchParams = useSearchParams();
   const permissions = usePermissions();
 
-  const preset = parseAnalyticsRangePreset(searchParams.get('range'));
-  const queryParams = React.useMemo(
-    () => resolveAnalyticsQueryFromPreset(preset, ANALYTICS_DEFAULT_TIMEZONE),
-    [preset],
+  const rangeParam = searchParams.get('range');
+  const fromParam = searchParams.get('from');
+  const toParam = searchParams.get('to');
+
+  const resolvedRange = React.useMemo(
+    () =>
+      resolveDateRangeFromUrl(
+        { range: rangeParam, from: fromParam, to: toParam },
+        ANALYTICS_DEFAULT_TIMEZONE,
+      ),
+    [rangeParam, fromParam, toParam],
   );
 
   const { data, isLoading, isError, refetch } = useDashboardAnalytics({
-    ...queryParams,
+    from: resolvedRange.from,
+    to: resolvedRange.to,
+    bucket: resolvedRange.bucket,
+    timezone: resolvedRange.timezone,
     enabled: permissions.canViewTickets,
   });
 
-  const handlePresetChange = React.useCallback(
-    (nextPreset: AnalyticsRangePreset) => {
+  const handleSelectPreset = React.useCallback(
+    (nextPreset: Exclude<AnalyticsRangePreset, 'custom'>) => {
       const next = new URLSearchParams(searchParams.toString());
       next.set('range', nextPreset);
+      next.delete('from');
+      next.delete('to');
+      router.replace(`${pathname}?${next.toString()}`, { scroll: false });
+    },
+    [pathname, router, searchParams],
+  );
+
+  const handleApplyCustomRange = React.useCallback(
+    (from: string, to: string) => {
+      const next = new URLSearchParams(searchParams.toString());
+      next.set('range', 'custom');
+      next.set('from', from);
+      next.set('to', to);
       router.replace(`${pathname}?${next.toString()}`, { scroll: false });
     },
     [pathname, router, searchParams],
@@ -594,8 +603,9 @@ export function DashboardAnalyticsSection() {
 
   return (
     <DashboardAnalyticsView
-      preset={preset}
-      onPresetChange={handlePresetChange}
+      resolvedRange={resolvedRange}
+      onSelectPreset={handleSelectPreset}
+      onApplyCustomRange={handleApplyCustomRange}
       data={data}
       isLoading={isLoading}
       isError={isError}

@@ -18,7 +18,7 @@ import {
 } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatCurrency } from '@/lib/utils';
-import { DASHBOARD_REVENUE_COPY } from '../dashboard.constants';
+import { DASHBOARD_ANALYTICS_COPY, DASHBOARD_REVENUE_COPY } from '../dashboard.constants';
 
 interface RevenueSummaryCardProps {
   revenue?: RevenueDashboardSummary | null;
@@ -58,6 +58,9 @@ export function RevenueSummaryCard({
             <CardTitle className="text-xl">
               {DASHBOARD_REVENUE_COPY.OWN_TITLE}
             </CardTitle>
+            <Badge variant="outline" className="text-xs">
+              {DASHBOARD_ANALYTICS_COPY.SCOPE_BADGE_ALL_TIME}
+            </Badge>
           </div>
           <CardDescription className="mt-1 text-sm">
             {DASHBOARD_REVENUE_COPY.OWN_DESCRIPTION}
@@ -107,6 +110,9 @@ export function RevenueSummaryCard({
             <CardTitle className="text-xl">
               {DASHBOARD_REVENUE_COPY.ALL_TITLE}
             </CardTitle>
+            <Badge variant="outline" className="text-xs">
+              {DASHBOARD_ANALYTICS_COPY.SCOPE_BADGE_ALL_TIME}
+            </Badge>
           </div>
           <CardDescription className="mt-1 text-sm">
             {DASHBOARD_REVENUE_COPY.ALL_DESCRIPTION}

@@ -17,6 +17,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { useSubscriptionUsage } from '../api/useSubscriptionUsage';
 import { SUBSCRIPTION_COPY } from '../subscription.constants';
+import { DASHBOARD_ANALYTICS_COPY } from '@/features/dashboard/dashboard.constants';
 
 export function UsageSummary() {
   const { data: subscription, isPending, isError } = useSubscriptionUsage();
@@ -88,10 +89,15 @@ export function UsageSummary() {
   return (
     <Card className="shadow-xs">
       <CardHeader className="p-6 pb-5 border-b">
-        <div className="flex items-center justify-between">
-          <CardTitle className="text-xl font-semibold">
-            {SUBSCRIPTION_COPY.SECTION_TITLE}
-          </CardTitle>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <CardTitle className="text-xl font-semibold">
+              {SUBSCRIPTION_COPY.SECTION_TITLE}
+            </CardTitle>
+            <Badge variant="outline" className="text-xs">
+              {DASHBOARD_ANALYTICS_COPY.SCOPE_BADGE_CURRENT}
+            </Badge>
+          </div>
           <div className="flex items-center gap-2">
             <span className="text-xs text-muted-foreground">
               {SUBSCRIPTION_COPY.CURRENT_PLAN}:

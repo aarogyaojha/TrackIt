@@ -4,6 +4,7 @@
 import * as React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { TicketAnalyticsResponse } from '@trackit/types';
+import { ResolvedDateRange } from '../utils/analytics.utils';
 import { DashboardAnalyticsView } from './DashboardAnalyticsSection';
 
 jest.mock('recharts', () => {
@@ -22,6 +23,17 @@ jest.mock('recharts', () => {
     Legend: () => null,
   };
 });
+
+const sampleResolvedRange: ResolvedDateRange = {
+  preset: '7d',
+  from: '2026-12-09',
+  to: '2026-12-15',
+  previousFrom: '2026-12-02',
+  previousTo: '2026-12-08',
+  bucket: 'day',
+  timezone: 'Asia/Kathmandu',
+  totalDays: 7,
+};
 
 const emptyAnalyticsData: TicketAnalyticsResponse = {
   range: {
@@ -45,8 +57,9 @@ describe('DashboardAnalyticsView', () => {
   it('renders empty state and omits collections card when collections is undefined', () => {
     render(
       <DashboardAnalyticsView
-        preset="7d"
-        onPresetChange={jest.fn()}
+        resolvedRange={sampleResolvedRange}
+        onSelectPreset={jest.fn()}
+        onApplyCustomRange={jest.fn()}
         data={emptyAnalyticsData}
         isLoading={false}
         isError={false}
@@ -57,14 +70,16 @@ describe('DashboardAnalyticsView', () => {
 
     expect(screen.getByText('No ticket activity in this range')).toBeTruthy();
     expect(screen.queryByText('Collected (payments received)')).toBeNull();
+    expect(screen.getByText('Dec 9 to Dec 15, 2026')).toBeTruthy();
   });
 
   it('renders error state with retry button and triggers onRetry', () => {
     const onRetry = jest.fn();
     render(
       <DashboardAnalyticsView
-        preset="30d"
-        onPresetChange={jest.fn()}
+        resolvedRange={sampleResolvedRange}
+        onSelectPreset={jest.fn()}
+        onApplyCustomRange={jest.fn()}
         data={undefined}
         isLoading={false}
         isError={true}
@@ -81,8 +96,9 @@ describe('DashboardAnalyticsView', () => {
   it('toggles between chart and table view when data is present', () => {
     render(
       <DashboardAnalyticsView
-        preset="7d"
-        onPresetChange={jest.fn()}
+        resolvedRange={sampleResolvedRange}
+        onSelectPreset={jest.fn()}
+        onApplyCustomRange={jest.fn()}
         data={{
           ...emptyAnalyticsData,
           kpis: {

@@ -10,9 +10,10 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ActivityIcon, ArrowRightIcon } from 'lucide-react';
-import { DASHBOARD_ACTIVITY_COPY } from '../dashboard.constants';
+import { DASHBOARD_ACTIVITY_COPY, DASHBOARD_ANALYTICS_COPY } from '../dashboard.constants';
 import { STATUS_CATEGORY_LABELS } from '@/features/workflows/workflows.constants';
 import { ROUTES } from '@/constants/app.constants';
 import { StatusBadge } from '@/features/tickets/components/StatusBadge';
@@ -55,6 +56,9 @@ export function RecentActivityCard({
             <CardTitle className="text-xl">
               {DASHBOARD_ACTIVITY_COPY.TITLE}
             </CardTitle>
+            <Badge variant="outline" className="text-xs">
+              {DASHBOARD_ANALYTICS_COPY.SCOPE_BADGE_CURRENT}
+            </Badge>
           </div>
           <CardDescription className="mt-1 text-sm">
             {DASHBOARD_ACTIVITY_COPY.DESCRIPTION}

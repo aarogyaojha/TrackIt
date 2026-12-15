@@ -18,7 +18,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { GitBranchIcon } from 'lucide-react';
-import { DASHBOARD_WORKFLOW_COPY } from '../dashboard.constants';
+import { DASHBOARD_ANALYTICS_COPY, DASHBOARD_WORKFLOW_COPY } from '../dashboard.constants';
 import { STATUS_CATEGORY_LABELS } from '@/features/workflows/workflows.constants';
 import { StatusBadge } from '@/features/tickets/components/StatusBadge';
 
@@ -106,6 +106,9 @@ export function WorkflowStagesCard({
             <CardTitle className="text-xl">
               {DASHBOARD_WORKFLOW_COPY.TITLE}
             </CardTitle>
+            <Badge variant="outline" className="text-xs">
+              {DASHBOARD_ANALYTICS_COPY.SCOPE_BADGE_CURRENT}
+            </Badge>
             {currentWorkflow.isDefault && (
               <Badge variant="outline" className="text-xs">
                 {DASHBOARD_WORKFLOW_COPY.DEFAULT_BADGE}
