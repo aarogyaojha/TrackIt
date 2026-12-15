@@ -1,13 +1,11 @@
 import * as React from 'react';
+import { Heading, Section, Text } from '@react-email/components';
 import {
-  Html,
-  Head,
-  Body,
-  Container,
-  Heading,
-  Text,
-  Section,
-} from '@react-email/components';
+  APP_NAME,
+  EMAIL_FONT_STACK,
+  EMAIL_THEME,
+} from '../email.theme';
+import { EmailLayout } from './email-layout.template';
 
 export interface OtpVerificationTemplateProps {
   name?: string;
@@ -19,94 +17,86 @@ export const OtpVerificationTemplate: React.FC<OtpVerificationTemplateProps> = (
   name = 'User',
   otp,
   expiryMinutes = 10,
-}) => {
-  return (
-    <Html>
-      <Head />
-      <Body
+}) => (
+  <EmailLayout
+    preview={`Your ${APP_NAME} email verification code is inside.`}
+    reasonReceived="You received this email because this address was used to create an account."
+  >
+    <Heading
+      className="email-heading"
+      style={{
+        color: EMAIL_THEME.light.text,
+        fontFamily: EMAIL_FONT_STACK,
+        fontSize: '24px',
+        fontWeight: 700,
+        lineHeight: 1.3,
+        margin: '0 0 20px',
+      }}
+    >
+      Verify your email
+    </Heading>
+    <Text
+      className="email-text"
+      style={{
+        color: EMAIL_THEME.light.text,
+        fontFamily: EMAIL_FONT_STACK,
+        fontSize: '16px',
+        lineHeight: 1.6,
+        margin: '0 0 16px',
+      }}
+    >
+      Hello {name},
+    </Text>
+    <Text
+      className="email-text"
+      style={{
+        color: EMAIL_THEME.light.text,
+        fontFamily: EMAIL_FONT_STACK,
+        fontSize: '16px',
+        lineHeight: 1.6,
+        margin: '0 0 24px',
+      }}
+    >
+      Use this code to finish setting up your {APP_NAME} account.
+    </Text>
+    <Section
+      className="email-code"
+      style={{
+        backgroundColor: EMAIL_THEME.light.codeBackground,
+        border: `1px solid ${EMAIL_THEME.light.border}`,
+        borderRadius: '12px',
+        margin: '0 0 24px',
+        padding: '20px 16px',
+        textAlign: 'center',
+      }}
+    >
+      <Text
+        className="email-heading"
         style={{
-          fontFamily:
-            '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
-          backgroundColor: '#f6f9fc',
+          color: EMAIL_THEME.light.text,
+          fontFamily: EMAIL_FONT_STACK,
+          fontSize: '32px',
+          fontWeight: 700,
+          letterSpacing: '6px',
+          lineHeight: 1.3,
           margin: 0,
-          padding: '24px 0',
         }}
       >
-        <Container
-          style={{
-            backgroundColor: '#ffffff',
-            border: '1px solid #e2e8f0',
-            borderRadius: '8px',
-            padding: '32px',
-            maxWidth: '560px',
-            margin: '0 auto',
-          }}
-        >
-          <Heading
-            style={{
-              fontSize: '24px',
-              fontWeight: 700,
-              color: '#0f172a',
-              marginBottom: '16px',
-            }}
-          >
-            Verify Your Email
-          </Heading>
-          <Text
-            style={{
-              fontSize: '16px',
-              lineHeight: '24px',
-              color: '#334155',
-              marginBottom: '24px',
-            }}
-          >
-            Hello {name},
-          </Text>
-          <Text
-            style={{
-              fontSize: '16px',
-              lineHeight: '24px',
-              color: '#334155',
-              marginBottom: '24px',
-            }}
-          >
-            Thank you for registering with TrackIt. Please use the following
-            verification code to complete your registration:
-          </Text>
-          <Section
-            style={{
-              backgroundColor: '#f1f5f9',
-              borderRadius: '6px',
-              padding: '16px',
-              textAlign: 'center',
-              marginBottom: '24px',
-            }}
-          >
-            <Text
-              style={{
-                fontSize: '32px',
-                fontWeight: 800,
-                letterSpacing: '6px',
-                color: '#0f172a',
-                margin: 0,
-              }}
-            >
-              {otp}
-            </Text>
-          </Section>
-          <Text
-            style={{
-              fontSize: '14px',
-              lineHeight: '20px',
-              color: '#64748b',
-              marginBottom: '8px',
-            }}
-          >
-            This code will expire in {expiryMinutes} minutes. If you did not
-            request this code, you can safely ignore this email.
-          </Text>
-        </Container>
-      </Body>
-    </Html>
-  );
-};
+        {otp}
+      </Text>
+    </Section>
+    <Text
+      className="email-muted"
+      style={{
+        color: EMAIL_THEME.light.muted,
+        fontFamily: EMAIL_FONT_STACK,
+        fontSize: '14px',
+        lineHeight: 1.6,
+        margin: 0,
+      }}
+    >
+      This code expires in {expiryMinutes} minutes. If you did not request it,
+      you can ignore this email.
+    </Text>
+  </EmailLayout>
+);
