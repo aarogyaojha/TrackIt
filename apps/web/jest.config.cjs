@@ -1,7 +1,10 @@
 module.exports = {
   rootDir: ".",
   testEnvironment: "node",
-  testMatch: ["<rootDir>/src/**/*.spec.ts"],
+  testMatch: ["<rootDir>/src/**/*.spec.ts", "<rootDir>/src/**/*.spec.tsx"],
+  moduleNameMapper: {
+    "^@/(.*)$": "<rootDir>/src/$1",
+  },
   transform: {
     "^.+\\.(t|j)sx?$": [
       "@swc/jest",

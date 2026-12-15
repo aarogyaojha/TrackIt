@@ -100,3 +100,37 @@ export const DASHBOARD_REVENUE_COPY = {
   OWN_COLLECTED_LABEL: 'Amount Collected by You',
   OWN_PAYMENTS_COUNT_LABEL: 'Recorded Payment Updates',
 } as const;
+
+export const DASHBOARD_ANALYTICS_COPY = {
+  SECTION_TITLE: 'Ticket & Collection Trends',
+  SECTION_DESCRIPTION:
+    'Period-over-period throughput and payment activity in Nepal Time (Asia/Kathmandu).',
+  RANGE_GROUP_LABEL: 'Analytics date range',
+  PRESETS: [
+    { value: '7d', label: '7 days' },
+    { value: '30d', label: '30 days' },
+    { value: '90d', label: '90 days' },
+  ] as const,
+  KPI_CREATED_TITLE: 'Created',
+  KPI_COMPLETED_TITLE: 'Completed',
+  KPI_CANCELLED_TITLE: 'Cancelled',
+  KPI_COMPLETION_RATE_TITLE: 'Completion Rate',
+  KPI_COMPLETION_RATE_DESC: 'Cohort of tickets created in period',
+  CHART_VOLUME_TITLE: 'Tickets Created vs Completed',
+  CHART_VOLUME_DESC: 'Daily or weekly ticket intake compared with completions',
+  CHART_COLLECTIONS_TITLE: 'Collected (payments received)',
+  CHART_COLLECTIONS_DESC: 'Positive payment inflows recorded in the selected range',
+  SERIES_CREATED_LABEL: 'Created',
+  SERIES_COMPLETED_LABEL: 'Completed',
+  SERIES_COLLECTED_LABEL: 'Collected (payments received)',
+  VIEW_AS_TABLE: 'View as table',
+  VIEW_AS_CHART: 'View as chart',
+  TABLE_DATE_HEADER: 'Period',
+  EMPTY_VOLUME_TITLE: 'No ticket activity in this range',
+  EMPTY_VOLUME_DESC: 'No tickets were created or completed during the selected period.',
+  EMPTY_COLLECTIONS_TITLE: 'No payments recorded in this range',
+  EMPTY_COLLECTIONS_DESC: 'No positive payment inflows were recorded during the selected period.',
+  ERROR_TITLE: 'Unable to load analytics',
+  ERROR_DESC: 'Something went wrong while fetching analytics data.',
+  RETRY_BUTTON: 'Retry',
+} as const;

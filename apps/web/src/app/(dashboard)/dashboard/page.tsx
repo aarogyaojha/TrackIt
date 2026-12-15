@@ -12,6 +12,7 @@ import { UsageSummary } from '@/features/subscription/components/UsageSummary';
 import { CounterQrCard } from '@/features/dashboard/components/CounterQrCard';
 import { TicketMetricsCards } from '@/features/dashboard/components/TicketMetricsCards';
 import { RevenueSummaryCard } from '@/features/dashboard/components/RevenueSummaryCard';
+import { DashboardAnalyticsSection } from '@/features/dashboard/components/DashboardAnalyticsSection';
 import { WorkflowStagesCard } from '@/features/dashboard/components/WorkflowStagesCard';
 import { TeamPerformanceCard } from '@/features/dashboard/components/TeamPerformanceCard';
 import { RecentActivityCard } from '@/features/dashboard/components/RecentActivityCard';
@@ -71,6 +72,13 @@ export default function DashboardPage() {
             isLoading={isLoading}
           />
         )}
+
+      {/* Ticket & Collection Trends Analytics (Gated by canViewTickets) */}
+      {permissions.canViewTickets && (
+        <React.Suspense fallback={null}>
+          <DashboardAnalyticsSection />
+        </React.Suspense>
+      )}
 
       {/* Workflow Stage Pipeline & Recent Activity (Gated by canViewTickets) */}
       {permissions.canViewTickets && (
