@@ -33,6 +33,8 @@ export interface StatusUpdateControlProps {
   compact?: boolean;
 }
 
+const STATUS_CONTROL_TAP_TARGET = 'h-11 min-h-11 sm:h-11 sm:min-h-11';
+
 interface StatusOption {
   value: string;
   label: string;
@@ -215,7 +217,7 @@ export function StatusUpdateControl({
             disabled={missingPriceForDelivery || isPending}
             variant="tonal"
             size={compact ? 'sm' : 'default'}
-            className={compact ? 'ticket-card-advance min-w-0 flex-1' : undefined}
+            className={`${STATUS_CONTROL_TAP_TARGET} ${compact ? 'ticket-card-advance min-w-0 flex-1' : ''}`}
           >
             <ArrowRightIcon className="mr-1.5 size-4" />
             {isPending
@@ -233,6 +235,7 @@ export function StatusUpdateControl({
             onClick={() => setCancelDialogOpen(true)}
             disabled={isPending}
             size={compact ? 'sm' : 'default'}
+            className={STATUS_CONTROL_TAP_TARGET}
           >
             <BanIcon className="mr-1.5 size-4" />
             {TICKET_DETAIL_COPY.CANCEL_TICKET}
@@ -257,12 +260,12 @@ export function StatusUpdateControl({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={isPending}>
+            <AlertDialogCancel disabled={isPending} className={STATUS_CONTROL_TAP_TARGET}>
               {TICKET_DETAIL_COPY.KEEP_TICKET}
             </AlertDialogCancel>
             <AlertDialogAction
               disabled={isPending}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className={`${STATUS_CONTROL_TAP_TARGET} bg-destructive text-destructive-foreground hover:bg-destructive/90`}
               onClick={(event) => {
                 event.preventDefault();
                 if (cancelOption) handleUpdate(cancelOption);

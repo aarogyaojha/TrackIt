@@ -103,7 +103,7 @@ export function OrgQrDialog({
           ) : (
             <div className="flex flex-col items-center py-2 space-y-4">
               {/* QR Image */}
-              <div className="rounded-2xl border border-border bg-white p-3">
+              <div className="rounded-2xl border border-border bg-qr-background p-3">
                 <Image
                   src={qrData.qrCodeDataUrl}
                   alt={`${orgName} Tracking QR`}

@@ -7,17 +7,17 @@ import { cn } from '@/lib/utils';
 
 export function AuthBrandPanel() {
   return (
-    <aside className="relative hidden min-w-0 items-center justify-center overflow-hidden bg-brand-gradient p-10 text-white lg:flex xl:p-16">
+    <aside className="relative hidden min-w-0 items-center justify-center overflow-hidden bg-brand-gradient p-10 text-primary-foreground lg:flex xl:p-16">
       <div className="relative z-10 w-full max-w-lg space-y-10">
         <Logo
           name={APP_NAME}
           className={cn(
-            'text-xl text-white',
-            '[&>span:first-child]:border-white/30 [&>span:first-child]:bg-white/15',
+            'text-xl text-primary-foreground',
+            '[&>span:first-child]:border-primary-foreground/30 [&>span:first-child]:bg-primary-foreground/15',
           )}
         />
         <div className="space-y-4">
-          <p className="text-sm font-medium text-white/80">
+          <p className="text-sm font-medium text-primary-foreground/80">
             {LANDING_COPY.AUTH_PANEL_ATTRIBUTION}
           </p>
           <h2 className="font-heading text-2xl font-semibold leading-tight xl:text-3xl">
@@ -44,10 +44,10 @@ export function AuthBrandPanel() {
             {LANDING_COPY.SAMPLE_ITEM}
           </p>
         </div>
-        <p className="-mt-6 text-sm text-white/85">{LANDING_COPY.AUTH_PANEL_NOTE}</p>
+        <p className="-mt-6 text-sm text-primary-foreground/85">{LANDING_COPY.AUTH_PANEL_NOTE}</p>
       </div>
-      <div aria-hidden="true" className="absolute -right-24 -top-24 size-80 rounded-full border border-white/10" />
-      <div aria-hidden="true" className="absolute -bottom-40 -left-24 size-[28rem] rounded-full border border-white/10" />
+      <div aria-hidden="true" className="absolute -right-24 -top-24 size-80 rounded-full border border-primary-foreground/10" />
+      <div aria-hidden="true" className="absolute -bottom-40 -left-24 size-[28rem] rounded-full border border-primary-foreground/10" />
     </aside>
   );
 }

@@ -24,6 +24,8 @@
   --color-chart-2: var(--chart-2);
   --color-chart-1: var(--chart-1);
   --color-ring: var(--ring);
+  --color-overlay: var(--overlay);
+  --color-qr-background: var(--qr-background);
   --color-input: var(--input);
   --color-placeholder: var(--placeholder);
   --color-border: var(--border);
@@ -109,6 +111,8 @@
   --input: #857FA8;
   --placeholder: #6B6B8A;
   --ring: #7C3AED;
+  --overlay: #12123A;
+  --qr-background: #FFFFFF;
   --chart-1: #8B3DF0;
   --chart-2: #4F46E5;
   --chart-3: #B45309;
@@ -223,6 +227,8 @@
   --input: #6666AD;
   --placeholder: #8A88AE;
   --ring: #A78BFA;
+  --overlay: #000000;
+  --qr-background: #FFFFFF;
   --chart-1: #A78BFA;
   --chart-2: #818CF8;
   --chart-3: #FBBF24;
@@ -270,6 +276,12 @@
   html {
     @apply font-sans;
     scroll-behavior: smooth;
+  }
+
+  a:not([class*="focus-visible"]):focus-visible,
+  summary:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
   }
 
   h1,

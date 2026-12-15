@@ -128,7 +128,7 @@ export function SuperAdminOrgQrCard({
         <CardContent className="min-w-0 p-5 pt-5 sm:p-6">
           <div className="flex min-w-0 flex-col items-center gap-6 lg:flex-row lg:items-start">
             {/* QR Code Container */}
-            <div className="shrink-0 rounded-2xl border border-border bg-white p-4">
+            <div className="shrink-0 rounded-2xl border border-border bg-qr-background p-4">
               <Image
                 src={qrData.qrCodeDataUrl}
                 alt={`${orgName} Tracking QR Code`}

@@ -145,6 +145,7 @@ export function WorkflowList({
                         variant="ghost"
                         size="icon"
                         className="h-8 w-8"
+                        aria-label={WORKFLOW_TABLE_HEADERS.EDIT_ACTION}
                         onClick={() => onEdit(wf.id)}
                         title={WORKFLOW_TABLE_HEADERS.EDIT_ACTION}
                       >
@@ -158,6 +159,7 @@ export function WorkflowList({
                               variant="ghost"
                               size="icon"
                               className="h-8 w-8 text-destructive hover:text-destructive"
+                              aria-label={WORKFLOW_TABLE_HEADERS.DELETE_ACTION}
                               disabled={isDeleting}
                               title={WORKFLOW_TABLE_HEADERS.DELETE_ACTION}
                             >

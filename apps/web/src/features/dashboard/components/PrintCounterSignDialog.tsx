@@ -64,7 +64,7 @@ export function PrintCounterSignDialog({
           </div>
 
           {/* QR Code Container */}
-          <div className="inline-flex flex-col items-center rounded-2xl border border-border bg-white p-4">
+          <div className="inline-flex flex-col items-center rounded-2xl border border-border bg-qr-background p-4">
             <Image
               src={qrCodeDataUrl}
               alt={`${orgName} Tracking QR Code`}

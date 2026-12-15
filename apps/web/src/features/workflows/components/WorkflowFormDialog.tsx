@@ -355,6 +355,7 @@ function WorkflowFormInner({
                     variant="ghost"
                     size="icon"
                     className="h-7 w-7 text-muted-foreground hover:text-foreground"
+                    aria-label={WORKFLOW_FORM_COPY.MOVE_UP}
                     onClick={() => handleMoveStage(index, 'up')}
                     disabled={index === 0}
                     title={WORKFLOW_FORM_COPY.MOVE_UP}
@@ -366,6 +367,7 @@ function WorkflowFormInner({
                     variant="ghost"
                     size="icon"
                     className="h-7 w-7 text-muted-foreground hover:text-foreground"
+                    aria-label={WORKFLOW_FORM_COPY.MOVE_DOWN}
                     onClick={() => handleMoveStage(index, 'down')}
                     disabled={index === statuses.length - 1}
                     title={WORKFLOW_FORM_COPY.MOVE_DOWN}
@@ -377,6 +379,7 @@ function WorkflowFormInner({
                     variant="ghost"
                     size="icon"
                     className="h-7 w-7 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                    aria-label={WORKFLOW_FORM_COPY.REMOVE_STAGE}
                     onClick={() => handleRemoveStage(index)}
                     title={WORKFLOW_FORM_COPY.REMOVE_STAGE}
                   >

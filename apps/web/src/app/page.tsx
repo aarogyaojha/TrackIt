@@ -195,12 +195,12 @@ export default function Home() {
         </RevealSection>
 
         <RevealSection className="px-4 py-16 sm:px-6 md:py-24">
-          <div className="mx-auto flex w-full max-w-[1200px] min-w-0 flex-col items-start gap-6 rounded-2xl bg-brand-gradient p-6 text-white sm:p-10 md:flex-row md:items-center md:justify-between md:p-12">
+          <div className="mx-auto flex w-full max-w-[1200px] min-w-0 flex-col items-start gap-6 rounded-2xl bg-brand-gradient p-6 text-primary-foreground sm:p-10 md:flex-row md:items-center md:justify-between md:p-12">
             <div className="max-w-2xl">
               <h2 className="font-heading text-2xl font-semibold tracking-tight sm:text-3xl">
                 {LANDING_COPY.FINAL_TITLE}
               </h2>
-              <p className="mt-3 text-base leading-7 text-white/85">
+              <p className="mt-3 text-base leading-7 text-primary-foreground/85">
                 {LANDING_COPY.FINAL_DESCRIPTION}
               </p>
             </div>
@@ -208,7 +208,7 @@ export default function Home() {
               href={ROUTES.REGISTER}
               className={cn(
                 buttonVariants({ variant: 'default', size: 'lg' }),
-                'shrink-0 bg-white text-primary hover:bg-white/90',
+                'shrink-0 bg-primary-foreground text-primary hover:bg-primary-foreground/90',
               )}
             >
               {MARKETING_NAV_COPY.BOOK_DEMO}

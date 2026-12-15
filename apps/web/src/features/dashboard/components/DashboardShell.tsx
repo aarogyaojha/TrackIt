@@ -129,7 +129,7 @@ export function DashboardShell({
         <div className="fixed inset-0 z-50 md:hidden">
           {/* Backdrop overlay */}
           <div
-            className={`fixed inset-0 bg-black/50 backdrop-blur-xs transition-opacity duration-[var(--motion-fast)] ${mobileOpen ? 'animate-in fade-in-0 opacity-100' : 'pointer-events-none opacity-0'}`}
+            className={`fixed inset-0 bg-overlay/50 backdrop-blur-xs transition-opacity duration-[var(--motion-fast)] ${mobileOpen ? 'animate-in fade-in-0 opacity-100' : 'pointer-events-none opacity-0'}`}
             onClick={() => setMobileOpen(false)}
             aria-hidden="true"
           />

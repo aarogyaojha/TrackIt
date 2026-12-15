@@ -107,6 +107,7 @@ export function TeamTable({
                       variant="ghost"
                       size="icon"
                       className="size-8"
+                      aria-label={TEAM_COPY.EDIT_MEMBER_BUTTON}
                       onClick={() => onEdit(member)}
                       title={TEAM_COPY.EDIT_MEMBER_BUTTON}
                     >
@@ -120,6 +121,7 @@ export function TeamTable({
                         variant="ghost"
                         size="icon"
                         className="size-8 text-destructive hover:text-destructive"
+                        aria-label={TEAM_COPY.DELETE_MEMBER_BUTTON}
                         onClick={() => onDelete(member)}
                         title={TEAM_COPY.DELETE_MEMBER_BUTTON}
                       >

@@ -219,7 +219,7 @@ export function TicketDetailView({ ticket }: TicketDetailViewProps) {
             </CardHeader>
             <CardContent className="p-6 pt-5 flex flex-col items-center text-center space-y-5">
               {ticket.qrCodeDataUrl ? (
-                <div className="rounded-xl border border-border bg-white p-4 shadow-xs">
+                <div className="rounded-xl border border-border bg-qr-background p-4 shadow-xs">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={ticket.qrCodeDataUrl}
