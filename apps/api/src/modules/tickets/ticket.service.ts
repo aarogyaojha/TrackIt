@@ -1292,6 +1292,27 @@ export class TicketsService {
       }));
     }
 
+    let revenue: RevenueDashboardSummary | undefined;
+    if (revenueScope.hasRevenueAll) {
+      revenue = {
+        scope: 'all',
+        totalBilled: this.roundCurrency(raw.revenueAll?.totalBilled ?? 0),
+        totalCollected: this.roundCurrency(raw.revenueAll?.totalCollected ?? 0),
+        totalPending: this.roundCurrency(raw.revenueAll?.totalPending ?? 0),
+        paidTicketsCount: raw.revenueAll?.paidTicketsCount ?? 0,
+        partialTicketsCount: raw.revenueAll?.partialTicketsCount ?? 0,
+        unpaidTicketsCount: raw.revenueAll?.unpaidTicketsCount ?? 0,
+      };
+    } else if (revenueScope.hasRevenueOwn) {
+      revenue = {
+        scope: 'own',
+        myCollectedAmount: this.roundCurrency(
+          raw.revenueOwn?.myCollectedAmount ?? 0,
+        ),
+        myPaymentsCount: raw.revenueOwn?.myPaymentsCount ?? 0,
+      };
+    }
+
     return {
       range: {
         from: range.from,
@@ -1314,6 +1335,7 @@ export class TicketsService {
       },
       series,
       ...(collections !== undefined ? { collections } : {}),
+      ...(revenue !== undefined ? { revenue } : {}),
     };
   }
 }

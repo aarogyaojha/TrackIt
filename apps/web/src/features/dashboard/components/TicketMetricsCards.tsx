@@ -1,42 +1,38 @@
 'use client';
 
 import * as React from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Skeleton } from '@/components/ui/skeleton';
+import { TicketAnalyticsResponse } from '@trackit/types';
 import {
-  TicketIcon,
-  ClockIcon,
   CheckCircle2Icon,
+  PercentIcon,
+  TicketIcon,
   XCircleIcon,
 } from 'lucide-react';
-import { DASHBOARD_METRICS_COPY } from '../dashboard.constants';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
+import { DASHBOARD_ANALYTICS_COPY } from '../dashboard.constants';
+import { formatAnalyticsDelta } from '../utils/analytics.utils';
 
 interface TicketMetricsCardsProps {
-  overview?: {
-    totalTickets: number;
-    activeTickets: number;
-    completedTickets: number;
-    cancelledTickets: number;
-    completionRate: number;
-  };
+  kpis?: TicketAnalyticsResponse['kpis'];
   isLoading?: boolean;
 }
 
 export function TicketMetricsCards({
-  overview,
+  kpis,
   isLoading,
 }: TicketMetricsCardsProps) {
-  if (isLoading || !overview) {
+  if (isLoading || !kpis) {
     return (
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
         {[1, 2, 3, 4].map((i) => (
-          <Card key={i} className="p-6 min-h-[148px] flex flex-col justify-between">
+          <Card key={i} className="flex min-h-[148px] flex-col justify-between p-6">
             <CardHeader className="flex flex-row items-center justify-between p-0 pb-3">
               <Skeleton className="h-4 w-28" />
               <Skeleton className="h-9 w-9 rounded-xl" />
             </CardHeader>
-            <CardContent className="p-0 space-y-2">
+            <CardContent className="space-y-2 p-0">
               <Skeleton className="h-9 w-20" />
               <Skeleton className="h-3.5 w-36" />
             </CardContent>
@@ -46,101 +42,89 @@ export function TicketMetricsCards({
     );
   }
 
-  const {
-    totalTickets,
-    activeTickets,
-    completedTickets,
-    cancelledTickets,
-    completionRate,
-  } = overview;
+  const cards = [
+    {
+      key: 'created',
+      title: DASHBOARD_ANALYTICS_COPY.KPI_CREATED_TITLE,
+      value: kpis.created.current.toLocaleString(),
+      delta: formatAnalyticsDelta(kpis.created.delta, '%'),
+      borderClass: 'border-status-received-fg',
+      iconBgClass: 'bg-status-received-bg text-status-received-fg',
+      Icon: TicketIcon,
+    },
+    {
+      key: 'completed',
+      title: DASHBOARD_ANALYTICS_COPY.KPI_COMPLETED_TITLE,
+      value: kpis.completed.current.toLocaleString(),
+      delta: formatAnalyticsDelta(kpis.completed.delta, '%'),
+      borderClass: 'border-status-ready-fg',
+      iconBgClass: 'bg-status-ready-bg text-status-ready-fg',
+      Icon: CheckCircle2Icon,
+    },
+    {
+      key: 'cancelled',
+      title: DASHBOARD_ANALYTICS_COPY.KPI_CANCELLED_TITLE,
+      value: kpis.cancelled.current.toLocaleString(),
+      delta: formatAnalyticsDelta(kpis.cancelled.delta, '%'),
+      borderClass: 'border-destructive',
+      iconBgClass: 'bg-status-cancelled-bg text-status-cancelled-fg',
+      Icon: XCircleIcon,
+    },
+    {
+      key: 'completionRate',
+      title: DASHBOARD_ANALYTICS_COPY.KPI_COMPLETION_RATE_TITLE,
+      value: `${kpis.completionRate.current}%`,
+      delta: formatAnalyticsDelta(kpis.completionRate.deltaPoints, 'pp'),
+      subtitle: DASHBOARD_ANALYTICS_COPY.KPI_COMPLETION_RATE_DESC,
+      borderClass: 'border-status-progress-fg',
+      iconBgClass: 'bg-status-progress-bg text-status-progress-fg',
+      Icon: PercentIcon,
+    },
+  ];
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
-      {/* Total Tickets */}
-      <Card className="border-status-received-fg p-6 min-h-[148px] flex flex-col justify-between">
-        <CardHeader className="flex flex-row items-center justify-between p-0 pb-3">
-          <CardTitle className="text-sm font-medium text-muted-foreground">
-            {DASHBOARD_METRICS_COPY.TOTAL_TITLE}
-          </CardTitle>
-          <div className="p-2.5 rounded-xl bg-status-received-bg text-status-received-fg">
-            <TicketIcon className="size-5" />
-          </div>
-        </CardHeader>
-        <CardContent className="p-0">
-          <div className="flex items-baseline justify-between gap-2">
-            <div className="text-3xl lg:text-4xl font-extrabold tracking-tight text-foreground">
-              {totalTickets}
-            </div>
-            <Badge variant="outline" className="text-xs font-normal shrink-0">
-              {completionRate}% {DASHBOARD_METRICS_COPY.COMPLETION_RATE}
-            </Badge>
-          </div>
-          <p className="text-xs text-muted-foreground mt-2">
-            {DASHBOARD_METRICS_COPY.TOTAL_DESC}
-          </p>
-        </CardContent>
-      </Card>
-
-      {/* Active in Progress */}
-      <Card className="border-status-progress-fg p-6 min-h-[148px] flex flex-col justify-between">
-        <CardHeader className="flex flex-row items-center justify-between p-0 pb-3">
-          <CardTitle className="text-sm font-medium text-muted-foreground">
-            {DASHBOARD_METRICS_COPY.ACTIVE_TITLE}
-          </CardTitle>
-          <div className="p-2.5 rounded-xl bg-status-progress-bg text-status-progress-fg">
-            <ClockIcon className="size-5" />
-          </div>
-        </CardHeader>
-        <CardContent className="p-0">
-          <div className="text-3xl lg:text-4xl font-extrabold tracking-tight text-foreground">
-            {activeTickets}
-          </div>
-          <p className="text-xs text-muted-foreground mt-2">
-            {DASHBOARD_METRICS_COPY.ACTIVE_DESC}
-          </p>
-        </CardContent>
-      </Card>
-
-      {/* Completed Tickets */}
-      <Card className="border-status-ready-fg p-6 min-h-[148px] flex flex-col justify-between">
-        <CardHeader className="flex flex-row items-center justify-between p-0 pb-3">
-          <CardTitle className="text-sm font-medium text-muted-foreground">
-            {DASHBOARD_METRICS_COPY.COMPLETED_TITLE}
-          </CardTitle>
-          <div className="p-2.5 rounded-xl bg-status-ready-bg text-status-ready-fg">
-            <CheckCircle2Icon className="size-5" />
-          </div>
-        </CardHeader>
-        <CardContent className="p-0">
-          <div className="text-3xl lg:text-4xl font-extrabold tracking-tight text-foreground">
-            {completedTickets}
-          </div>
-          <p className="text-xs text-muted-foreground mt-2">
-            {DASHBOARD_METRICS_COPY.COMPLETED_DESC}
-          </p>
-        </CardContent>
-      </Card>
-
-      {/* Cancelled Tickets */}
-      <Card className="border-destructive p-6 min-h-[148px] flex flex-col justify-between">
-        <CardHeader className="flex flex-row items-center justify-between p-0 pb-3">
-          <CardTitle className="text-sm font-medium text-muted-foreground">
-            {DASHBOARD_METRICS_COPY.CANCELLED_TITLE}
-          </CardTitle>
-          <div className="p-2.5 rounded-xl bg-status-cancelled-bg text-status-cancelled-fg">
-            <XCircleIcon className="size-5" />
-          </div>
-        </CardHeader>
-        <CardContent className="p-0">
-          <div className="text-3xl lg:text-4xl font-extrabold tracking-tight text-foreground">
-            {cancelledTickets}
-          </div>
-          <p className="text-xs text-muted-foreground mt-2">
-            {DASHBOARD_METRICS_COPY.CANCELLED_DESC}
-          </p>
-        </CardContent>
-      </Card>
+    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+      {cards.map((card) => {
+        const Icon = card.Icon;
+        return (
+          <Card
+            key={card.key}
+            className={cn(
+              card.borderClass,
+              'flex min-h-[148px] flex-col justify-between p-6',
+            )}
+          >
+            <CardHeader className="flex flex-row items-center justify-between p-0 pb-3">
+              <CardTitle className="text-sm font-medium text-muted-foreground">
+                {card.title}
+              </CardTitle>
+              <div className={cn('rounded-xl p-2.5', card.iconBgClass)}>
+                <Icon className="size-5" />
+              </div>
+            </CardHeader>
+            <CardContent className="p-0">
+              <div className="text-3xl font-extrabold tracking-tight text-foreground lg:text-4xl">
+                {card.value}
+              </div>
+              <p
+                className={cn(
+                  'mt-2 text-xs font-medium',
+                  card.delta.tone === 'positive' && 'text-success',
+                  card.delta.tone === 'negative' && 'text-destructive',
+                  card.delta.tone === 'neutral' && 'text-muted-foreground',
+                )}
+              >
+                {card.delta.text}
+              </p>
+              {card.subtitle ? (
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  {card.subtitle}
+                </p>
+              ) : null}
+            </CardContent>
+          </Card>
+        );
+      })}
     </div>
   );
 }
-

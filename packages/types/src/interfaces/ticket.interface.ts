@@ -111,5 +111,6 @@ export interface TicketAnalyticsResponse {
   };
   series: TicketAnalyticsTimePoint[];
   collections?: TicketAnalyticsCollectionPoint[];
+  revenue?: RevenueDashboardSummary | null;
 }
 

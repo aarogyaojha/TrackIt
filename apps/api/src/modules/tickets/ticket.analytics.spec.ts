@@ -195,6 +195,8 @@ describe('TicketsService.getAnalytics', () => {
         },
       ],
       collectionRows: [],
+      revenueAll: null,
+      revenueOwn: null,
     });
 
     const result = await service.getAnalytics(
@@ -213,6 +215,7 @@ describe('TicketsService.getAnalytics', () => {
       }),
     );
     expect(result.collections).toBeUndefined();
+    expect(result.revenue).toBeUndefined();
     expect(result.kpis.created).toEqual({ current: 4, previous: 0, delta: null });
     expect(result.kpis.completed).toEqual({
       current: 2,
@@ -246,6 +249,8 @@ describe('TicketsService.getAnalytics', () => {
           collected: 1250.5,
         },
       ],
+      revenueAll: null,
+      revenueOwn: { myCollectedAmount: 1250.5, myPaymentsCount: 2 },
     });
 
     const result = await service.getAnalytics(
@@ -267,5 +272,10 @@ describe('TicketsService.getAnalytics', () => {
       { bucketStart: '2026-12-14', collected: 0 },
       { bucketStart: '2026-12-15', collected: 1250.5 },
     ]);
+    expect(result.revenue).toEqual({
+      scope: 'own',
+      myCollectedAmount: 1250.5,
+      myPaymentsCount: 2,
+    });
   });
 });

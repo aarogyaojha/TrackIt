@@ -58,8 +58,6 @@ describe('DashboardAnalyticsView', () => {
     render(
       <DashboardAnalyticsView
         resolvedRange={sampleResolvedRange}
-        onSelectPreset={jest.fn()}
-        onApplyCustomRange={jest.fn()}
         data={emptyAnalyticsData}
         isLoading={false}
         isError={false}
@@ -70,7 +68,6 @@ describe('DashboardAnalyticsView', () => {
 
     expect(screen.getByText('No ticket activity in this range')).toBeTruthy();
     expect(screen.queryByText('Collected (payments received)')).toBeNull();
-    expect(screen.getByText('Dec 9 to Dec 15, 2026')).toBeTruthy();
   });
 
   it('renders error state with retry button and triggers onRetry', () => {
@@ -78,8 +75,6 @@ describe('DashboardAnalyticsView', () => {
     render(
       <DashboardAnalyticsView
         resolvedRange={sampleResolvedRange}
-        onSelectPreset={jest.fn()}
-        onApplyCustomRange={jest.fn()}
         data={undefined}
         isLoading={false}
         isError={true}
@@ -97,8 +92,6 @@ describe('DashboardAnalyticsView', () => {
     render(
       <DashboardAnalyticsView
         resolvedRange={sampleResolvedRange}
-        onSelectPreset={jest.fn()}
-        onApplyCustomRange={jest.fn()}
         data={{
           ...emptyAnalyticsData,
           kpis: {

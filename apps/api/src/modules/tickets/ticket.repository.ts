@@ -443,7 +443,7 @@ export class TicketsRepository extends BaseRepository<TicketDocument> {
         (params.includeRevenueOwn && currentUserObjectId),
     );
 
-    const [createdRows, statusHistoryEvents, collectionRows] =
+    const [createdRows, statusHistoryEvents, collectionRows, revenueAllRows, revenueOwnRows] =
       await Promise.all([
         this.model.aggregate<{
           _id: {
@@ -558,12 +558,125 @@ export class TicketsRepository extends BaseRepository<TicketDocument> {
               },
             ])
           : Promise.resolve([]),
+        params.includeRevenueAll
+          ? this.model.aggregate<{
+              _id: null;
+              totalBilled: number;
+              totalCollected: number;
+              totalPending: number;
+              paidTicketsCount: number;
+              partialTicketsCount: number;
+              unpaidTicketsCount: number;
+            }>([
+              {
+                $match: {
+                  organizationId: orgObjectId,
+                  createdAt: {
+                    $gte: params.startUtc,
+                    $lt: params.endExclusiveUtc,
+                  },
+                },
+              },
+              {
+                $group: {
+                  _id: null,
+                  totalBilled: { $sum: { $ifNull: ['$price', 0] } },
+                  totalCollected: { $sum: { $ifNull: ['$paidAmount', 0] } },
+                  totalPending: {
+                    $sum: {
+                      $cond: [
+                        { $ne: ['$price', null] },
+                        {
+                          $max: [
+                            0,
+                            {
+                              $subtract: [
+                                { $ifNull: ['$price', 0] },
+                                { $ifNull: ['$paidAmount', 0] },
+                              ],
+                            },
+                          ],
+                        },
+                        0,
+                      ],
+                    },
+                  },
+                  paidTicketsCount: {
+                    $sum: {
+                      $cond: [{ $eq: ['$paymentStatus', PaymentStatus.PAID] }, 1, 0],
+                    },
+                  },
+                  partialTicketsCount: {
+                    $sum: {
+                      $cond: [{ $eq: ['$paymentStatus', PaymentStatus.PARTIAL] }, 1, 0],
+                    },
+                  },
+                  unpaidTicketsCount: {
+                    $sum: {
+                      $cond: [
+                        {
+                          $or: [
+                            { $eq: ['$paymentStatus', PaymentStatus.UNPAID] },
+                            { $eq: ['$paymentStatus', null] },
+                          ],
+                        },
+                        1,
+                        0,
+                      ],
+                    },
+                  },
+                },
+              },
+            ])
+          : Promise.resolve([]),
+        !params.includeRevenueAll &&
+        params.includeRevenueOwn &&
+        currentUserObjectId
+          ? this.model.aggregate<{
+              _id: null;
+              myCollectedAmount: number;
+              myPaymentsCount: number;
+            }>([
+              {
+                $match: {
+                  organizationId: orgObjectId,
+                  'paymentHistory.recordedAt': {
+                    $gte: params.startUtc,
+                    $lt: params.endExclusiveUtc,
+                  },
+                },
+              },
+              { $unwind: '$paymentHistory' },
+              {
+                $match: {
+                  'paymentHistory.recordedAt': {
+                    $gte: params.startUtc,
+                    $lt: params.endExclusiveUtc,
+                  },
+                  'paymentHistory.recordedBy': currentUserObjectId,
+                },
+              },
+              {
+                $group: {
+                  _id: null,
+                  myCollectedAmount: { $sum: '$paymentHistory.amountDelta' },
+                  myPaymentsCount: {
+                    $sum: {
+                      $cond: [{ $gt: ['$paymentHistory.amountDelta', 0] }, 1, 0],
+                    },
+                  },
+                },
+              },
+            ])
+          : Promise.resolve([]),
       ]);
 
     return {
       createdRows,
       statusHistoryEvents,
       collectionRows,
+      revenueAll: revenueAllRows[0] ?? null,
+      revenueOwn: revenueOwnRows[0] ?? null,
     };
   }
 }

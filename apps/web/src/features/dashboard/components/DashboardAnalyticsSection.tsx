@@ -49,11 +49,12 @@ import {
   ANALYTICS_DEFAULT_TIMEZONE,
   AnalyticsRangePreset,
   formatAnalyticsBucketLabel,
-  formatAnalyticsDelta,
   ResolvedDateRange,
   resolveDateRangeFromUrl,
 } from '../utils/analytics.utils';
 import { DateRangeFilter } from './DateRangeFilter';
+import { RevenueSummaryCard } from './RevenueSummaryCard';
+import { TicketMetricsCards } from './TicketMetricsCards';
 
 const VOLUME_CHART_CONFIG: ChartConfig = {
   created: {
@@ -75,8 +76,6 @@ const COLLECTIONS_CHART_CONFIG: ChartConfig = {
 
 interface DashboardAnalyticsViewProps {
   resolvedRange: ResolvedDateRange;
-  onSelectPreset: (preset: Exclude<AnalyticsRangePreset, 'custom'>) => void;
-  onApplyCustomRange: (from: string, to: string) => void;
   data?: TicketAnalyticsResponse;
   isLoading: boolean;
   isError: boolean;
@@ -86,8 +85,6 @@ interface DashboardAnalyticsViewProps {
 
 export function DashboardAnalyticsView({
   resolvedRange,
-  onSelectPreset,
-  onApplyCustomRange,
   data,
   isLoading,
   isError,
@@ -133,34 +130,6 @@ export function DashboardAnalyticsView({
     !isError &&
     collections.every((p) => p.collected === 0);
 
-  const kpiCards = [
-    {
-      key: 'created',
-      title: DASHBOARD_ANALYTICS_COPY.KPI_CREATED_TITLE,
-      value: data ? data.kpis.created.current.toLocaleString() : '—',
-      delta: formatAnalyticsDelta(data?.kpis.created.delta, '%'),
-    },
-    {
-      key: 'completed',
-      title: DASHBOARD_ANALYTICS_COPY.KPI_COMPLETED_TITLE,
-      value: data ? data.kpis.completed.current.toLocaleString() : '—',
-      delta: formatAnalyticsDelta(data?.kpis.completed.delta, '%'),
-    },
-    {
-      key: 'cancelled',
-      title: DASHBOARD_ANALYTICS_COPY.KPI_CANCELLED_TITLE,
-      value: data ? data.kpis.cancelled.current.toLocaleString() : '—',
-      delta: formatAnalyticsDelta(data?.kpis.cancelled.delta, '%'),
-    },
-    {
-      key: 'completionRate',
-      title: DASHBOARD_ANALYTICS_COPY.KPI_COMPLETION_RATE_TITLE,
-      value: data ? `${data.kpis.completionRate.current}%` : '—',
-      delta: formatAnalyticsDelta(data?.kpis.completionRate.deltaPoints, 'pp'),
-      subtitle: DASHBOARD_ANALYTICS_COPY.KPI_COMPLETION_RATE_DESC,
-    },
-  ];
-
   const handleToggleCreated = () => {
     if (showCreated && !showCompleted) return;
     setShowCreated((prev) => !prev);
@@ -173,65 +142,6 @@ export function DashboardAnalyticsView({
 
   return (
     <section aria-label={DASHBOARD_ANALYTICS_COPY.SECTION_TITLE} className="space-y-4">
-      {/* Header + URL-synced range preset control */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 className="text-lg font-semibold tracking-tight text-foreground">
-            {DASHBOARD_ANALYTICS_COPY.SECTION_TITLE}
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            {DASHBOARD_ANALYTICS_COPY.SECTION_DESCRIPTION}
-          </p>
-        </div>
-
-        <DateRangeFilter
-          resolvedRange={resolvedRange}
-          onSelectPreset={onSelectPreset}
-          onApplyCustomRange={onApplyCustomRange}
-        />
-      </div>
-
-      {/* Period-over-period KPI cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {kpiCards.map((kpi) => (
-          <Card key={kpi.key} className="min-w-0">
-            <CardHeader className="pb-2">
-              <CardDescription className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                {kpi.title}
-              </CardDescription>
-              {isLoading ? (
-                <Skeleton className="mt-1 h-8 w-20" />
-              ) : (
-                <CardTitle className="text-2xl font-bold tabular-nums">
-                  {kpi.value}
-                </CardTitle>
-              )}
-            </CardHeader>
-            <CardContent className="pt-0">
-              {isLoading ? (
-                <Skeleton className="h-4 w-32" />
-              ) : (
-                <div className="space-y-0.5">
-                  <p
-                    className={cn(
-                      'text-xs font-medium',
-                      kpi.delta.tone === 'positive' && 'text-success',
-                      kpi.delta.tone === 'negative' && 'text-destructive',
-                      kpi.delta.tone === 'neutral' && 'text-muted-foreground',
-                    )}
-                  >
-                    {kpi.delta.text}
-                  </p>
-                  {kpi.subtitle ? (
-                    <p className="text-xs text-muted-foreground">{kpi.subtitle}</p>
-                  ) : null}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-
       {/* Charts grid: 2 columns when collections is present, 1 column otherwise */}
       <div
         className={cn(
@@ -601,18 +511,42 @@ export function DashboardAnalyticsSection() {
     return null;
   }
 
+  const canViewRevenue =
+    permissions.canViewAllRevenue || permissions.canViewOwnRevenue;
+
   return (
-    <DashboardAnalyticsView
-      resolvedRange={resolvedRange}
-      onSelectPreset={handleSelectPreset}
-      onApplyCustomRange={handleApplyCustomRange}
-      data={data}
-      isLoading={isLoading}
-      isError={isError}
-      onRetry={() => void refetch()}
-      canViewRevenue={
-        permissions.canViewAllRevenue || permissions.canViewOwnRevenue
-      }
-    />
+    <div className="space-y-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="text-lg font-semibold tracking-tight text-foreground">
+            {DASHBOARD_ANALYTICS_COPY.SECTION_TITLE}
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            {DASHBOARD_ANALYTICS_COPY.SECTION_DESCRIPTION}
+          </p>
+        </div>
+
+        <DateRangeFilter
+          resolvedRange={resolvedRange}
+          onSelectPreset={handleSelectPreset}
+          onApplyCustomRange={handleApplyCustomRange}
+        />
+      </div>
+
+      <TicketMetricsCards kpis={data?.kpis} isLoading={isLoading} />
+
+      {canViewRevenue ? (
+        <RevenueSummaryCard revenue={data?.revenue} isLoading={isLoading} />
+      ) : null}
+
+      <DashboardAnalyticsView
+        resolvedRange={resolvedRange}
+        data={data}
+        isLoading={isLoading}
+        isError={isError}
+        onRetry={() => void refetch()}
+        canViewRevenue={canViewRevenue}
+      />
+    </div>
   );
 }

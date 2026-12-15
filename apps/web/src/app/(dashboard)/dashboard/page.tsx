@@ -10,8 +10,6 @@ import { CreateTicketDialog } from '@/features/tickets/components/CreateTicketDi
 import { TICKETS_LIST_COPY } from '@/features/tickets/tickets.constants';
 import { UsageSummary } from '@/features/subscription/components/UsageSummary';
 import { CounterQrCard } from '@/features/dashboard/components/CounterQrCard';
-import { TicketMetricsCards } from '@/features/dashboard/components/TicketMetricsCards';
-import { RevenueSummaryCard } from '@/features/dashboard/components/RevenueSummaryCard';
 import { DashboardAnalyticsSection } from '@/features/dashboard/components/DashboardAnalyticsSection';
 import { WorkflowStagesCard } from '@/features/dashboard/components/WorkflowStagesCard';
 import { TeamPerformanceCard } from '@/features/dashboard/components/TeamPerformanceCard';
@@ -56,24 +54,7 @@ export default function DashboardPage() {
         </CardHeader>
       </Card>
 
-      {/* Overview KPI Cards (Gated by canViewTickets) */}
-      {permissions.canViewTickets && (
-        <TicketMetricsCards
-          overview={stats?.overview}
-          isLoading={isLoading}
-        />
-      )}
-
-      {/* Revenue & Collections Overview (Org Admin sees all; Org Staff sees only own collected) */}
-      {permissions.canViewTickets &&
-        (permissions.canViewAllRevenue || permissions.canViewOwnRevenue) && (
-          <RevenueSummaryCard
-            revenue={stats?.revenue}
-            isLoading={isLoading}
-          />
-        )}
-
-      {/* Ticket & Collection Trends Analytics (Gated by canViewTickets) */}
+      {/* Shared Date Filter: Top 4 KPI Cards, Revenue Overview & Trend Charts */}
       {permissions.canViewTickets && (
         <React.Suspense fallback={null}>
           <DashboardAnalyticsSection />
