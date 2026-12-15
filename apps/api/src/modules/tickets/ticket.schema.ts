@@ -211,3 +211,6 @@ export const TicketSchema = SchemaFactory.createForClass(Ticket);
 
 TicketSchema.index({ organizationId: 1, code: 1 }, { unique: true });
 TicketSchema.index({ organizationId: 1, workflowId: 1 });
+TicketSchema.index({ organizationId: 1, createdAt: 1 });
+TicketSchema.index({ organizationId: 1, 'statusHistory.changedAt': 1 });
+TicketSchema.index({ organizationId: 1, 'paymentHistory.recordedAt': 1 });

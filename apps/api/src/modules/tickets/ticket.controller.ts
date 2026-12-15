@@ -33,6 +33,7 @@ import { TenantGuard } from '../auth/guards/tenant.guard';
 import { OrganizationsService } from '../organizations/organization.service';
 import { RolesService } from '../roles/role.service';
 import { CreateTicketDto } from './dto/create-ticket.dto';
+import { GetTicketAnalyticsQueryDto } from './dto/get-ticket-analytics-query.dto';
 import { ListTicketsQueryDto } from './dto/list-tickets-query.dto';
 import { UpdateTicketPaymentDto } from './dto/update-ticket-payment.dto';
 import { UpdateTicketStatusDto } from './dto/update-ticket-status.dto';
@@ -136,6 +137,29 @@ export class TicketsController {
     };
   }
 
+  private async resolveStatsPermissions(role: string) {
+    const isSuperAdmin = role === Role.SUPERADMIN || role === 'SUPERADMIN';
+    const isOrgAdmin = role === Role.ORG_ADMIN || role === 'ORG_ADMIN';
+    const userPermissions = await this.rolesService.getPermissionsForRole(role);
+
+    const hasUsersRead =
+      isSuperAdmin ||
+      isOrgAdmin ||
+      userPermissions.includes(Permission.PLATFORM_ALL) ||
+      userPermissions.includes(Permission.USERS_READ);
+
+    const hasRevenueAll =
+      isSuperAdmin ||
+      isOrgAdmin ||
+      userPermissions.includes(Permission.PLATFORM_ALL) ||
+      userPermissions.includes(Permission.REVENUE_READ_ALL);
+
+    const hasRevenueOwn =
+      hasRevenueAll || userPermissions.includes(Permission.REVENUE_READ_OWN);
+
+    return { hasUsersRead, hasRevenueAll, hasRevenueOwn };
+  }
+
   @Get('stats/summary')
   @RequirePermissions(Permission.TICKETS_READ)
   @ApiOperation({
@@ -155,25 +179,40 @@ export class TicketsController {
     @CurrentUser('userId') userId: string,
     @CurrentUser('role') role: string,
   ) {
-    const isSuperAdmin = role === Role.SUPERADMIN || role === 'SUPERADMIN';
-    const isOrgAdmin = role === Role.ORG_ADMIN || role === 'ORG_ADMIN';
-    const userPermissions = await this.rolesService.getPermissionsForRole(role);
-    const hasUsersRead =
-      isSuperAdmin ||
-      isOrgAdmin ||
-      userPermissions.includes(Permission.PLATFORM_ALL) ||
-      userPermissions.includes(Permission.USERS_READ);
-
-    const hasRevenueAll =
-      isSuperAdmin ||
-      isOrgAdmin ||
-      userPermissions.includes(Permission.PLATFORM_ALL) ||
-      userPermissions.includes(Permission.REVENUE_READ_ALL);
-
-    const hasRevenueOwn =
-      hasRevenueAll || userPermissions.includes(Permission.REVENUE_READ_OWN);
+    const { hasUsersRead, hasRevenueAll, hasRevenueOwn } =
+      await this.resolveStatsPermissions(role);
 
     return this.ticketsService.getDashboardStats(orgId, userId, hasUsersRead, {
+      hasRevenueAll,
+      hasRevenueOwn,
+    });
+  }
+
+  @Get('analytics')
+  @RequirePermissions(Permission.TICKETS_READ)
+  @ApiOperation({
+    summary: TICKETS_SWAGGER.ANALYTICS_SUMMARY,
+    description: TICKETS_SWAGGER.ANALYTICS_DESCRIPTION,
+  })
+  @ApiOkResponse({
+    description: TICKETS_SWAGGER.ANALYTICS_OK_DESCRIPTION,
+  })
+  @ApiStandardErrors(
+    ErrorCode.VALIDATION_ERROR,
+    ErrorCode.UNAUTHORIZED,
+    ErrorCode.FORBIDDEN,
+    ErrorCode.NOT_FOUND,
+  )
+  async getAnalytics(
+    @CurrentOrg() orgId: string,
+    @CurrentUser('userId') userId: string,
+    @CurrentUser('role') role: string,
+    @Query() query: GetTicketAnalyticsQueryDto,
+  ) {
+    const { hasRevenueAll, hasRevenueOwn } =
+      await this.resolveStatsPermissions(role);
+
+    return this.ticketsService.getAnalytics(orgId, userId, query, {
       hasRevenueAll,
       hasRevenueOwn,
     });

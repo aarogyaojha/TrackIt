@@ -76,6 +76,25 @@ export const TICKETS_SWAGGER = {
   STATS_DESCRIPTION:
     'Retrieves comprehensive ticket metrics, stage breakdown across workflows, staff member performance, and recent activity for the organization dashboard.',
   STATS_OK_DESCRIPTION: 'Ticket dashboard statistics retrieved successfully.',
+  ANALYTICS_SUMMARY: 'Get organization ticket analytics time-series and KPIs',
+  ANALYTICS_DESCRIPTION:
+    'Retrieves time-bucketed created, completed, and optional collections series along with period-over-period KPI deltas for the authenticated organization.',
+  ANALYTICS_OK_DESCRIPTION: 'Ticket analytics retrieved successfully.',
+} as const;
+
+export const ANALYTICS_DEFAULT_TIMEZONE = 'Asia/Kathmandu';
+export const ANALYTICS_DEFAULT_RANGE_DAYS = 30;
+export const ANALYTICS_MAX_RANGE_DAYS = 366;
+export const ANALYTICS_AUTO_WEEK_THRESHOLD_DAYS = 60;
+export const ANALYTICS_MAX_BUCKETS = 366;
+
+export const ANALYTICS_VALIDATION_MESSAGES = {
+  INVALID_DATE_FORMAT: 'Date must be in YYYY-MM-DD format.',
+  INVALID_DATE_VALUE: 'Date is not a valid calendar date.',
+  INVALID_RANGE_ORDER: 'The "from" date must be on or before the "to" date.',
+  RANGE_TOO_LARGE: `Date range cannot exceed ${ANALYTICS_MAX_RANGE_DAYS} days.`,
+  INVALID_TIMEZONE: 'Timezone must be a valid IANA timezone identifier.',
+  INVALID_BUCKET: 'Bucket must be either "day" or "week".',
 } as const;
 
 export const MIN_CUSTOMER_NAME_LENGTH = 2;
@@ -132,4 +151,16 @@ export const TICKETS_DTO_SWAGGER = {
   PAYMENT_STATUS_EXAMPLE: PaymentStatus.PARTIAL,
   PAID_AMOUNT_DESCRIPTION: 'Total amount paid in NPR by the customer so far',
   PAID_AMOUNT_EXAMPLE: 600,
+  ANALYTICS_FROM_DESCRIPTION:
+    'Inclusive start local date in YYYY-MM-DD format (defaults to 29 days before "to").',
+  ANALYTICS_FROM_EXAMPLE: '2026-11-16',
+  ANALYTICS_TO_DESCRIPTION:
+    'Inclusive end local date in YYYY-MM-DD format (defaults to today in the target timezone).',
+  ANALYTICS_TO_EXAMPLE: '2026-12-15',
+  ANALYTICS_BUCKET_DESCRIPTION:
+    'Time bucket granularity ("day" or "week"). Defaults to "day" for <= 60 days and "week" for longer ranges.',
+  ANALYTICS_BUCKET_EXAMPLE: 'day',
+  ANALYTICS_TIMEZONE_DESCRIPTION:
+    'IANA timezone identifier for date boundaries and bucketing (defaults to Asia/Kathmandu).',
+  ANALYTICS_TIMEZONE_EXAMPLE: 'Asia/Kathmandu',
 } as const;

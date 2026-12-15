@@ -7,6 +7,7 @@ import {
   RevenueDashboardSummary,
   StaffPerformanceStat,
   StatusCategory,
+  TicketAnalyticsResponse,
   TicketDashboardStatsResponse,
   TicketStatus,
   WorkflowStageStat,
@@ -27,6 +28,13 @@ import {
   PAYMENT_VALIDATION_MESSAGES,
   TICKET_STATUS_TRANSITIONS,
 } from './ticket.constants';
+import { GetTicketAnalyticsQueryDto } from './dto/get-ticket-analytics-query.dto';
+import {
+  computeCompletionRateMetric,
+  computeKpiMetric,
+  formatDateInTimezone,
+  resolveAnalyticsRange,
+} from './ticket-analytics.utils';
 import { TicketsRepository } from './ticket.repository';
 import { TicketDocument } from './ticket.schema';
 import { PublicIntakeInfoResponse } from './ticket.response';
@@ -1102,6 +1110,210 @@ export class TicketsService {
       staffPerformance,
       recentActivity,
       revenue,
+    };
+  }
+
+  private resolveLegacyStatusCategory(status: string): StatusCategory | null {
+    switch (status) {
+      case TicketStatus.RECEIVED:
+        return StatusCategory.INITIAL;
+      case TicketStatus.IN_PROGRESS:
+        return StatusCategory.IN_PROGRESS;
+      case TicketStatus.READY:
+        return StatusCategory.READY;
+      case TicketStatus.DELIVERED:
+        return StatusCategory.COMPLETED;
+      case TicketStatus.CANCELLED:
+        return StatusCategory.CANCELLED;
+      default:
+        return null;
+    }
+  }
+
+  async getAnalytics(
+    orgId: string,
+    userId: string,
+    query: GetTicketAnalyticsQueryDto,
+    revenueScope: { hasRevenueAll: boolean; hasRevenueOwn: boolean },
+  ): Promise<TicketAnalyticsResponse> {
+    const range = resolveAnalyticsRange({
+      from: query.from,
+      to: query.to,
+      bucket: query.bucket,
+      timezone: query.timezone,
+    });
+
+    const workflows = await this.workflowsService.listByOrg(orgId);
+    const workflowStatusMap = new Map<string, Map<string, StatusCategory>>();
+    for (const wf of workflows) {
+      const statusMap = new Map<string, StatusCategory>();
+      for (const s of wf.statuses) {
+        statusMap.set(s.key, s.category);
+      }
+      workflowStatusMap.set(wf._id.toString(), statusMap);
+    }
+
+    const resolveCategory = (
+      workflowId: Types.ObjectId | null | undefined,
+      status: string,
+      ticketStatusCategory?: StatusCategory | null,
+    ): StatusCategory | null => {
+      if (workflowId) {
+        const wfCat = workflowStatusMap.get(workflowId.toString())?.get(status);
+        if (wfCat) {
+          return wfCat;
+        }
+      }
+      const legacy = this.resolveLegacyStatusCategory(status);
+      if (legacy) {
+        return legacy;
+      }
+      return ticketStatusCategory ?? null;
+    };
+
+    const raw = await this.ticketsRepository.getAnalyticsRaw(orgId, {
+      prevStartUtc: range.prevStartUtc,
+      startUtc: range.startUtc,
+      endExclusiveUtc: range.endExclusiveUtc,
+      bucket: range.bucket,
+      timezone: range.timezone,
+      currentUserId: userId,
+      includeRevenueAll: revenueScope.hasRevenueAll,
+      includeRevenueOwn: revenueScope.hasRevenueOwn,
+    });
+
+    const createdByBucket = new Map<string, number>();
+    const completedByBucket = new Map<string, number>();
+    let currentCreated = 0;
+    let previousCreated = 0;
+    let currentCohortCompleted = 0;
+    let previousCohortCompleted = 0;
+
+    for (const row of raw.createdRows) {
+      const { bucketDate, isCurrent, workflowId, status, statusCategory } =
+        row._id;
+      const cat =
+        statusCategory ?? resolveCategory(workflowId, status, statusCategory);
+
+      if (isCurrent) {
+        currentCreated += row.count;
+        if (cat === StatusCategory.COMPLETED) {
+          currentCohortCompleted += row.count;
+        }
+        const bucketKey = formatDateInTimezone(bucketDate, range.timezone);
+        createdByBucket.set(
+          bucketKey,
+          (createdByBucket.get(bucketKey) ?? 0) + row.count,
+        );
+      } else {
+        previousCreated += row.count;
+        if (cat === StatusCategory.COMPLETED) {
+          previousCohortCompleted += row.count;
+        }
+      }
+    }
+
+    const seenCompletedCurrent = new Set<string>();
+    const seenCompletedPrevious = new Set<string>();
+    const seenCancelledCurrent = new Set<string>();
+    const seenCancelledPrevious = new Set<string>();
+    let currentCompleted = 0;
+    let previousCompleted = 0;
+    let currentCancelled = 0;
+    let previousCancelled = 0;
+
+    for (const ev of raw.statusHistoryEvents) {
+      const cat = resolveCategory(ev.workflowId, ev.status);
+      if (
+        cat !== StatusCategory.COMPLETED &&
+        cat !== StatusCategory.CANCELLED
+      ) {
+        continue;
+      }
+
+      const ticketIdStr = ev.ticketId.toString();
+      const isCurrent = ev.changedAt >= range.startUtc;
+
+      if (cat === StatusCategory.COMPLETED) {
+        if (isCurrent) {
+          if (!seenCompletedCurrent.has(ticketIdStr)) {
+            seenCompletedCurrent.add(ticketIdStr);
+            currentCompleted += 1;
+            const bucketKey = formatDateInTimezone(
+              ev.bucketDate,
+              range.timezone,
+            );
+            completedByBucket.set(
+              bucketKey,
+              (completedByBucket.get(bucketKey) ?? 0) + 1,
+            );
+          }
+        } else if (!seenCompletedPrevious.has(ticketIdStr)) {
+          seenCompletedPrevious.add(ticketIdStr);
+          previousCompleted += 1;
+        }
+      } else if (cat === StatusCategory.CANCELLED) {
+        if (isCurrent) {
+          if (!seenCancelledCurrent.has(ticketIdStr)) {
+            seenCancelledCurrent.add(ticketIdStr);
+            currentCancelled += 1;
+          }
+        } else if (!seenCancelledPrevious.has(ticketIdStr)) {
+          seenCancelledPrevious.add(ticketIdStr);
+          previousCancelled += 1;
+        }
+      }
+    }
+
+    const series = range.bucketStarts.map((bucketStart) => ({
+      bucketStart,
+      created: createdByBucket.get(bucketStart) ?? 0,
+      completed: completedByBucket.get(bucketStart) ?? 0,
+    }));
+
+    const includeCollections =
+      revenueScope.hasRevenueAll || revenueScope.hasRevenueOwn;
+
+    let collections: { bucketStart: string; collected: number }[] | undefined;
+    if (includeCollections) {
+      const collectedByBucket = new Map<string, number>();
+      for (const row of raw.collectionRows) {
+        const bucketKey = formatDateInTimezone(row._id, range.timezone);
+        collectedByBucket.set(
+          bucketKey,
+          this.roundCurrency(
+            (collectedByBucket.get(bucketKey) ?? 0) + row.collected,
+          ),
+        );
+      }
+      collections = range.bucketStarts.map((bucketStart) => ({
+        bucketStart,
+        collected: collectedByBucket.get(bucketStart) ?? 0,
+      }));
+    }
+
+    return {
+      range: {
+        from: range.from,
+        to: range.to,
+        previousFrom: range.previousFrom,
+        previousTo: range.previousTo,
+        bucket: range.bucket,
+        timezone: range.timezone,
+      },
+      kpis: {
+        created: computeKpiMetric(currentCreated, previousCreated),
+        completed: computeKpiMetric(currentCompleted, previousCompleted),
+        cancelled: computeKpiMetric(currentCancelled, previousCancelled),
+        completionRate: computeCompletionRateMetric(
+          currentCohortCompleted,
+          currentCreated,
+          previousCohortCompleted,
+          previousCreated,
+        ),
+      },
+      series,
+      ...(collections !== undefined ? { collections } : {}),
     };
   }
 }

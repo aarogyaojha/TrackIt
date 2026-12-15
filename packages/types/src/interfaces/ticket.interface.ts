@@ -69,3 +69,47 @@ export interface TicketDashboardStatsResponse {
   revenue?: RevenueDashboardSummary | null;
 }
 
+export type AnalyticsBucket = 'day' | 'week';
+
+export interface AnalyticsKpiMetric {
+  current: number;
+  previous: number;
+  delta: number | null;
+}
+
+export interface AnalyticsCompletionRateMetric {
+  current: number;
+  previous: number;
+  deltaPoints: number | null;
+}
+
+export interface TicketAnalyticsTimePoint {
+  bucketStart: string;
+  created: number;
+  completed: number;
+}
+
+export interface TicketAnalyticsCollectionPoint {
+  bucketStart: string;
+  collected: number;
+}
+
+export interface TicketAnalyticsResponse {
+  range: {
+    from: string;
+    to: string;
+    previousFrom: string;
+    previousTo: string;
+    bucket: AnalyticsBucket;
+    timezone: string;
+  };
+  kpis: {
+    created: AnalyticsKpiMetric;
+    completed: AnalyticsKpiMetric;
+    cancelled: AnalyticsKpiMetric;
+    completionRate: AnalyticsCompletionRateMetric;
+  };
+  series: TicketAnalyticsTimePoint[];
+  collections?: TicketAnalyticsCollectionPoint[];
+}
+

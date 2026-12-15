@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
-import { PaymentStatus, StatusCategory } from '@trackit/types';
+import { AnalyticsBucket, PaymentStatus, StatusCategory } from '@trackit/types';
 import { BaseRepository } from '../../common/database/base.repository';
 import { ACTIVE_TICKET_STATUSES } from './ticket.constants';
 import { Ticket, TicketDocument } from './ticket.schema';
@@ -404,6 +404,166 @@ export class TicketsRepository extends BaseRepository<TicketDocument> {
       revenueAll: revenueAllStats[0] ?? null,
       collectedByStaff,
       revenueOwn: revenueOwnStats[0] ?? null,
+    };
+  }
+
+  async getAnalyticsRaw(
+    organizationId: string | Types.ObjectId,
+    params: {
+      prevStartUtc: Date;
+      startUtc: Date;
+      endExclusiveUtc: Date;
+      bucket: AnalyticsBucket;
+      timezone: string;
+      currentUserId?: string;
+      includeRevenueAll?: boolean;
+      includeRevenueOwn?: boolean;
+    },
+  ) {
+    const orgObjectId =
+      typeof organizationId === 'string'
+        ? new Types.ObjectId(organizationId)
+        : organizationId;
+    const currentUserObjectId =
+      params.currentUserId && Types.ObjectId.isValid(params.currentUserId)
+        ? new Types.ObjectId(params.currentUserId)
+        : null;
+
+    const dateTruncSpec = (field: string) => ({
+      $dateTrunc: {
+        date: field,
+        unit: params.bucket,
+        timezone: params.timezone,
+        ...(params.bucket === 'week' ? { startOfWeek: 'sunday' } : {}),
+      },
+    });
+
+    const includeCollections = Boolean(
+      params.includeRevenueAll ||
+        (params.includeRevenueOwn && currentUserObjectId),
+    );
+
+    const [createdRows, statusHistoryEvents, collectionRows] =
+      await Promise.all([
+        this.model.aggregate<{
+          _id: {
+            bucketDate: Date;
+            isCurrent: boolean;
+            workflowId?: Types.ObjectId | null;
+            status: string;
+            statusCategory?: StatusCategory | null;
+          };
+          count: number;
+        }>([
+          {
+            $match: {
+              organizationId: orgObjectId,
+              createdAt: {
+                $gte: params.prevStartUtc,
+                $lt: params.endExclusiveUtc,
+              },
+            },
+          },
+          {
+            $group: {
+              _id: {
+                bucketDate: dateTruncSpec('$createdAt'),
+                isCurrent: { $gte: ['$createdAt', params.startUtc] },
+                workflowId: '$workflowId',
+                status: '$status',
+                statusCategory: '$statusCategory',
+              },
+              count: { $sum: 1 },
+            },
+          },
+        ]),
+        this.model.aggregate<{
+          ticketId: Types.ObjectId;
+          workflowId?: Types.ObjectId | null;
+          statusCategory?: StatusCategory | null;
+          status: string;
+          changedAt: Date;
+          bucketDate: Date;
+        }>([
+          {
+            $match: {
+              organizationId: orgObjectId,
+              'statusHistory.changedAt': {
+                $gte: params.prevStartUtc,
+                $lt: params.endExclusiveUtc,
+              },
+            },
+          },
+          {
+            $project: {
+              workflowId: 1,
+              statusCategory: 1,
+              statusHistory: 1,
+            },
+          },
+          { $unwind: '$statusHistory' },
+          {
+            $match: {
+              'statusHistory.changedAt': {
+                $gte: params.prevStartUtc,
+                $lt: params.endExclusiveUtc,
+              },
+            },
+          },
+          {
+            $project: {
+              _id: 0,
+              ticketId: '$_id',
+              workflowId: 1,
+              statusCategory: 1,
+              status: '$statusHistory.status',
+              changedAt: '$statusHistory.changedAt',
+              bucketDate: dateTruncSpec('$statusHistory.changedAt'),
+            },
+          },
+          { $sort: { changedAt: 1 } },
+        ]),
+        includeCollections
+          ? this.model.aggregate<{
+              _id: Date;
+              collected: number;
+            }>([
+              {
+                $match: {
+                  organizationId: orgObjectId,
+                  'paymentHistory.recordedAt': {
+                    $gte: params.startUtc,
+                    $lt: params.endExclusiveUtc,
+                  },
+                },
+              },
+              { $unwind: '$paymentHistory' },
+              {
+                $match: {
+                  'paymentHistory.recordedAt': {
+                    $gte: params.startUtc,
+                    $lt: params.endExclusiveUtc,
+                  },
+                  'paymentHistory.amountDelta': { $gt: 0 },
+                  ...(!params.includeRevenueAll && currentUserObjectId
+                    ? { 'paymentHistory.recordedBy': currentUserObjectId }
+                    : {}),
+                },
+              },
+              {
+                $group: {
+                  _id: dateTruncSpec('$paymentHistory.recordedAt'),
+                  collected: { $sum: '$paymentHistory.amountDelta' },
+                },
+              },
+            ])
+          : Promise.resolve([]),
+      ]);
+
+    return {
+      createdRows,
+      statusHistoryEvents,
+      collectionRows,
     };
   }
 }

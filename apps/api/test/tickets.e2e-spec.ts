@@ -665,6 +665,30 @@ describe('Tickets Module (e2e)', () => {
     expect(Array.isArray(res.body.data)).toBe(true);
   });
 
+  it(`GET /${API_PREFIX}/tickets/analytics — returns time-series, KPIs, and collections for org admin, and rejects invalid ranges`, async () => {
+    const res = await request(app.getHttpServer())
+      .get(`/${API_PREFIX}/tickets/analytics`)
+      .set('Authorization', `Bearer ${orgAdminAccessToken}`)
+      .expect(200);
+
+    expect(res.body.success).toBe(true);
+    expect(res.body.data.range.timezone).toBe('Asia/Kathmandu');
+    expect(res.body.data.range.bucket).toBe('day');
+    expect(res.body.data.kpis.created.current).toBeGreaterThanOrEqual(1);
+    expect(Array.isArray(res.body.data.series)).toBe(true);
+    expect(res.body.data.series).toHaveLength(30);
+    expect(Array.isArray(res.body.data.collections)).toBe(true);
+
+    // Reject inverted range with 400 VALIDATION_ERROR
+    const invalidRes = await request(app.getHttpServer())
+      .get(`/${API_PREFIX}/tickets/analytics?from=2026-12-20&to=2026-12-10`)
+      .set('Authorization', `Bearer ${orgAdminAccessToken}`)
+      .expect(400);
+
+    expect(invalidRes.body.success).toBe(false);
+    expect(invalidRes.body.error.code).toBe(ErrorCode.VALIDATION_ERROR);
+  });
+
   it(`GET /${API_PREFIX}/public/:orgSlug/tickets/:code — returns 404 NOT_FOUND when organization is SUSPENDED`, async () => {
     // Suspend Org A
     await request(app.getHttpServer())
