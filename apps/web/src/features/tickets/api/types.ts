@@ -28,10 +28,14 @@ export interface Ticket {
   qrCodeDataUrl: string;
 }
 
+export type TicketLifecycleTab = 'active' | 'completed' | 'cancelled';
+
 export interface TicketListParams {
   page?: number;
   limit?: number;
   status?: TicketStatus | string;
+  lifecycle?: TicketLifecycleTab;
+  statusCategory?: StatusCategory;
   workflowId?: string;
   search?: string;
 }

@@ -31,12 +31,12 @@ describe('TicketsRepository.getAnalyticsRaw (MongoMemoryReplSet)', () => {
       getModelToken(Ticket.name),
     );
     await ticketModel.ensureIndexes();
-  });
+  }, 30_000);
 
   afterAll(async () => {
     await moduleRef.close();
     await stopMongoMemoryServer();
-  });
+  }, 30_000);
 
   beforeEach(async () => {
     await ticketModel.deleteMany({});

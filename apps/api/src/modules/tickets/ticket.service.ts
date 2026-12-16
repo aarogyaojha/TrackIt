@@ -361,8 +361,89 @@ export class TicketsService {
       organizationId: orgObjectId,
     };
 
+    const andConditions: QueryFilter<TicketDocument>[] = [];
+
     if (query.status) {
       filter.status = query.status;
+    } else if (query.statusCategory) {
+      const legacyByCategory: Record<StatusCategory, TicketStatus> = {
+        [StatusCategory.INITIAL]: TicketStatus.RECEIVED,
+        [StatusCategory.IN_PROGRESS]: TicketStatus.IN_PROGRESS,
+        [StatusCategory.READY]: TicketStatus.READY,
+        [StatusCategory.COMPLETED]: TicketStatus.DELIVERED,
+        [StatusCategory.CANCELLED]: TicketStatus.CANCELLED,
+      };
+      andConditions.push({
+        $or: [
+          { statusCategory: query.statusCategory },
+          {
+            statusCategory: { $exists: false },
+            status: legacyByCategory[query.statusCategory],
+          },
+          {
+            statusCategory: null,
+            status: legacyByCategory[query.statusCategory],
+          },
+        ],
+      });
+    } else if (query.lifecycle) {
+      if (query.lifecycle === 'active') {
+        andConditions.push({
+          $or: [
+            {
+              statusCategory: {
+                $in: [
+                  StatusCategory.INITIAL,
+                  StatusCategory.IN_PROGRESS,
+                  StatusCategory.READY,
+                ],
+              },
+            },
+            {
+              statusCategory: { $exists: false },
+              status: {
+                $in: [
+                  TicketStatus.RECEIVED,
+                  TicketStatus.IN_PROGRESS,
+                  TicketStatus.READY,
+                ],
+              },
+            },
+            {
+              statusCategory: null,
+              status: {
+                $in: [
+                  TicketStatus.RECEIVED,
+                  TicketStatus.IN_PROGRESS,
+                  TicketStatus.READY,
+                ],
+              },
+            },
+          ],
+        });
+      } else if (query.lifecycle === 'completed') {
+        andConditions.push({
+          $or: [
+            { statusCategory: StatusCategory.COMPLETED },
+            {
+              statusCategory: { $exists: false },
+              status: TicketStatus.DELIVERED,
+            },
+            { statusCategory: null, status: TicketStatus.DELIVERED },
+          ],
+        });
+      } else if (query.lifecycle === 'cancelled') {
+        andConditions.push({
+          $or: [
+            { statusCategory: StatusCategory.CANCELLED },
+            {
+              statusCategory: { $exists: false },
+              status: TicketStatus.CANCELLED,
+            },
+            { statusCategory: null, status: TicketStatus.CANCELLED },
+          ],
+        });
+      }
     }
 
     if (query.workflowId) {
@@ -374,10 +455,15 @@ export class TicketsService {
         .trim()
         .replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       const searchRegex = new RegExp(escapedSearch, 'i');
-      filter.$or = [
-        { code: searchRegex },
-        { customerName: searchRegex },
-      ];
+      andConditions.push({
+        $or: [{ code: searchRegex }, { customerName: searchRegex }],
+      });
+    }
+
+    if (andConditions.length === 1) {
+      Object.assign(filter, andConditions[0]);
+    } else if (andConditions.length > 1) {
+      filter.$and = andConditions;
     }
 
     return this.ticketsRepository.findPaginated(

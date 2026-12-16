@@ -51,6 +51,19 @@ export const TICKETS_LIST_COPY = {
   SEARCH_CLEAR_LABEL: 'Clear search',
   STATUS_FILTER_ALL: 'All Statuses',
   STATUS_FILTER_LABEL: 'Filter by status',
+  LIFECYCLE_TABS_LABEL: 'Ticket lifecycle filter',
+  LIFECYCLE_TABS: [
+    { value: 'active', label: 'Active' },
+    { value: 'completed', label: 'Completed' },
+    { value: 'cancelled', label: 'Cancelled' },
+  ] as const,
+  ACTIVE_SUBTABS_LABEL: 'Active stage filter',
+  ACTIVE_SUBTABS: [
+    { value: 'ALL', label: 'All Active' },
+    { value: 'INITIAL', label: 'Received' },
+    { value: 'IN_PROGRESS', label: 'In Progress' },
+    { value: 'READY', label: 'Ready' },
+  ] as const,
   VIEW_DETAILS_BUTTON: 'View Details',
   EMPTY_STATE_TITLE: 'No tickets found',
   EMPTY_STATE_DESCRIPTION:

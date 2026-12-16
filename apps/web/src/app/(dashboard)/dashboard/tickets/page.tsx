@@ -3,9 +3,9 @@
 import * as React from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { PlusIcon } from 'lucide-react';
-import { TicketStatus } from '@trackit/types';
+import { StatusCategory, TicketStatus } from '@trackit/types';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
+import { TicketLifecycleTab } from '@/features/tickets/api/types';
 import { useTickets } from '@/features/tickets/api/useTickets';
 import { CreateTicketDialog } from '@/features/tickets/components/CreateTicketDialog';
 import { TicketFiltersBar } from '@/features/tickets/components/TicketFiltersBar';
@@ -21,6 +21,21 @@ export default function TicketsPage() {
   const [createDialogOpen, setCreateDialogOpen] = React.useState(false);
 
   const page = Math.max(1, Number(searchParams.get('page')) || 1);
+  const tabParam = searchParams.get('tab');
+  const lifecycle: TicketLifecycleTab =
+    tabParam === 'completed' || tabParam === 'cancelled' || tabParam === 'active'
+      ? tabParam
+      : 'active';
+
+  const categoryParam = searchParams.get('category');
+  const statusCategory =
+    lifecycle === 'active' &&
+    (categoryParam === StatusCategory.INITIAL ||
+      categoryParam === StatusCategory.IN_PROGRESS ||
+      categoryParam === StatusCategory.READY)
+      ? categoryParam
+      : undefined;
+
   const statusParam = searchParams.get('status');
   const status = Object.values(TicketStatus).includes(statusParam as TicketStatus)
     ? (statusParam as TicketStatus)
@@ -30,6 +45,8 @@ export default function TicketsPage() {
   const { data, isPending, isError, error, fetchNextPage, hasNextPage, isFetchingNextPage } = useTickets({
     limit: 10,
     status,
+    lifecycle: status ? undefined : lifecycle,
+    statusCategory: status ? undefined : statusCategory,
     search,
   });
 
@@ -57,10 +74,12 @@ export default function TicketsPage() {
   const updateUrl = React.useCallback(
     (newParams: {
       page?: number;
-      status?: TicketStatus;
+      tab?: TicketLifecycleTab;
+      category?: StatusCategory | null;
       search?: string;
     }) => {
       const params = new URLSearchParams(searchParams.toString());
+      params.delete('status');
 
       if (newParams.page !== undefined) {
         if (newParams.page <= 1) {
@@ -70,11 +89,20 @@ export default function TicketsPage() {
         }
       }
 
-      if (newParams.status !== undefined) {
-        if (!newParams.status) {
-          params.delete('status');
+      if (newParams.tab !== undefined) {
+        if (newParams.tab === 'active') {
+          params.delete('tab');
         } else {
-          params.set('status', newParams.status);
+          params.set('tab', newParams.tab);
+          params.delete('category');
+        }
+      }
+
+      if (newParams.category !== undefined) {
+        if (!newParams.category) {
+          params.delete('category');
+        } else {
+          params.set('category', newParams.category);
         }
       }
 
@@ -103,8 +131,16 @@ export default function TicketsPage() {
     updateUrl({ search: newSearch, page: 1 });
   };
 
-  const handleStatusChange = (newStatus?: TicketStatus) => {
-    updateUrl({ status: newStatus, page: 1 });
+  const handleLifecycleChange = (newTab: TicketLifecycleTab) => {
+    updateUrl({
+      tab: newTab,
+      category: newTab === 'active' ? undefined : null,
+      page: 1,
+    });
+  };
+
+  const handleStatusCategoryChange = (newCategory?: StatusCategory) => {
+    updateUrl({ category: newCategory ?? null, page: 1 });
   };
 
   const tickets = data?.pages.flatMap((result) => result.data) || [];
@@ -130,18 +166,15 @@ export default function TicketsPage() {
 
       <TicketFiltersBar
         search={search}
-        status={status}
+        lifecycle={lifecycle}
+        statusCategory={statusCategory}
         onSearchChange={handleSearchChange}
-        onStatusChange={handleStatusChange}
+        onLifecycleChange={handleLifecycleChange}
+        onStatusCategoryChange={handleStatusCategoryChange}
       />
 
       {isPending ? (
-        <div className="space-y-3">
-          <Skeleton className="h-10 w-full" />
-          <Skeleton className="h-16 w-full" />
-          <Skeleton className="h-16 w-full" />
-          <Skeleton className="h-16 w-full" />
-        </div>
+        <TicketCardsSkeleton />
       ) : isError ? (
         <div className="rounded-2xl border border-destructive/20 bg-destructive/10 p-6 text-center text-sm text-destructive">
           {error?.message || 'Failed to load tickets.'}

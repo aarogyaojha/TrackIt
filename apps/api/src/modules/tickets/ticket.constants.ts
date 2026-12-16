@@ -142,6 +142,9 @@ export const TICKETS_DTO_SWAGGER = {
   SEARCH_QUERY_DESCRIPTION: 'Search tickets by code or customer name',
   LOOKUP_QUERY_DESCRIPTION: 'Ticket code or customer phone number to look up',
   STATUS_QUERY_DESCRIPTION: 'Filter tickets by status',
+  LIFECYCLE_QUERY_DESCRIPTION:
+    'Filter tickets by lifecycle group (active, completed, or cancelled)',
+  STATUS_CATEGORY_QUERY_DESCRIPTION: 'Filter tickets by status category',
   WORKFLOW_ID_DESCRIPTION:
     'Optional ID of the workflow defining the status lifecycle for this ticket',
   WORKFLOW_ID_EXAMPLE: '60c72b2f9b1d8b2bad8e8910',

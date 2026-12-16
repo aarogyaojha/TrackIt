@@ -13,6 +13,8 @@ export function useTickets(params: TicketListParams = {}) {
           page: pageParam,
           limit: params.limit,
           status: params.status || undefined,
+          lifecycle: params.lifecycle || undefined,
+          statusCategory: params.statusCategory || undefined,
           search: params.search?.trim() ? params.search.trim() : undefined,
         },
       });
