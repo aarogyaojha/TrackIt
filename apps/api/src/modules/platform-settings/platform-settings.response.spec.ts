@@ -20,11 +20,18 @@ describe('toPlatformSettingsResponse', () => {
 
     expect(result).toEqual({
       requireOrgApproval: true,
+      defaultBrandColor: '#6D28D9',
+      defaultAccentColor: '#3B28D6',
       updatedAt,
     });
 
     const keys = Object.keys(result).sort();
-    expect(keys).toEqual(['requireOrgApproval', 'updatedAt']);
+    expect(keys).toEqual([
+      'defaultAccentColor',
+      'defaultBrandColor',
+      'requireOrgApproval',
+      'updatedAt',
+    ]);
     expect('_id' in result).toBe(false);
     expect('__v' in result).toBe(false);
     expect('passwordHash' in result).toBe(false);

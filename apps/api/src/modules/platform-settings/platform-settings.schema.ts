@@ -1,5 +1,6 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument } from 'mongoose';
+import { DEFAULT_ACCENT_COLOR, DEFAULT_BRAND_COLOR } from '@trackit/types';
 import { toJsonTransform } from '../../common/database/schema-options';
 
 export type PlatformSettingsDocument = HydratedDocument<PlatformSettings>;
@@ -16,6 +17,18 @@ export class PlatformSettings {
     default: true,
   })
   requireOrgApproval: boolean;
+
+  @Prop({
+    type: String,
+    default: DEFAULT_BRAND_COLOR,
+  })
+  defaultBrandColor: string;
+
+  @Prop({
+    type: String,
+    default: DEFAULT_ACCENT_COLOR,
+  })
+  defaultAccentColor: string;
 
   createdAt?: Date;
   updatedAt?: Date;

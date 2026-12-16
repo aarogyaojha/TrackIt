@@ -10,4 +10,5 @@ export * from './interfaces/workflow.interface';
 export * from './interfaces/role.interface';
 export * from './interfaces/user.interface';
 export * from './interfaces/ticket.interface';
+export * from './constants/theme.constants';
 

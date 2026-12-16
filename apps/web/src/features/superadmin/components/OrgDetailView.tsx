@@ -48,6 +48,7 @@ import { OrgActionButtons } from './OrgActionButtons';
 import { OrgStatusBadge } from './OrgStatusBadge';
 import { OrgQrDialog } from './OrgQrDialog';
 import { SuperAdminOrgQrCard } from './SuperAdminOrgQrCard';
+import { SuperAdminOrgThemeCard } from './SuperAdminOrgThemeCard';
 
 export interface OrgDetailViewProps {
   org: SuperAdminOrganization;
@@ -370,6 +371,8 @@ export function OrgDetailView({ org }: OrgDetailViewProps) {
           )}
         </CardContent>
       </Card>
+
+      <SuperAdminOrgThemeCard org={org} />
 
       {qrDialogOpen && (
         <OrgQrDialog

@@ -64,7 +64,13 @@ export class PublicTicketsController {
       queryDto.query,
     );
     return tickets.map((t) =>
-      toPublicTicketResponse(t.ticket, t.orgName, t.workflow),
+      toPublicTicketResponse(
+        t.ticket,
+        t.orgName,
+        t.workflow,
+        t.brandColor,
+        t.accentColor,
+      ),
     );
   }
 
@@ -111,10 +117,16 @@ export class PublicTicketsController {
     @Param('orgSlug') orgSlug: string,
     @Body() dto: PublicCreateTicketDto,
   ) {
-    const { ticket, orgName, workflow } =
+    const { ticket, orgName, workflow, brandColor, accentColor } =
       await this.ticketsService.createPublicTicket(orgSlug, dto);
 
-    return toPublicTicketResponse(ticket, orgName, workflow);
+    return toPublicTicketResponse(
+      ticket,
+      orgName,
+      workflow,
+      brandColor,
+      accentColor,
+    );
   }
 
   @Get(':orgSlug/tickets/:code')
@@ -136,10 +148,16 @@ export class PublicTicketsController {
     @Param('orgSlug') orgSlug: string,
     @Param('code') code: string,
   ) {
-    const { ticket, orgName, workflow } =
+    const { ticket, orgName, workflow, brandColor, accentColor } =
       await this.ticketsService.getPublicByOrgSlugAndCode(orgSlug, code);
 
-    return toPublicTicketResponse(ticket, orgName, workflow);
+    return toPublicTicketResponse(
+      ticket,
+      orgName,
+      workflow,
+      brandColor,
+      accentColor,
+    );
   }
 }
 

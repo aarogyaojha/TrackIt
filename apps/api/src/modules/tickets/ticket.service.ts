@@ -694,6 +694,8 @@ export class TicketsService {
     ticket: TicketDocument;
     orgName: string;
     workflow?: WorkflowDocument;
+    brandColor: string | null;
+    accentColor: string | null;
   }> {
     const org = await this.organizationsService.getBySlug(
       orgSlug.toLowerCase().trim(),
@@ -732,12 +734,20 @@ export class TicketsService {
       workflow = null;
     }
 
-    return { ticket, orgName: org.name, workflow: workflow || undefined };
+    return {
+      ticket,
+      orgName: org.name,
+      workflow: workflow || undefined,
+      brandColor: org.brandColor ?? null,
+      accentColor: org.accentColor ?? null,
+    };
   }
 
   async getPublicOrgInfo(orgSlug: string): Promise<{
     organizationName: string;
     orgSlug: string;
+    brandColor: string | null;
+    accentColor: string | null;
   }> {
     const org = await this.organizationsService.getBySlug(
       orgSlug.toLowerCase().trim(),
@@ -754,6 +764,8 @@ export class TicketsService {
     return {
       organizationName: org.name,
       orgSlug: org.slug,
+      brandColor: org.brandColor ?? null,
+      accentColor: org.accentColor ?? null,
     };
   }
 
@@ -765,6 +777,8 @@ export class TicketsService {
       ticket: TicketDocument;
       orgName: string;
       workflow?: WorkflowDocument;
+      brandColor: string | null;
+      accentColor: string | null;
     }>;
   }> {
     const query = (rawQuery || '').trim();
@@ -833,7 +847,13 @@ export class TicketsService {
         } catch {
           workflow = null;
         }
-        return { ticket: t, orgName: org.name, workflow: workflow || undefined };
+        return {
+          ticket: t,
+          orgName: org.name,
+          workflow: workflow || undefined,
+          brandColor: org.brandColor ?? null,
+          accentColor: org.accentColor ?? null,
+        };
       }),
     );
 
@@ -866,6 +886,8 @@ export class TicketsService {
     return {
       organizationName: org.name,
       orgSlug: org.slug,
+      brandColor: org.brandColor ?? null,
+      accentColor: org.accentColor ?? null,
       workflows: activeWorkflows,
     };
   }
@@ -877,6 +899,8 @@ export class TicketsService {
     ticket: TicketDocument;
     orgName: string;
     workflow?: WorkflowDocument;
+    brandColor: string | null;
+    accentColor: string | null;
   }> {
     const org = await this.organizationsService.getBySlug(
       orgSlug.toLowerCase().trim(),
@@ -1001,7 +1025,13 @@ export class TicketsService {
 
     await this.subscriptionsService.incrementTicketsThisMonth(orgObjectId);
 
-    return { ticket, orgName: org.name, workflow: workflow || undefined };
+    return {
+      ticket,
+      orgName: org.name,
+      workflow: workflow || undefined,
+      brandColor: org.brandColor ?? null,
+      accentColor: org.accentColor ?? null,
+    };
   }
 
   async getDashboardStats(

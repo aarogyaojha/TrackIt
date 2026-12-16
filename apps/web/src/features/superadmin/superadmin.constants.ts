@@ -99,6 +99,13 @@ export const SUPERADMIN_COPY = {
       NOT_FOUND_TITLE: 'Organization Not Found',
       NOT_FOUND_DESCRIPTION:
         'The requested organization could not be found or has an invalid ID.',
+      BRAND_THEME_TITLE: 'Organization Brand Color',
+      BRAND_THEME_DESCRIPTION:
+        'Override the UI brand color for this organization’s dashboard and customer tracking pages.',
+      BRAND_THEME_SAVE_SUCCESS: 'Organization brand color updated.',
+      BRAND_THEME_RESET_SUCCESS:
+        'Organization brand color reset to platform default.',
+      BRAND_THEME_ERROR: 'Failed to update organization brand color.',
     },
     QR: {
       SECTION_TITLE: 'Customer Tracking Portal QR Code',
@@ -174,5 +181,10 @@ export const SUPERADMIN_COPY = {
     TOGGLE_SUCCESS_ENABLED: 'Organization approval is now required.',
     TOGGLE_SUCCESS_DISABLED:
       'Organization approval is now disabled (auto-activate).',
+    BRAND_THEME_TITLE: 'Platform Default Brand Color',
+    BRAND_THEME_DESCRIPTION:
+      'Set the default brand color for the landing page, login/registration, superadmin portal, and organizations without a custom color.',
+    BRAND_THEME_SUCCESS: 'Platform default brand color updated.',
+    BRAND_THEME_ERROR: 'Failed to update platform default brand color.',
   },
 } as const;

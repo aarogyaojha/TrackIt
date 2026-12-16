@@ -6,6 +6,7 @@ import { useParams } from 'next/navigation';
 import { AxiosError } from 'axios';
 import { AlertCircle, ClockAlert } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { useOverrideBrandColor } from '@/components/BrandThemeProvider';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { PublicTicketSkeleton } from '@/components/skeletons/PublicTicketSkeleton';
@@ -20,6 +21,10 @@ export default function PublicTicketPage() {
   const code = typeof params?.code === 'string' ? params.code : '';
 
   const { data: ticket, isLoading, error } = usePublicTicket(orgSlug, code);
+  useOverrideBrandColor(
+    ticket?.brandColor ?? null,
+    ticket?.accentColor ?? null,
+  );
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">

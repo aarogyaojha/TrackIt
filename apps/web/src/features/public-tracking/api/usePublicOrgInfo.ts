@@ -4,6 +4,8 @@ import { publicApi } from '@/lib/api/public-client';
 export interface PublicOrgInfoData {
   organizationName: string;
   orgSlug: string;
+  brandColor?: string | null;
+  accentColor?: string | null;
 }
 
 export function usePublicOrgInfo(orgSlug: string) {

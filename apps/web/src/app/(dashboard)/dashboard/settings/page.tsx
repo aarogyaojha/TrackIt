@@ -18,12 +18,15 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { useOrganizationMe } from '@/features/organization/api/useOrganizationMe';
+import { OrgBrandThemeCard } from '@/features/organization/components/OrgBrandThemeCard';
+import { usePermissions } from '@/features/auth/hooks/usePermissions';
 import { CounterQrCard } from '@/features/dashboard/components/CounterQrCard';
 import { UsageSummary } from '@/features/subscription/components/UsageSummary';
 import { SETTINGS_COPY } from '@/features/subscription/subscription.constants';
 
 export default function SettingsPage() {
   const { data: org, isPending, isError, error } = useOrganizationMe();
+  const permissions = usePermissions();
   const [copiedSlug, setCopiedSlug] = React.useState(false);
 
   const handleCopySlug = async () => {
@@ -151,6 +154,8 @@ export default function SettingsPage() {
           </CardContent>
         </Card>
       )}
+
+      {permissions.canUpdateOrg && <OrgBrandThemeCard />}
 
       <CounterQrCard />
 

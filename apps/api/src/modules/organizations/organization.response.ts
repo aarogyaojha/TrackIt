@@ -6,6 +6,8 @@ export interface OrganizationResponse {
   name: string;
   slug: string;
   status: OrgStatus;
+  brandColor: string | null;
+  accentColor: string | null;
   createdAt?: Date;
   updatedAt?: Date;
 }
@@ -18,6 +20,8 @@ export function toOrganizationResponse(
     name: org.name,
     slug: org.slug,
     status: org.status,
+    brandColor: org.brandColor ?? null,
+    accentColor: org.accentColor ?? null,
     createdAt: org.createdAt,
     updatedAt: org.updatedAt,
   };

@@ -6,6 +6,7 @@ import { useParams } from 'next/navigation';
 import { AxiosError } from 'axios';
 import { AlertCircle, ClockAlert } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { useOverrideBrandColor } from '@/components/BrandThemeProvider';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -24,6 +25,10 @@ export default function PublicCheckInPage() {
   const orgSlug = typeof params?.orgSlug === 'string' ? params.orgSlug : '';
 
   const { data: intake, isLoading, error } = usePublicIntake(orgSlug);
+  useOverrideBrandColor(
+    intake?.brandColor ?? null,
+    intake?.accentColor ?? null,
+  );
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">

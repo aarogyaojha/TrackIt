@@ -548,6 +548,8 @@ describe('TicketsService', () => {
         ticket,
         orgName: 'Apex Bike Shop',
         workflow: mockDefaultWorkflow,
+        brandColor: null,
+        accentColor: null,
       });
       expect(organizationsService.getBySlug).toHaveBeenCalledWith('apex-bikes');
       expect(ticketsRepository.findByOrgAndCode).toHaveBeenCalledWith(
@@ -616,6 +618,8 @@ describe('TicketsService', () => {
       expect(result).toEqual({
         organizationName: 'Apex Bike Shop',
         orgSlug: 'apex-bikes',
+        brandColor: null,
+        accentColor: null,
         workflows: [
           expect.objectContaining({
             name: 'Default Workflow',
@@ -736,6 +740,8 @@ describe('TicketsService', () => {
       expect(result).toEqual({
         organizationName: 'Apex Bike Shop',
         orgSlug: 'apex-bikes',
+        brandColor: null,
+        accentColor: null,
       });
     });
 

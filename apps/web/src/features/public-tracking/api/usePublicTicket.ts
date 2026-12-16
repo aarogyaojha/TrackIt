@@ -17,6 +17,8 @@ export interface PublicTicketStatusHistory {
 
 export interface PublicTicketData {
   organizationName: string;
+  brandColor?: string | null;
+  accentColor?: string | null;
   code: string;
   customerName: string;
   itemDescription: string;

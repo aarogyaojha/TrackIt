@@ -44,6 +44,14 @@ export const ORGANIZATIONS_SWAGGER = {
   REACTIVATE_DESCRIPTION:
     'Transitions an organization status from SUSPENDED to ACTIVE.',
   REACTIVATE_OK_DESCRIPTION: 'Organization reactivated successfully.',
+  UPDATE_ME_THEME_SUMMARY: 'Update current organization brand color',
+  UPDATE_ME_THEME_DESCRIPTION:
+    'Updates the UI brand color for the authenticated organization, or resets to the platform default when null.',
+  UPDATE_ME_THEME_OK_DESCRIPTION: 'Organization brand color updated successfully.',
+  UPDATE_ORG_THEME_SUMMARY: 'Update organization brand color (Superadmin only)',
+  UPDATE_ORG_THEME_DESCRIPTION:
+    'Updates the UI brand color for any organization by ID, or resets to the platform default when null.',
+  UPDATE_ORG_THEME_OK_DESCRIPTION: 'Organization brand color updated successfully.',
   LIST_QUERY_STATUS_DESCRIPTION: 'Optional status filter for listing organizations',
 } as const;
 
@@ -93,4 +101,17 @@ export const REGISTER_ORG_DTO_SWAGGER = {
   ADMIN_PASSWORD_DESCRIPTION:
     'Admin password (at least 8 characters long)',
   ADMIN_PASSWORD_EXAMPLE: 'SuperSecret123!',
+} as const;
+
+export const UPDATE_ORG_THEME_DTO_SWAGGER = {
+  BRAND_COLOR_DESCRIPTION:
+    'Primary hex brand color (#RRGGBB) for this organization, or null to inherit the platform default',
+  BRAND_COLOR_EXAMPLE: '#6D28D9',
+  INVALID_COLOR_MESSAGE:
+    'brandColor must be a valid 6-digit hex color (e.g. #6D28D9) or null',
+  ACCENT_COLOR_DESCRIPTION:
+    'Secondary/accent hex color (#RRGGBB) for this organization, or null to inherit the platform default',
+  ACCENT_COLOR_EXAMPLE: '#3B28D6',
+  INVALID_ACCENT_COLOR_MESSAGE:
+    'accentColor must be a valid 6-digit hex color (e.g. #3B28D6) or null',
 } as const;

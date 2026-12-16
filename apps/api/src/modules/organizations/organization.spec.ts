@@ -547,5 +547,54 @@ describe('OrganizationsService', () => {
         ).rejects.toThrow(AppException);
       });
     });
+
+    describe('updateBrandColor', () => {
+      it('should normalize and save brandColor for an organization', async () => {
+        organizationsRepository.findById.mockResolvedValue({
+          _id: orgId,
+          status: OrgStatus.ACTIVE,
+        } as unknown as OrganizationDocument);
+        organizationsRepository.updateById.mockResolvedValue({
+          _id: orgId,
+          status: OrgStatus.ACTIVE,
+          brandColor: '#2563EB',
+        } as unknown as OrganizationDocument);
+
+        const result = await service.updateBrandColor(orgId, '#2563eb');
+
+        expect(organizationsRepository.updateById).toHaveBeenCalledWith(orgId, {
+          $set: { brandColor: '#2563EB' },
+        });
+        expect(result.brandColor).toBe('#2563EB');
+      });
+
+      it('should reset brandColor to null when passed null', async () => {
+        organizationsRepository.findById.mockResolvedValue({
+          _id: orgId,
+          status: OrgStatus.ACTIVE,
+          brandColor: '#2563EB',
+        } as unknown as OrganizationDocument);
+        organizationsRepository.updateById.mockResolvedValue({
+          _id: orgId,
+          status: OrgStatus.ACTIVE,
+          brandColor: null,
+        } as unknown as OrganizationDocument);
+
+        const result = await service.updateBrandColor(orgId, null);
+
+        expect(organizationsRepository.updateById).toHaveBeenCalledWith(orgId, {
+          $set: { brandColor: null },
+        });
+        expect(result.brandColor).toBeNull();
+      });
+
+      it('should throw NOT_FOUND when organization does not exist', async () => {
+        organizationsRepository.findById.mockResolvedValue(null);
+
+        await expect(
+          service.updateBrandColor(orgId, '#2563EB'),
+        ).rejects.toThrow(AppException);
+      });
+    });
   });
 });

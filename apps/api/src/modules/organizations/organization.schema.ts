@@ -36,6 +36,18 @@ export class Organization {
   })
   status: OrgStatus;
 
+  @Prop({
+    type: String,
+    default: null,
+  })
+  brandColor?: string | null;
+
+  @Prop({
+    type: String,
+    default: null,
+  })
+  accentColor?: string | null;
+
   createdAt?: Date;
   updatedAt?: Date;
 }

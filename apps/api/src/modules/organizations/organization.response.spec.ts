@@ -28,12 +28,16 @@ describe('toOrganizationResponse', () => {
       name: 'Acme Repairs',
       slug: 'acme-repairs',
       status: OrgStatus.ACTIVE,
+      brandColor: null,
+      accentColor: null,
       createdAt,
       updatedAt,
     });
 
     const keys = Object.keys(result).sort();
     expect(keys).toEqual([
+      'accentColor',
+      'brandColor',
       'createdAt',
       'id',
       'name',

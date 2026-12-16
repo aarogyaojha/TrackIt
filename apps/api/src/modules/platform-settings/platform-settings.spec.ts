@@ -57,6 +57,8 @@ describe('PlatformSettingsService', () => {
       expect(repository.findOne).toHaveBeenCalledWith({});
       expect(repository.create).toHaveBeenCalledWith({
         requireOrgApproval: true,
+        defaultBrandColor: '#6D28D9',
+        defaultAccentColor: '#3B28D6',
       });
       expect(result).toEqual(mockSettings);
     });
@@ -83,6 +85,28 @@ describe('PlatformSettingsService', () => {
         $set: { requireOrgApproval: false },
       });
       expect(result.requireOrgApproval).toBe(false);
+    });
+
+    it('should update defaultBrandColor and normalize to uppercase', async () => {
+      repository.findOne.mockResolvedValue(
+        mockSettings as unknown as PlatformSettingsDocument,
+      );
+      const updatedSettings = {
+        ...mockSettings,
+        defaultBrandColor: '#2563EB',
+      };
+      repository.updateById.mockResolvedValue(
+        updatedSettings as unknown as PlatformSettingsDocument,
+      );
+
+      const result = await service.updateSettings({
+        defaultBrandColor: '#2563eb',
+      });
+
+      expect(repository.updateById).toHaveBeenCalledWith('settings-123', {
+        $set: { defaultBrandColor: '#2563EB' },
+      });
+      expect(result.defaultBrandColor).toBe('#2563EB');
     });
   });
 });

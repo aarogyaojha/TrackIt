@@ -102,6 +102,8 @@ describe('Ticket Response Mappers', () => {
 
       expect(res).toEqual({
         organizationName: 'Apex Repairs Ltd.',
+        brandColor: null,
+        accentColor: null,
         code: 'BIKE-001',
         customerName: 'Alice Springs',
         itemDescription: 'Trek Road Bike Tune-up',
@@ -156,6 +158,8 @@ describe('Ticket Response Mappers', () => {
 
       expect(res).toEqual({
         organizationName: 'Apex Repairs Ltd.',
+        brandColor: null,
+        accentColor: null,
         code: 'BIKE-001',
         customerName: 'Alice Springs',
         itemDescription: 'Trek Road Bike Tune-up',

@@ -5,5 +5,7 @@ export * from './OrgStatusTabs';
 export * from './OrgDetailView';
 export * from './PlanLimitsCard';
 export * from './PlatformSettingsToggle';
+export * from './PlatformBrandThemeCard';
 export * from './OrgQrDialog';
 export * from './SuperAdminOrgQrCard';
+export * from './SuperAdminOrgThemeCard';

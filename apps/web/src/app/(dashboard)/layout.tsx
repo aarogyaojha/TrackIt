@@ -13,6 +13,8 @@ import { ROUTES } from '@/constants/app.constants';
 import { useLogout } from '@/features/auth/api/useLogout';
 import { useRequireAuth } from '@/features/auth/hooks/useRequireAuth';
 import { usePermissions } from '@/features/auth/hooks/usePermissions';
+import { useOrganizationMe } from '@/features/organization/api/useOrganizationMe';
+import { useOverrideBrandColor } from '@/components/BrandThemeProvider';
 import { DashboardShell } from '@/features/dashboard/components/DashboardShell';
 import { DashboardSkeleton } from '@/components/skeletons/DashboardSkeleton';
 import { SettingsSkeleton } from '@/components/skeletons/SettingsSkeleton';
@@ -31,6 +33,8 @@ export default function DashboardLayout({
   const pathname = usePathname();
   const { user, isInitializing } = useRequireAuth();
   const permissions = usePermissions();
+  const { data: org } = useOrganizationMe(Boolean(user?.organizationId));
+  useOverrideBrandColor(org?.brandColor ?? null, org?.accentColor ?? null);
   const { mutate: logout } = useLogout();
 
   const navItems = React.useMemo(() => {

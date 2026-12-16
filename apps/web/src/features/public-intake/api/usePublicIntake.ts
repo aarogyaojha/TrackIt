@@ -11,6 +11,8 @@ export interface PublicIntakeWorkflow {
 export interface PublicIntakeData {
   organizationName: string;
   orgSlug: string;
+  brandColor?: string | null;
+  accentColor?: string | null;
   workflows: PublicIntakeWorkflow[];
 }
 

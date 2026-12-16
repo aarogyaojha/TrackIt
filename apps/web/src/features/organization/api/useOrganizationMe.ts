@@ -7,16 +7,19 @@ export interface OrganizationMeResponse {
   name: string;
   slug: string;
   status: OrgStatus;
+  brandColor?: string | null;
+  accentColor?: string | null;
   createdAt?: string;
   updatedAt?: string;
 }
 
-export function useOrganizationMe() {
+export function useOrganizationMe(enabled = true) {
   return useQuery<OrganizationMeResponse>({
     queryKey: ['organization', 'me'],
     queryFn: async () => {
       const response = await apiClient.get('/organizations/me');
       return response.data?.data;
     },
+    enabled,
   });
 }

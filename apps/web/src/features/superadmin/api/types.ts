@@ -6,12 +6,16 @@ export interface SuperAdminOrganization {
   name: string;
   slug: string;
   status: OrgStatus;
+  brandColor?: string | null;
+  accentColor?: string | null;
   createdAt: string;
   updatedAt: string;
 }
 
 export interface PlatformSettings {
-  requireOrgApproval: boolean;
+  requireOrgApproval?: boolean;
+  defaultBrandColor?: string;
+  defaultAccentColor?: string;
 }
 
 export interface Plan {

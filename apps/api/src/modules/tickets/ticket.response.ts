@@ -41,6 +41,8 @@ export interface PublicTicketStatusHistoryResponse {
 
 export interface PublicTicketResponse {
   organizationName: string;
+  brandColor: string | null;
+  accentColor: string | null;
   code: string;
   customerName: string;
   itemDescription: string;
@@ -65,6 +67,8 @@ export interface PublicWorkflowOptionResponse {
 export interface PublicIntakeInfoResponse {
   organizationName: string;
   orgSlug: string;
+  brandColor: string | null;
+  accentColor: string | null;
   workflows: PublicWorkflowOptionResponse[];
 }
 
@@ -114,6 +118,8 @@ export function toPublicTicketResponse(
       order?: number;
     }>;
   },
+  brandColor: string | null = null,
+  accentColor: string | null = null,
 ): PublicTicketResponse {
   const statuses = workflow?.statuses || [];
   const currentStatusDef = statuses.find(
@@ -150,6 +156,8 @@ export function toPublicTicketResponse(
 
   return {
     organizationName: orgName,
+    brandColor,
+    accentColor,
     code: ticket.code,
     customerName: ticket.customerName,
     itemDescription: ticket.itemDescription,

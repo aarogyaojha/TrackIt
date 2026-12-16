@@ -287,6 +287,39 @@ export class OrganizationsService {
     return updated!;
   }
 
+  async updateBrandColor(
+    id: string,
+    brandColor: string | null | undefined,
+    accentColor?: string | null | undefined,
+  ): Promise<OrganizationDocument> {
+    const org = await this.getById(id);
+    if (!org) {
+      throw new AppException(
+        HttpStatus.NOT_FOUND,
+        ErrorCode.NOT_FOUND,
+        ErrorMessages[ErrorCode.NOT_FOUND],
+      );
+    }
+
+    const updates: Partial<OrganizationDocument> = {};
+    if (brandColor !== undefined) {
+      updates.brandColor =
+        brandColor === null ? null : brandColor.toUpperCase();
+    }
+    if (accentColor !== undefined) {
+      updates.accentColor =
+        accentColor === null ? null : accentColor.toUpperCase();
+    }
+    if (Object.keys(updates).length === 0) {
+      return org;
+    }
+
+    const updated = await this.organizationsRepository.updateById(id, {
+      $set: updates,
+    });
+    return updated!;
+  }
+
   async getCheckInQr(orgId: string): Promise<{
     checkInUrl: string;
     qrCodeDataUrl: string;

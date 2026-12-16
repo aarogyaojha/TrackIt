@@ -5,6 +5,7 @@ import {
   HttpCode,
   HttpStatus,
   Param,
+  Patch,
   Post,
   Query,
   UseGuards,
@@ -34,6 +35,7 @@ import { SuperAdminOnly } from '../auth/decorators/super-admin-only.decorator';
 import { TenantGuard } from '../auth/guards/tenant.guard';
 import { ListOrganizationsQueryDto } from './dto/list-organizations-query.dto';
 import { RegisterOrganizationDto } from './dto/register-organization.dto';
+import { UpdateOrganizationThemeDto } from './dto/update-organization-theme.dto';
 import { ORGANIZATIONS_SWAGGER } from './organization.constants';
 import { toOrganizationResponse } from './organization.response';
 import { OrganizationsService } from './organization.service';
@@ -116,6 +118,35 @@ export class OrganizationsController {
   )
   async getCheckInQr(@CurrentOrg() orgId: string) {
     return this.organizationsService.getCheckInQr(orgId);
+  }
+
+  @Patch('me/theme')
+  @UseGuards(TenantGuard)
+  @RequirePermissions(Permission.ORG_UPDATE)
+  @ApiBearerAuth(SWAGGER_DEFAULTS.AUTH_BEARER_NAME)
+  @ApiOperation({
+    summary: ORGANIZATIONS_SWAGGER.UPDATE_ME_THEME_SUMMARY,
+    description: ORGANIZATIONS_SWAGGER.UPDATE_ME_THEME_DESCRIPTION,
+  })
+  @ApiOkResponse({
+    description: ORGANIZATIONS_SWAGGER.UPDATE_ME_THEME_OK_DESCRIPTION,
+  })
+  @ApiStandardErrors(
+    ErrorCode.VALIDATION_ERROR,
+    ErrorCode.UNAUTHORIZED,
+    ErrorCode.FORBIDDEN,
+    ErrorCode.NOT_FOUND,
+  )
+  async updateMyTheme(
+    @CurrentOrg() orgId: string,
+    @Body() dto: UpdateOrganizationThemeDto,
+  ) {
+    const org = await this.organizationsService.updateBrandColor(
+      orgId,
+      dto.brandColor,
+      dto.accentColor,
+    );
+    return toOrganizationResponse(org);
   }
 
   @Get()
@@ -283,6 +314,34 @@ export class OrganizationsController {
   )
   async reactivate(@Param('id', ParseObjectIdPipe) id: string) {
     const org = await this.organizationsService.reactivate(id);
+    return toOrganizationResponse(org);
+  }
+
+  @Patch(':id/theme')
+  @SuperAdminOnly()
+  @ApiBearerAuth(SWAGGER_DEFAULTS.AUTH_BEARER_NAME)
+  @ApiOperation({
+    summary: ORGANIZATIONS_SWAGGER.UPDATE_ORG_THEME_SUMMARY,
+    description: ORGANIZATIONS_SWAGGER.UPDATE_ORG_THEME_DESCRIPTION,
+  })
+  @ApiOkResponse({
+    description: ORGANIZATIONS_SWAGGER.UPDATE_ORG_THEME_OK_DESCRIPTION,
+  })
+  @ApiStandardErrors(
+    ErrorCode.VALIDATION_ERROR,
+    ErrorCode.UNAUTHORIZED,
+    ErrorCode.FORBIDDEN,
+    ErrorCode.NOT_FOUND,
+  )
+  async updateOrgTheme(
+    @Param('id', ParseObjectIdPipe) id: string,
+    @Body() dto: UpdateOrganizationThemeDto,
+  ) {
+    const org = await this.organizationsService.updateBrandColor(
+      id,
+      dto.brandColor,
+      dto.accentColor,
+    );
     return toOrganizationResponse(org);
   }
 }

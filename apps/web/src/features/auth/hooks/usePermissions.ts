@@ -63,6 +63,7 @@ export function usePermissions() {
       hasPermission(Permission.USERS_CREATE) ||
       hasPermission(Permission.USERS_UPDATE),
     canViewSubscription: hasPermission(Permission.SUBSCRIPTION_READ),
+    canUpdateOrg: hasPermission(Permission.ORG_UPDATE),
     canViewQr:
       hasPermission(Permission.ORG_QR_VIEW) ||
       hasPermission(Permission.ORG_READ),
