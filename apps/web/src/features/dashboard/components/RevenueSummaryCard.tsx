@@ -32,13 +32,33 @@ export function RevenueSummaryCard({
   if (isLoading) {
     return (
       <Card className="shadow-xs">
-        <CardHeader className="p-6 pb-4">
-          <Skeleton className="h-5 w-48" />
-          <Skeleton className="h-4 w-72 mt-1" />
+        <CardHeader className="flex flex-col gap-3 border-b border-border/40 p-6 pb-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-2">
+            <div className="flex items-center gap-2">
+              <Skeleton className="size-5 rounded-md" />
+              <Skeleton className="h-6 w-52" />
+            </div>
+            <Skeleton className="h-4 w-72" />
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Skeleton className="h-6 w-20 rounded-full" />
+            <Skeleton className="h-6 w-20 rounded-full" />
+            <Skeleton className="h-6 w-20 rounded-full" />
+          </div>
         </CardHeader>
-        <CardContent className="p-6 pt-2 grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <CardContent className="grid grid-cols-1 gap-4 p-6 pt-5 sm:grid-cols-3">
           {[1, 2, 3].map((i) => (
-            <Skeleton key={i} className="h-24 w-full rounded-xl" />
+            <div
+              key={i}
+              className="flex items-center justify-between rounded-2xl border border-border bg-muted/20 p-5"
+            >
+              <div className="space-y-2">
+                <Skeleton className="h-3.5 w-24" />
+                <Skeleton className="h-8 w-28" />
+                <Skeleton className="h-3 w-32" />
+              </div>
+              <Skeleton className="size-10 rounded-xl" />
+            </div>
           ))}
         </CardContent>
       </Card>

@@ -10,6 +10,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Skeleton } from '@/components/ui/skeleton';
 import {
   Select,
   SelectContent,
@@ -56,18 +57,34 @@ export function WorkflowStagesCard({
 
   if (isLoading) {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-lg">
-            {DASHBOARD_WORKFLOW_COPY.TITLE}
-          </CardTitle>
-          <CardDescription>
-            {DASHBOARD_WORKFLOW_COPY.DESCRIPTION}
-          </CardDescription>
+      <Card className="shadow-xs h-full flex flex-col">
+        <CardHeader className="flex flex-col gap-4 border-b p-6 pb-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-2">
+            <div className="flex items-center gap-2">
+              <Skeleton className="size-5 rounded-md" />
+              <Skeleton className="h-6 w-48" />
+              <Skeleton className="h-5 w-16 rounded-full" />
+            </div>
+            <Skeleton className="h-4 w-64" />
+          </div>
+          <Skeleton className="h-10 w-44 rounded-[10px]" />
         </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="h-6 bg-muted rounded-sm animate-pulse" />
-          <div className="h-20 bg-muted/50 rounded-2xl animate-pulse" />
+        <CardContent className="space-y-5 p-6 pt-5">
+          <Skeleton className="h-3.5 w-full rounded-full" />
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {[1, 2, 3, 4].map((i) => (
+              <div
+                key={i}
+                className="flex items-center justify-between rounded-xl border border-border p-3.5"
+              >
+                <div className="flex items-center gap-2.5">
+                  <Skeleton className="h-6 w-24 rounded-full" />
+                  <Skeleton className="h-3.5 w-16" />
+                </div>
+                <Skeleton className="h-6 w-10" />
+              </div>
+            ))}
+          </div>
         </CardContent>
       </Card>
     );

@@ -183,7 +183,7 @@ export function DashboardAnalyticsView({
 
           <CardContent className="pt-4">
             {isLoading ? (
-              <Skeleton className="h-[240px] w-full rounded-xl" />
+              <ChartSkeleton withLegend />
             ) : isError ? (
               <AnalyticsErrorState onRetry={onRetry} />
             ) : isVolumeEmpty ? (
@@ -339,7 +339,7 @@ export function DashboardAnalyticsView({
 
             <CardContent className="pt-4">
               {isLoading ? (
-                <Skeleton className="h-[240px] w-full rounded-xl" />
+                <ChartSkeleton />
               ) : isError ? (
                 <AnalyticsErrorState onRetry={onRetry} />
               ) : isCollectionsEmpty ? (
@@ -416,6 +416,41 @@ export function DashboardAnalyticsView({
         ) : null}
       </div>
     </section>
+  );
+}
+
+function ChartSkeleton({ withLegend = false }: { withLegend?: boolean }) {
+  const barHeights = ['h-20', 'h-32', 'h-24', 'h-40', 'h-28', 'h-36', 'h-16', 'h-32'];
+  return (
+    <div className="space-y-4">
+      {withLegend ? (
+        <div className="flex items-center gap-2">
+          <Skeleton className="h-9 w-24 rounded-full" />
+          <Skeleton className="h-9 w-28 rounded-full" />
+        </div>
+      ) : null}
+      <div className="flex h-[200px] items-end gap-3 rounded-xl border border-border/60 p-4 pt-6">
+        <div className="flex h-full flex-col justify-between pb-6 pr-1">
+          <Skeleton className="h-3 w-6" />
+          <Skeleton className="h-3 w-6" />
+          <Skeleton className="h-3 w-6" />
+          <Skeleton className="h-3 w-4" />
+        </div>
+        <div className="flex flex-1 items-end justify-between gap-2 pb-6">
+          {barHeights.map((heightClass, index) => (
+            <Skeleton
+              key={index}
+              className={cn('w-full rounded-t-md', heightClass)}
+            />
+          ))}
+        </div>
+      </div>
+      <div className="flex justify-between px-8">
+        {[1, 2, 3, 4, 5].map((i) => (
+          <Skeleton key={i} className="h-3 w-10" />
+        ))}
+      </div>
+    </div>
   );
 }
 

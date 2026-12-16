@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 import { ActivityIcon, ArrowRightIcon } from 'lucide-react';
 import { DASHBOARD_ACTIVITY_COPY, DASHBOARD_ANALYTICS_COPY } from '../dashboard.constants';
 import { STATUS_CATEGORY_LABELS } from '@/features/workflows/workflows.constants';
@@ -29,18 +30,32 @@ export function RecentActivityCard({
 }: RecentActivityCardProps) {
   if (isLoading) {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-lg">
-            {DASHBOARD_ACTIVITY_COPY.TITLE}
-          </CardTitle>
-          <CardDescription>
-            {DASHBOARD_ACTIVITY_COPY.DESCRIPTION}
-          </CardDescription>
+      <Card className="shadow-xs flex h-full flex-col">
+        <CardHeader className="border-b p-6 pb-5">
+          <div className="space-y-2">
+            <div className="flex items-center gap-2">
+              <Skeleton className="size-5 rounded-md" />
+              <Skeleton className="h-6 w-44" />
+              <Skeleton className="h-5 w-16 rounded-full" />
+            </div>
+            <Skeleton className="h-4 w-56" />
+          </div>
         </CardHeader>
-        <CardContent className="space-y-3">
-          {[1, 2, 3].map((i) => (
-            <div key={i} className="h-12 bg-muted rounded-2xl animate-pulse" />
+        <CardContent className="space-y-3 p-6 pt-5">
+          {[1, 2, 3, 4].map((i) => (
+            <div
+              key={i}
+              className="flex items-center justify-between gap-3 rounded-xl border border-border p-3.5"
+            >
+              <div className="min-w-0 flex-1 space-y-1.5">
+                <div className="flex items-center gap-2">
+                  <Skeleton className="h-4 w-20" />
+                  <Skeleton className="h-4 w-24" />
+                </div>
+                <Skeleton className="h-3.5 w-40" />
+              </div>
+              <Skeleton className="h-6 w-20 rounded-full shrink-0" />
+            </div>
           ))}
         </CardContent>
       </Card>

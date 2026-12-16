@@ -10,6 +10,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Skeleton } from '@/components/ui/skeleton';
 import {
   Table,
   TableBody,
@@ -35,18 +36,41 @@ export function TeamPerformanceCard({
 }: TeamPerformanceCardProps) {
   if (isLoading) {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-lg">
-            {DASHBOARD_TEAM_COPY.TITLE}
-          </CardTitle>
-          <CardDescription>
-            {DASHBOARD_TEAM_COPY.DESCRIPTION}
-          </CardDescription>
+      <Card className="shadow-xs">
+        <CardHeader className="flex flex-row items-center justify-between border-b p-6 pb-5">
+          <div className="space-y-2">
+            <div className="flex items-center gap-2">
+              <Skeleton className="size-5 rounded-md" />
+              <Skeleton className="h-6 w-52" />
+              <Skeleton className="h-5 w-16 rounded-full" />
+            </div>
+            <Skeleton className="h-4 w-72" />
+          </div>
+          <Skeleton className="h-6 w-28 rounded-full" />
         </CardHeader>
-        <CardContent className="space-y-3">
-          <div className="h-8 bg-muted rounded-sm animate-pulse" />
-          <div className="h-8 bg-muted rounded-sm animate-pulse" />
+        <CardContent className="space-y-3 p-6 pt-5">
+          <div className="grid grid-cols-5 gap-4 border-b border-border pb-3">
+            <Skeleton className="h-4 w-24" />
+            <Skeleton className="h-4 w-16" />
+            <Skeleton className="ml-auto h-4 w-16" />
+            <Skeleton className="ml-auto h-4 w-16" />
+            <Skeleton className="ml-auto h-4 w-20" />
+          </div>
+          {[1, 2, 3].map((i) => (
+            <div
+              key={i}
+              className="grid grid-cols-5 items-center gap-4 border-b border-border/50 py-2.5 last:border-b-0"
+            >
+              <div className="space-y-1">
+                <Skeleton className="h-4 w-28" />
+                <Skeleton className="h-3 w-36" />
+              </div>
+              <Skeleton className="h-5 w-20 rounded-full" />
+              <Skeleton className="ml-auto h-4 w-8" />
+              <Skeleton className="ml-auto h-4 w-8" />
+              <Skeleton className="ml-auto h-4 w-12" />
+            </div>
+          ))}
         </CardContent>
       </Card>
     );
