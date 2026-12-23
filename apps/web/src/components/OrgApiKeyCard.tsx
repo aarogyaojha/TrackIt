@@ -40,6 +40,7 @@ export interface OrgApiKeyCardCopy {
   REVEAL_WARNING: string;
   COPY_BUTTON: string;
   COPIED_LABEL: string;
+  DISMISS_REVEAL_BUTTON: string;
   GENERATE_BUTTON: string;
   GENERATING_BUTTON: string;
   ROTATE_BUTTON: string;
@@ -155,6 +156,17 @@ export function OrgApiKeyCard({
                     {copy.COPY_BUTTON}
                   </>
                 )}
+              </Button>
+            </div>
+            <div className="flex justify-end">
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => setRevealedKey(null)}
+              >
+                <CheckIcon className="size-4 mr-1.5" />
+                {copy.DISMISS_REVEAL_BUTTON}
               </Button>
             </div>
           </div>

@@ -38,6 +38,7 @@ export const SHARED_API_KEY_COPY: OrgApiKeyCardCopy = {
     'Copy this API key now — for security, it will not be shown again.',
   COPY_BUTTON: 'Copy Key',
   COPIED_LABEL: 'Copied',
+  DISMISS_REVEAL_BUTTON: 'Yes, I copied it',
   GENERATE_BUTTON: 'Generate API Key',
   GENERATING_BUTTON: 'Generating...',
   ROTATE_BUTTON: 'Rotate Key',
