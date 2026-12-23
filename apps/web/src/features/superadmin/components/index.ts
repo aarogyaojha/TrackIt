@@ -9,3 +9,4 @@ export * from './PlatformBrandThemeCard';
 export * from './OrgQrDialog';
 export * from './SuperAdminOrgQrCard';
 export * from './SuperAdminOrgThemeCard';
+export * from './SuperAdminOrgApiKeyCard';

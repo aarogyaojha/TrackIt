@@ -18,6 +18,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { useOrganizationMe } from '@/features/organization/api/useOrganizationMe';
+import { OrgApiKeySection } from '@/features/organization/components/OrgApiKeySection';
 import { OrgBrandThemeCard } from '@/features/organization/components/OrgBrandThemeCard';
 import { usePermissions } from '@/features/auth/hooks/usePermissions';
 import { CounterQrCard } from '@/features/dashboard/components/CounterQrCard';
@@ -156,6 +157,8 @@ export default function SettingsPage() {
       )}
 
       {permissions.canUpdateOrg && <OrgBrandThemeCard />}
+
+      {permissions.canUpdateOrg && <OrgApiKeySection />}
 
       <CounterQrCard />
 

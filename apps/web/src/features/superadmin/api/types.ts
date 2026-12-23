@@ -8,6 +8,7 @@ export interface SuperAdminOrganization {
   status: OrgStatus;
   brandColor?: string | null;
   accentColor?: string | null;
+  apiKeyPrefix?: string | null;
   createdAt: string;
   updatedAt: string;
 }

@@ -12,3 +12,4 @@ export * from './useChangeOrgTier';
 export * from './usePlatformSettings';
 export * from './usePlans';
 export * from './useUpdateOrgTheme';
+export * from './useSuperAdminOrgApiKey';

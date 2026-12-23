@@ -9,6 +9,7 @@ export interface OrganizationMeResponse {
   status: OrgStatus;
   brandColor?: string | null;
   accentColor?: string | null;
+  apiKeyPrefix?: string | null;
   createdAt?: string;
   updatedAt?: string;
 }
