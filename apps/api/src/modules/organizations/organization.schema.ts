@@ -48,6 +48,18 @@ export class Organization {
   })
   accentColor?: string | null;
 
+  @Prop({
+    type: String,
+    default: null,
+  })
+  apiKeyHash?: string | null;
+
+  @Prop({
+    type: String,
+    default: null,
+  })
+  apiKeyPrefix?: string | null;
+
   createdAt?: Date;
   updatedAt?: Date;
 }

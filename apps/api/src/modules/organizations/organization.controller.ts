@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
@@ -343,5 +344,63 @@ export class OrganizationsController {
       dto.accentColor,
     );
     return toOrganizationResponse(org);
+  }
+
+  @Post('me/api-key')
+  @UseGuards(TenantGuard)
+  @RequirePermissions(Permission.ORG_UPDATE)
+  @ApiBearerAuth(SWAGGER_DEFAULTS.AUTH_BEARER_NAME)
+  @ApiOperation({ summary: 'Generate or rotate organization API key' })
+  @ApiOkResponse({ description: 'Returns newly generated API key once' })
+  @ApiStandardErrors(
+    ErrorCode.UNAUTHORIZED,
+    ErrorCode.FORBIDDEN,
+    ErrorCode.NOT_FOUND,
+  )
+  async generateMyApiKey(@CurrentOrg() orgId: string) {
+    return this.organizationsService.generateApiKey(orgId);
+  }
+
+  @Delete('me/api-key')
+  @UseGuards(TenantGuard)
+  @RequirePermissions(Permission.ORG_UPDATE)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiBearerAuth(SWAGGER_DEFAULTS.AUTH_BEARER_NAME)
+  @ApiOperation({ summary: 'Revoke organization API key' })
+  @ApiStandardErrors(
+    ErrorCode.UNAUTHORIZED,
+    ErrorCode.FORBIDDEN,
+    ErrorCode.NOT_FOUND,
+  )
+  async revokeMyApiKey(@CurrentOrg() orgId: string) {
+    await this.organizationsService.revokeApiKey(orgId);
+  }
+
+  @Post(':id/api-key')
+  @SuperAdminOnly()
+  @ApiBearerAuth(SWAGGER_DEFAULTS.AUTH_BEARER_NAME)
+  @ApiOperation({ summary: 'Superadmin: generate or rotate organization API key' })
+  @ApiOkResponse({ description: 'Returns newly generated API key once' })
+  @ApiStandardErrors(
+    ErrorCode.UNAUTHORIZED,
+    ErrorCode.FORBIDDEN,
+    ErrorCode.NOT_FOUND,
+  )
+  async generateOrgApiKey(@Param('id', ParseObjectIdPipe) id: string) {
+    return this.organizationsService.generateApiKey(id);
+  }
+
+  @Delete(':id/api-key')
+  @SuperAdminOnly()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiBearerAuth(SWAGGER_DEFAULTS.AUTH_BEARER_NAME)
+  @ApiOperation({ summary: 'Superadmin: revoke organization API key' })
+  @ApiStandardErrors(
+    ErrorCode.UNAUTHORIZED,
+    ErrorCode.FORBIDDEN,
+    ErrorCode.NOT_FOUND,
+  )
+  async revokeOrgApiKey(@Param('id', ParseObjectIdPipe) id: string) {
+    await this.organizationsService.revokeApiKey(id);
   }
 }

@@ -1,3 +1,4 @@
+import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import QRCode from 'qrcode';
 import { HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { InjectConnection } from '@nestjs/mongoose';
@@ -369,5 +370,69 @@ export class OrganizationsService {
       organizationName: org.name,
       orgSlug: org.slug,
     };
+  }
+
+  private hashApiKey(rawKey: string): string {
+    return createHash('sha256').update(rawKey).digest('hex');
+  }
+
+  async generateApiKey(
+    id: string,
+  ): Promise<{ apiKey: string; apiKeyPrefix: string }> {
+    const org = await this.getById(id);
+    if (!org) {
+      throw new AppException(
+        HttpStatus.NOT_FOUND,
+        ErrorCode.NOT_FOUND,
+        ErrorMessages[ErrorCode.NOT_FOUND],
+      );
+    }
+
+    const rawKey = `tk_live_${randomBytes(24).toString('hex')}`;
+    const apiKeyPrefix = rawKey.slice(0, 16);
+    const apiKeyHash = this.hashApiKey(rawKey);
+
+    await this.organizationsRepository.updateById(id, {
+      $set: { apiKeyHash, apiKeyPrefix },
+    });
+
+    return { apiKey: rawKey, apiKeyPrefix };
+  }
+
+  async revokeApiKey(id: string): Promise<void> {
+    const org = await this.getById(id);
+    if (!org) {
+      throw new AppException(
+        HttpStatus.NOT_FOUND,
+        ErrorCode.NOT_FOUND,
+        ErrorMessages[ErrorCode.NOT_FOUND],
+      );
+    }
+
+    await this.organizationsRepository.updateById(id, {
+      $set: { apiKeyHash: null, apiKeyPrefix: null },
+    });
+  }
+
+  async verifyApiKey(
+    orgSlug: string,
+    rawKey: string,
+  ): Promise<OrganizationDocument | null> {
+    if (!rawKey) return null;
+    const org = await this.organizationsRepository.findBySlug(orgSlug);
+    if (!org || org.status !== OrgStatus.ACTIVE || !org.apiKeyHash) {
+      return null;
+    }
+
+    const candidateHash = Buffer.from(this.hashApiKey(rawKey), 'hex');
+    const storedHash = Buffer.from(org.apiKeyHash, 'hex');
+    if (
+      candidateHash.length !== storedHash.length ||
+      !timingSafeEqual(candidateHash, storedHash)
+    ) {
+      return null;
+    }
+
+    return org;
   }
 }
